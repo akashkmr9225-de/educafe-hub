@@ -93,6 +93,7 @@ export function SchoolErpApp() {
   const [filterEnqStatus, setFilterEnqStatus] = useState("All");
   const [filterEnqClass, setFilterEnqClass] = useState("All");
   const [importMsg, setImportMsg] = useState("");
+  const [editingStudent, setEditingStudent] = useState<Rec | null>(null);
 
   useEffect(() => {
     try {
@@ -116,6 +117,9 @@ export function SchoolErpApp() {
     if (recs.length === 0) return;
     setDb((d) => ({ ...d, [key]: [...(d[key] as Rec[]), ...recs.map((r) => ({ id: uid(), ...r }))] } as Db));
   };
+  const updateIn = (key: keyof Db, id: string, rec: Rec) => {
+    setDb((d) => ({ ...d, [key]: (d[key] as Rec[]).map((r) => (r.id === id ? { ...rec, id } : r)) } as Db));
+  };
   const delFrom = (key: keyof Db, id: string) => {
     const list = db[key] as Rec[];
     set({ [key]: list.filter((r) => r.id !== id) } as Partial<Db>);
@@ -127,7 +131,7 @@ export function SchoolErpApp() {
   const AddBtn = ({ label, onClick }: { label: string; onClick: () => void }) => (
     <button className="btn" type="button" onClick={onClick}>{label}</button>
   );
-  const Table = ({ cols, rows, onDel, onConvert, onViewStudent }: { cols: (string | [string, string])[]; rows: Rec[]; onDel: (id: string) => void; onConvert?: (r: Rec) => void; onViewStudent?: (studentId: string) => void }) => (
+  const Table = ({ cols, rows, onDel, onConvert, onViewStudent, onEdit }: { cols: (string | [string, string])[]; rows: Rec[]; onDel: (id: string) => void; onConvert?: (r: Rec) => void; onViewStudent?: (studentId: string) => void; onEdit?: (r: Rec) => void }) => (
     rows.length === 0 ? <p style={S.small}>No records yet.</p> : (
       <div style={{ overflowX: "auto" }}>
         <table style={S.table}>
@@ -161,7 +165,7 @@ export function SchoolErpApp() {
                                                 <button style={S.del} onClick={() => onDel(r.id)} aria-label="Delete">✕</button>
                                               </td>
 ) : (
-                            <td style={S.td}><button style={S.del} onClick={() => onDel(r.id)} aria-label="Delete">✕</button></td>
+                            <td style={S.td}>{onEdit && <button style={S.del} onClick={() => onEdit(r)} aria-label="Edit">Edit</button>}<button style={S.del} onClick={() => onDel(r.id)} aria-label="Delete">✕</button></td>
                           )}
                         </tr>
                       );
@@ -177,16 +181,9 @@ export function SchoolErpApp() {
 
 const filteredStudents = useMemo(() =>
   db.students.filter((s) => {
-    const q = searchQuery.toLowerCase();
-    const matchesSearch =
-      (!q ||
-        (s.name && s.name.toLowerCase().includes(q))) ||
-      (!q ||
-        (s.adm && s.adm.toLowerCase().includes(q))) ||
-      (!q ||
-        (s.pen && s.pen.toLowerCase().includes(q))) ||
-      (!q ||
-        (s.phone && s.phone.toLowerCase().includes(q)));
+    const q = searchQuery.trim().toLowerCase();
+    const fields = [s.name, s.adm, s.cls, s.sec, s.pen, s.apaar, s.phone, s.gender, s.dob, s.category, s.medium, s.father, s.mother, s.address];
+    const matchesSearch = !q || fields.some((v) => v && v.toLowerCase().includes(q));
     const matchesClass = filterClass === "All" || s.cls === filterClass;
     return matchesSearch && matchesClass;
   }),
@@ -403,8 +400,16 @@ const filteredStudents = useMemo(() =>
 
           {view === "students" && (
             <div>
-              <div style={S.card}>
-                {F("name", "Student name")}{F("adm", "Admission number")}{F("cls", "Class (I to XII)")}{F("sec", "Section")}
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <input style={{ ...S.input, width: "calc(100% - 160px)" }} type="text" placeholder="Search by name, admission, class, section, PEN, APAAR, phone, father, mother or address" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                <select style={{ ...S.input, width: 140, marginLeft: 12 }} value={filterClass} onChange={(e) => setFilterClass(e.target.value)}>
+                  <option value="All">All</option>
+                  {CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              {editingStudent && (
+                <div style={S.card}>
+{F("name", "Student name")}{F("adm", "Admission number")}{F("cls", "Class (I to XII)")}{F("sec", "Section")}
                 {F("pen", "PEN number")}{F("apaar", "APAAR ID")}{F("rte", "RTE: Yes / No")}{F("phone", "Guardian phone")}
 <div style={{display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10}}>
   <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Gender</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>लिंग</span>
@@ -426,18 +431,13 @@ const filteredStudents = useMemo(() =>
   <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Address</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>पता</span>
   <input style={S.input} type="text" placeholder="Address" value={form.address || ""} onChange={(e) => setForm({ ...form, address: e.target.value })} />
 </div>
-                <AddBtn label="Add student" onClick={() => form.name && addTo("students", form)} />
-              </div>
-              <div style={{ display: "flex", alignItems: "center", marginTop: 12, gap: 12 }}>
-                <input style={{ ...S.input, width: "calc(100% - 160px)" }} type="text" placeholder="Search by name, admission, PEN or phone" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-                <select style={{ ...S.input, width: 140, marginLeft: 12 }} value={filterClass} onChange={(e) => setFilterClass(e.target.value)}>
-                  <option value="All">All</option>
-                  {CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
+                  <AddBtn label="Save changes" onClick={() => { updateIn("students", editingStudent.id, form); setEditingStudent(null); setForm({}); }} />
+                  <AddBtn label="Cancel" onClick={() => { setEditingStudent(null); setForm({}); }} />
+                </div>
+              )}
               <div style={S.card}>
                 <Table cols={[["name", "Name"], ["adm", "Adm No"], ["cls", "Class"], ["sec", "Sec"], ["pen", "PEN"], ["apaar", "APAAR"], ["rte", "RTE"], ["phone", "Phone"], ["gender", "Gender"], ["category", "Category"]]}
-                  rows={filteredStudents} onDel={(id) => delFrom("students", id)} />
+                  rows={filteredStudents} onDel={(id) => delFrom("students", id)} onEdit={(r) => { setEditingStudent(r); setForm({ ...r }); }} />
               </div>
               <div style={S.card}>
                 <div style={S.row}>
@@ -451,7 +451,43 @@ const filteredStudents = useMemo(() =>
                   a.click();
                   URL.revokeObjectURL(url);
                 }} />
-                <AddBtn label="Import Excel or CSV" onClick={() => {
+                </div>
+              </div>
+            </div>
+          )}
+
+          {view === "admissions" && (
+                      <div>
+                        <div style={S.card}>
+                          <div style={S.cardHeader}>New Admission</div>
+{F("name", "Student name")}{F("adm", "Admission number")}{F("cls", "Class (I to XII)")}{F("sec", "Section")}
+                {F("pen", "PEN number")}{F("apaar", "APAAR ID")}{F("rte", "RTE: Yes / No")}{F("phone", "Guardian phone")}
+<div style={{display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10}}>
+  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Gender</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>लिंग</span>
+  <input style={S.input} type="text" placeholder="Gender" value={form.gender || ""} onChange={(e) => setForm({ ...form, gender: e.target.value })} />
+  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>DOB</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>जन्म तिथि</span>
+  <input style={S.input} type="date" value={form.dob || ""} onChange={(e) => setForm({ ...form, dob: e.target.value })} />
+  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Category</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>जाति / वर्ग</span>
+  <select style={S.input} value={form.category || ""} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+    <option value="General">General</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option><option value="EWS">EWS</option>
+  </select>
+  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Medium</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>अध्ययन माध्यम</span>
+  <select style={S.input} value={form.medium || ""} onChange={(e) => setForm({ ...form, medium: e.target.value })}>
+    <option value="Hindi">Hindi</option><option value="English">English</option>
+  </select>
+  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Father</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>पिता का नाम</span>
+  <input style={S.input} type="text" placeholder="Father" value={form.father || ""} onChange={(e) => setForm({ ...form, father: e.target.value })} />
+  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Mother</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>माँ का नाम</span>
+  <input style={S.input} type="text" placeholder="Mother" value={form.mother || ""} onChange={(e) => setForm({ ...form, mother: e.target.value })} />
+  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Address</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>पता</span>
+  <input style={S.input} type="text" placeholder="Address" value={form.address || ""} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+</div>
+                          <AddBtn label="Admit student" onClick={() => form.name && addTo("students", form)} />
+                        </div>
+                        <div style={S.card}>
+                          <div style={S.cardHeader}>Bulk Admission</div>
+                          <div style={S.row}>
+                            <AddBtn label="Import Excel or CSV" onClick={() => {
                   setImportMsg("");
                   const input = document.createElement("input");
                   input.type = "file";
@@ -508,7 +544,7 @@ const filteredStudents = useMemo(() =>
                   };
                   input.click();
                 }} />
-              <AddBtn label="Download Excel Template" onClick={() => {
+                            <AddBtn label="Download Excel Template" onClick={() => {
                 const headers = ["name", "adm", "cls", "sec", "pen", "apaar", "rte", "phone", "gender", "dob", "category", "medium", "father", "mother", "address"];
                 const example = ["Example Student Name", "BWS1001", "V", "A", "12345678901", "123456789012", "No", "9876543210", "Male", "2010-01-01", "OBC", "Hindi", "Rajesh Kumar", "Sunita Devi", "123 Main Street"];
                 const worksheet = XLSX.utils.aoa_to_sheet([headers, example]);
@@ -516,14 +552,9 @@ const filteredStudents = useMemo(() =>
                 XLSX.utils.book_append_sheet(workbook, worksheet, "Students");
                 XLSX.writeFile(workbook, "Student Import Template.xlsx");
               }} />
-                </div>
-              </div>
-              {importMsg && (<div style={{ ...S.small, color: "#0c5a45", marginTop: 8 }}>{importMsg}</div>)}
-            </div>
-          )}
-
-          {view === "admissions" && (
-                      <div>
+                          </div>
+                          {importMsg && (<div style={{ ...S.small, color: "#0c5a45", marginTop: 8 }}>{importMsg}</div>)}
+                        </div>
                         <div style={S.card}>
                           <div style={S.cardHeader}>Admission Enquiry</div>
                           <div style={{display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10}}>

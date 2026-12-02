@@ -92,6 +92,7 @@ export function SchoolErpApp() {
   const [filterClass, setFilterClass] = useState("All");
   const [filterEnqStatus, setFilterEnqStatus] = useState("All");
   const [filterEnqClass, setFilterEnqClass] = useState("All");
+  const [importMsg, setImportMsg] = useState("");
 
   useEffect(() => {
     try {
@@ -272,6 +273,37 @@ const filteredStudents = useMemo(() =>
     return `BWS${max + 1}`;
   };
 
+
+  const FIELD_NAMES = ["name", "adm", "cls", "sec", "pen", "apaar", "rte", "phone", "gender", "dob", "category", "medium", "father", "mother", "address"] as const;
+
+  const buildColMap = (headers: string[]): Record<string, number> => {
+    const map: Record<string, number> = {};
+    headers.forEach((h, idx) => {
+      const key = h.trim().toLowerCase();
+      if (FIELD_NAMES.includes(key as (typeof FIELD_NAMES)[number])) {
+        map[key] = idx;
+      }
+    });
+    return map;
+  };
+
+  const excelDateToYmd = (val: unknown): string => {
+    if (typeof val === "number" && !isNaN(val)) {
+      const utcDays = Math.floor(val - 25569);
+      const date = new Date(utcDays * 86400 * 1000);
+      return date.toISOString().slice(0, 10);
+    }
+    return String(val || "").trim();
+  };
+
+  const isRowEmpty = (row: unknown[], colMap: Record<string, number>): boolean => {
+    return FIELD_NAMES.every((f) => {
+      const idx = colMap[f];
+      const v = idx !== undefined ? row[idx] : "";
+      return v === undefined || v === null || String(v).trim() === "";
+    });
+  };
+
   const handleConvertToStudent = (enq: Rec) => {
     if (enq.convertedStudentId) return;
     const existingAdm = db.students.find((s) => s.name === enq.name && s.cls === enq.cls);
@@ -404,7 +436,8 @@ const filteredStudents = useMemo(() =>
                   rows={filteredStudents} onDel={(id) => delFrom("students", id)} />
               </div>
               <div style={S.card}>
-                <AddBtn label="Export CSV" onClick={() => {
+                <div style={S.row}>
+                  <AddBtn label="Export CSV" onClick={() => {
                   const csvRows = db.students.map((s) => [s.name, s.adm, s.cls, s.sec, s.pen, s.apaar, s.rte, s.phone, s.gender, s.dob, s.category, s.medium, s.father, s.mother, s.address].map((c) => `"${c}"`).join(",")).join("\n");
                   const blob = new Blob(["name,adm,cls,sec,pen,apaar,rte,phone,gender,dob,category,medium,father,mother,address\n" + csvRows], { type: "text/csv" });
                   const url = URL.createObjectURL(blob);
@@ -415,6 +448,7 @@ const filteredStudents = useMemo(() =>
                   URL.revokeObjectURL(url);
                 }} />
                 <AddBtn label="Import Excel or CSV" onClick={() => {
+                  setImportMsg("");
                   const input = document.createElement("input");
                   input.type = "file";
                   input.accept = ".xlsx, .csv";
@@ -424,50 +458,50 @@ const filteredStudents = useMemo(() =>
                     const reader = new FileReader();
                     reader.onload = (r) => {
                       const extension = file.name ? file.name.substring(file.name.lastIndexOf(".") + 1).toLowerCase() : "";
+                      let imported = 0;
+                      let emptySkipped = 0;
                       if (extension === "xlsx") {
                         const data = r.target!.result instanceof ArrayBuffer ? r.target!.result : new ArrayBuffer(0);
-                        const workbook = XLSX.read(data, { type: "array" });
+                        const workbook = XLSX.read(data, { type: "array", cellDates: true });
                         const firstSheetName = workbook.SheetNames[0];
                         const worksheet = workbook.Sheets[firstSheetName];
-                        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-                        for (let i = 1; i < rows.length; i++) {
-                          const row = rows[i] as [string, ...string[]];
-                          if (row[0] && String(row[0]).trim() === "Example Student Name") continue;
-                          const cols: Record<string, number> = { name: 0, adm: 1, cls: 2, sec: 3, pen: 4, apaar: 5, rte: 6, phone: 7, gender: 8, dob: 9, category: 10, medium: 11, father: 12, mother: 13, address: 14 };
-                          addTo("students", {
-                            name: (row[cols["name"]] || "").toString().trim(),
-                            adm: (row[cols["adm"]] || "").toString().trim(),
-                            cls: (row[cols["cls"]] || "").toString().trim(),
-                            sec: (row[cols["sec"]] || "").toString().trim(),
-                            pen: (row[cols["pen"]] || "").toString().trim(),
-                            apaar: (row[cols["apaar"]] || "").toString().trim(),
-                            rte: (row[cols["rte"]] || "").toString().trim(),
-                            phone: (row[cols["phone"]] || "").toString().trim(),
-                            gender: (row[cols["gender"]] || "").toString().trim(),
-                            dob: (row[cols["dob"]] || "").toString().trim(),
-                            category: (row[cols["category"]] || "").toString().trim(),
-                            medium: (row[cols["medium"]] || "").toString().trim(),
-                            father: (row[cols["father"]] || "").toString().trim(),
-                            mother: (row[cols["mother"]] || "").toString().trim(),
-                            address: (row[cols["address"]] || "").toString().trim(),
-                          });
+                        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false, dateNF: "yyyy-mm-dd" });
+                        if (rows.length > 0) {
+                          const headers = (rows[0] as unknown[]).map((h) => String(h || "").trim());
+                          const colMap = buildColMap(headers);
+                          const get = (row: unknown[], f: string): string => colMap[f] !== undefined ? String(row[colMap[f]] || "").trim() : "";
+                          for (let i = 1; i < rows.length; i++) {
+                            const row = rows[i] as unknown[];
+                            if (isRowEmpty(row, colMap)) { emptySkipped++; continue; }
+                            if (get(row, "name") === "Example Student Name") continue;
+                            addTo("students", {
+                              name: get(row, "name"), adm: get(row, "adm"), cls: get(row, "cls"), sec: get(row, "sec"), pen: get(row, "pen"), apaar: get(row, "apaar"), rte: get(row, "rte"), phone: get(row, "phone"), gender: get(row, "gender"), dob: excelDateToYmd(get(row, "dob")), category: get(row, "category"), medium: get(row, "medium"), father: get(row, "father"), mother: get(row, "mother"), address: get(row, "address"),
+                            });
+                            imported++;
+                          }
                         }
                       } else {
                         const text = r.target!.result as string;
-                        const lines = text.split("\n").slice(1);
-                        lines.forEach((line) => {
-                          const values = line.replace(/^"|"$/g, "").split(",").map((v) => v.replace(/^"|"$/g, ""));
-                          if (values[0] && String(values[0]).trim() !== "Example Student Name") {
-                            addTo("students", { name: values[0], adm: values[1] || "", cls: values[2] || "", sec: values[3] || "", pen: values[4] || "", apaar: values[5] || "", rte: values[6] || "", phone: values[7] || "", gender: values[8] || "", dob: values[9] || "", category: values[10] || "", medium: values[11] || "", father: values[12] || "", mother: values[13] || "", address: values[14] || "" });
-                          }
-                        });
+                        const allLines = text.split("\n").filter((l) => l.trim() !== "");
+                        if (allLines.length > 0) {
+                          const headers = allLines[0].split(",").map((h) => h.replace(/^"|"$/g, "").trim());
+                          const colMap = buildColMap(headers);
+                          const get = (values: string[], f: string): string => colMap[f] !== undefined ? (values[colMap[f]] || "").trim() : "";
+                          allLines.slice(1).forEach((line) => {
+                            const values = line.replace(/^"|"$/g, "").split(",").map((v) => v.replace(/^"|"$/g, ""));
+                            if (isRowEmpty(values, colMap)) { emptySkipped++; return; }
+                            if (get(values, "name") === "Example Student Name") return;
+                            addTo("students", { name: get(values, "name"), adm: get(values, "adm"), cls: get(values, "cls"), sec: get(values, "sec"), pen: get(values, "pen"), apaar: get(values, "apaar"), rte: get(values, "rte"), phone: get(values, "phone"), gender: get(values, "gender"), dob: get(values, "dob"), category: get(values, "category"), medium: get(values, "medium"), father: get(values, "father"), mother: get(values, "mother"), address: get(values, "address") });
+                            imported++;
+                          });
+                        }
                       }
+                      setImportMsg("Imported " + imported + " students." + (emptySkipped > 0 ? " " + emptySkipped + " empty rows skipped." : ""));
                     };
-                    reader.readAsText(file);
+                    if (file.name.toLowerCase().endsWith(".xlsx")) reader.readAsArrayBuffer(file); else reader.readAsText(file);
                   };
                   input.click();
                 }} />
-              </div>
               <AddBtn label="Download Excel Template" onClick={() => {
                 const headers = ["name", "adm", "cls", "sec", "pen", "apaar", "rte", "phone", "gender", "dob", "category", "medium", "father", "mother", "address"];
                 const example = ["Example Student Name", "BWS1001", "V", "A", "12345678901", "123456789012", "No", "9876543210", "Male", "2010-01-01", "OBC", "Hindi", "Rajesh Kumar", "Sunita Devi", "123 Main Street"];
@@ -476,6 +510,9 @@ const filteredStudents = useMemo(() =>
                 XLSX.utils.book_append_sheet(workbook, worksheet, "Students");
                 XLSX.writeFile(workbook, "Student Import Template.xlsx");
               }} />
+                </div>
+              </div>
+              {importMsg && (<div style={{ ...S.small, color: "#0c5a45", marginTop: 8 }}>{importMsg}</div>)}
             </div>
           )}
 

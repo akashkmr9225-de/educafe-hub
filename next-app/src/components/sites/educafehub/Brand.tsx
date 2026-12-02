@@ -19,13 +19,7 @@ export function Wordmark() {
     <Link href="/" className="wordmark" aria-label="EduCafe Hub, home">
       {/* Inline copy of public/educafehub/logo.svg so the Wi-Fi mark can pulse and the book can open/close (see .wm-wifi-* / .wm-book-* in educafe.css). Footer/favicon keep using the file. */}
       <svg className="wm-logo" viewBox="0 0 64 64" role="img" aria-label="EduCafe Hub logo">
-        <defs>
-          <linearGradient id="wmLogoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#0e7a63" />
-            <stop offset="1" stopColor="#074537" />
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="14" fill="url(#wmLogoGrad)" />
+        <rect width="64" height="64" rx="14" fill="#0d6e5b" />
         <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#ffffff" strokeOpacity=".28" strokeWidth="2" />
         <path className="wm-wifi-arc2" d="M23.5 15 Q32 6.5 40.5 15" fill="none" stroke="#ffb37a" strokeWidth="3" strokeLinecap="round" />
         <path className="wm-wifi-arc1" d="M27.8 18.6 Q32 14.2 36.2 18.6" fill="none" stroke="#ffb37a" strokeWidth="3" strokeLinecap="round" />

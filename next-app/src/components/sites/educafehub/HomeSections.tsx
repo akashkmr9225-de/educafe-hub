@@ -75,7 +75,7 @@ export function Gateway() {
               पहले एडुकैफ़े स्कूल ERP, फिर नीचे सभी स्कूल टूल।
             </span>
           </p>
-          <p style={{ marginTop: 14 }}>
+          <p style={{ marginTop: 16 }}>
             <a className="btn" href="/school-erp/">
               <span className="en-only">Open School</span>
               <span className="hi-only">स्कूल खोलें</span>
@@ -95,7 +95,7 @@ export function Gateway() {
               सिर्फ़ टूल। पासपोर्ट फ़ोटो, रीसाइज़, PDF और कैफ़े के रोज़ के काम।
             </span>
           </p>
-          <p style={{ marginTop: 14 }}>
+          <p style={{ marginTop: 16 }}>
             <a className="btn" href="/cyber-cafe/">
               <span className="en-only">Open Cyber Cafe</span>
               <span className="hi-only">साइबर कैफ़े खोलें</span>

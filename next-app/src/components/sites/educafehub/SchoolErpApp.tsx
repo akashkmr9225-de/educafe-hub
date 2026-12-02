@@ -112,6 +112,10 @@ export function SchoolErpApp() {
     set({ [key]: [{ id: uid(), ...rec }, ...list] } as Partial<Db>);
     setForm({});
   };
+  const addMany = (key: keyof Db, recs: Rec[]) => {
+    if (recs.length === 0) return;
+    setDb((d) => ({ ...d, [key]: [...(d[key] as Rec[]), ...recs.map((r) => ({ id: uid(), ...r }))] } as Db));
+  };
   const delFrom = (key: keyof Db, id: string) => {
     const list = db[key] as Rec[];
     set({ [key]: list.filter((r) => r.id !== id) } as Partial<Db>);
@@ -460,6 +464,7 @@ const filteredStudents = useMemo(() =>
                       const extension = file.name ? file.name.substring(file.name.lastIndexOf(".") + 1).toLowerCase() : "";
                       let imported = 0;
                       let emptySkipped = 0;
+                      const newRecs: Rec[] = [];
                       if (extension === "xlsx") {
                         const data = r.target!.result instanceof ArrayBuffer ? r.target!.result : new ArrayBuffer(0);
                         const workbook = XLSX.read(data, { type: "array", cellDates: true });
@@ -474,7 +479,7 @@ const filteredStudents = useMemo(() =>
                             const row = rows[i] as unknown[];
                             if (isRowEmpty(row, colMap)) { emptySkipped++; continue; }
                             if (get(row, "name") === "Example Student Name") continue;
-                            addTo("students", {
+                            newRecs.push({
                               name: get(row, "name"), adm: get(row, "adm"), cls: get(row, "cls"), sec: get(row, "sec"), pen: get(row, "pen"), apaar: get(row, "apaar"), rte: get(row, "rte"), phone: get(row, "phone"), gender: get(row, "gender"), dob: excelDateToYmd(get(row, "dob")), category: get(row, "category"), medium: get(row, "medium"), father: get(row, "father"), mother: get(row, "mother"), address: get(row, "address"),
                             });
                             imported++;
@@ -491,11 +496,12 @@ const filteredStudents = useMemo(() =>
                             const values = line.replace(/^"|"$/g, "").split(",").map((v) => v.replace(/^"|"$/g, ""));
                             if (isRowEmpty(values, colMap)) { emptySkipped++; return; }
                             if (get(values, "name") === "Example Student Name") return;
-                            addTo("students", { name: get(values, "name"), adm: get(values, "adm"), cls: get(values, "cls"), sec: get(values, "sec"), pen: get(values, "pen"), apaar: get(values, "apaar"), rte: get(values, "rte"), phone: get(values, "phone"), gender: get(values, "gender"), dob: get(values, "dob"), category: get(values, "category"), medium: get(values, "medium"), father: get(values, "father"), mother: get(values, "mother"), address: get(values, "address") });
+                            newRecs.push({ name: get(values, "name"), adm: get(values, "adm"), cls: get(values, "cls"), sec: get(values, "sec"), pen: get(values, "pen"), apaar: get(values, "apaar"), rte: get(values, "rte"), phone: get(values, "phone"), gender: get(values, "gender"), dob: get(values, "dob"), category: get(values, "category"), medium: get(values, "medium"), father: get(values, "father"), mother: get(values, "mother"), address: get(values, "address") });
                             imported++;
                           });
                         }
                       }
+                      addMany("students", newRecs);
                       setImportMsg("Imported " + imported + " students." + (emptySkipped > 0 ? " " + emptySkipped + " empty rows skipped." : ""));
                     };
                     if (file.name.toLowerCase().endsWith(".xlsx")) reader.readAsArrayBuffer(file); else reader.readAsText(file);

@@ -122,24 +122,24 @@ export function PassportTool() {
                 <label className="fl" data-i18n="ppModeLabel">
                   How the photo fills its box
                 </label>
-                <div className="chips" id="ppMode">
+                <div className="seg" id="ppMode" role="group" aria-label="How the photo fills its box">
                   <button
                     type="button"
-                    className="chip saf"
+                    className="seg-btn"
                     data-v="fill"
                     aria-pressed="true"
                     data-i18n="ppModeFill"
                   >
-                    Fill (crop edges)
+                    Fill — crop the edges
                   </button>
                   <button
                     type="button"
-                    className="chip"
+                    className="seg-btn"
                     data-v="fit"
                     aria-pressed="false"
                     data-i18n="ppModeFit"
                   >
-                    Fit — no cropping
+                    Fit — whole photo, no cropping
                   </button>
                 </div>
               </div>

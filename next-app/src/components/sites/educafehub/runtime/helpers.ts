@@ -220,6 +220,20 @@ export function chipGroup(id: string, cb: (value: string) => void): string | nul
   return cur ? cur.getAttribute("data-v") : null;
 }
 
+export function segGroup(id: string, cb: (value: string) => void): string | null {
+  const box = $(id);
+  const btns = Array.from(box.querySelectorAll<HTMLElement>(".seg-btn"));
+  btns.forEach((b) => {
+    b.addEventListener("click", () => {
+      btns.forEach((c) => c.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      cb(b.getAttribute("data-v") || "");
+    });
+  });
+  const cur = box.querySelector<HTMLElement>('[aria-pressed="true"]');
+  return cur ? cur.getAttribute("data-v") : null;
+}
+
 export function selGroup(id: string, cb: (value: string) => void): string | null {
   const el = $(id) as unknown as HTMLSelectElement | null;
   if (!el) return null;

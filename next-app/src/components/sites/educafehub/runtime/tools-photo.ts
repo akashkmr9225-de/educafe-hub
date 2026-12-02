@@ -2,7 +2,7 @@ import {
   $,
   c2b,
   canvas,
-  chipGroup, selGroup,
+  chipGroup, selGroup, segGroup,
   ctx2d,
   downloadBlob,
   drawContain,
@@ -19,6 +19,32 @@ import {
   wireDrop,
 } from "./helpers";
 import { T, onLangChange, pulse } from "./state";
+
+function detectFaceAndAutoCrop(img: HTMLImageElement): Promise<{ zoom: number; yShift: number } | null> {
+  return new Promise((resolve) => {
+    if (!("FaceDetector" in window)) {
+      resolve(null);
+      return;
+    }
+    const detector = new (window as any).FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+    detector.detect(img)
+      .then((faces: any[]) => {
+        if (!faces.length) { resolve(null); return; }
+        const face = faces[0].boundingBox;
+        const iw = img.naturalWidth, ih = img.naturalHeight;
+        const faceCx = face.x + face.width / 2;
+        const faceCy = face.y + face.height / 2;
+        const targetAspect = 35 / 45;
+        const cropH = face.height / 0.7;
+        const cropW = cropH * targetAspect;
+        const zoom = Math.max(100, Math.round(100 * Math.max(iw / cropW, ih / cropH)));
+        const sy = Math.max(0, Math.min(ih - cropH, faceCy - cropH * 0.35));
+        const yShift = cropH >= ih ? 0.5 : sy / (ih - cropH);
+        resolve({ zoom: Math.min(zoom, 260), yShift: Math.max(0, Math.min(1, yShift)) });
+      })
+      .catch(() => resolve(null));
+  });
+}
 
 interface PassportState {
   img: HTMLImageElement | null;
@@ -177,8 +203,8 @@ export function initPassport(): void {
     renderPP();
   });
   pp.mode =
-    chipGroup("ppMode", (v) => {
-      pp.mode = v;
+    segGroup("ppMode", (v) => {
+      pp.mode = v as "fill" | "fit";
       renderPP();
     }) || "fill";
   $("ppGuides").addEventListener("click", function (this: HTMLElement) {
@@ -205,7 +231,7 @@ export function initPassport(): void {
 
   wireDrop("ppDrop", "ppFile", (f) => {
     loadImg(f)
-      .then((r) => {
+      .then(async (r) => {
         pp.img = r.img;
         pp.file = f;
         pp.bgRemoved = false;
@@ -215,6 +241,11 @@ export function initPassport(): void {
         (input("ppDownload") as HTMLButtonElement).disabled = false;
         syncDocButtons();
         $("ppMsg").textContent = "";
+        const faceResult = await detectFaceAndAutoCrop(r.img);
+        if (faceResult) {
+          input("ppZoom").value = String(faceResult.zoom);
+          input("ppY").value = String(Math.round(faceResult.yShift * 100));
+        }
         renderPP();
       })
       .catch(() => {
@@ -265,7 +296,7 @@ export function initPassport(): void {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, W, H);
     const x0 = (W - blockW) / 2;
-    const y0 = (H - blockH) / 2;
+    const y0 = margin;
     const zoom = parseInt(input("ppZoom").value, 10) / 100;
     const ysh = parseInt(input("ppY").value, 10) / 100;
     const bgc = input("ppBg").value || "#ffffff";
@@ -657,7 +688,7 @@ export function initPassportBulk(): void {
       const blockW = cols * pw + (cols - 1) * gap;
       const blockH = rowsUsed * cellH + (rowsUsed - 1) * gap;
       const x0 = (W - blockW) / 2;
-      const y0 = (H - blockH) / 2;
+      const y0 = margin;
       chunk.forEach((it, i) => {
         const cx = x0 + (i % cols) * (pw + gap);
         const cy = y0 + Math.floor(i / cols) * (cellH + gap);

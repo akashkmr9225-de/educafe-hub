@@ -93,6 +93,8 @@ export function SchoolErpApp() {
   const [filterEnqStatus, setFilterEnqStatus] = useState("All");
   const [filterEnqClass, setFilterEnqClass] = useState("All");
   const [importMsg, setImportMsg] = useState("");
+  const [staged, setStaged] = useState<null | { recs: Rec[]; emptySkipped: number; dupDb: number; dupFile: number; noName: number; fileName: string }>(null);
+  const [lastBatch, setLastBatch] = useState<string[]>([]);
   const [editingStudent, setEditingStudent] = useState<Rec | null>(null);
 
   useEffect(() => {
@@ -113,9 +115,14 @@ export function SchoolErpApp() {
     set({ [key]: [{ id: uid(), ...rec }, ...list] } as Partial<Db>);
     setForm({});
   };
-  const addMany = (key: keyof Db, recs: Rec[]) => {
-    if (recs.length === 0) return;
-    setDb((d) => ({ ...d, [key]: [...(d[key] as Rec[]), ...recs.map((r) => ({ id: uid(), ...r }))] } as Db));
+  const addMany = (key: keyof Db, recs: Rec[]): Rec[] => {
+    if (recs.length === 0) return [];
+    const created = recs.map((r) => ({ id: uid(), ...r }));
+    setDb((d) => ({ ...d, [key]: [...(d[key] as Rec[]), ...created] } as Db));
+    return created;
+  };
+  const undoBatch = (ids: string[]) => {
+    setDb((d) => ({ ...d, students: d.students.filter((s) => !ids.includes(s.id)) } as Db));
   };
   const updateIn = (key: keyof Db, id: string, rec: Rec) => {
     setDb((d) => ({ ...d, [key]: (d[key] as Rec[]).map((r) => (r.id === id ? { ...rec, id } : r)) } as Db));
@@ -489,6 +496,7 @@ const filteredStudents = useMemo(() =>
                           <div style={S.row}>
                             <AddBtn label="Import Excel or CSV" onClick={() => {
                   setImportMsg("");
+                  setStaged(null);
                   const input = document.createElement("input");
                   input.type = "file";
                   input.accept = ".xlsx, .csv";
@@ -537,8 +545,24 @@ const filteredStudents = useMemo(() =>
                           });
                         }
                       }
-                      addMany("students", newRecs);
-                      setImportMsg("Imported " + imported + " students." + (emptySkipped > 0 ? " " + emptySkipped + " empty rows skipped." : ""));
+                      const seen = new Set<string>();
+                      const existing = new Set<string>();
+                      const keyOf = (name: string, adm: string, dob: string, phone: string): string => adm ? "a:" + adm.trim().toLowerCase() : "n:" + name.trim().toLowerCase() + "|" + dob + "|" + phone;
+                      db.students.forEach((s) => existing.add(keyOf(s.name || "", s.adm || "", s.dob || "", s.phone || "")));
+                      let dupDb = 0;
+                      let dupFile = 0;
+                      let noName = 0;
+                      const clean: Rec[] = [];
+                      newRecs.forEach((rec) => {
+                        if (!rec.name) { noName++; return; }
+                        const k = keyOf(rec.name, rec.adm, rec.dob, rec.phone);
+                        if (existing.has(k)) { dupDb++; return; }
+                        if (seen.has(k)) { dupFile++; return; }
+                        seen.add(k);
+                        clean.push(rec);
+                      });
+                      setStaged({ recs: clean, emptySkipped, dupDb, dupFile, noName, fileName: file.name });
+                      setImportMsg("File checked - nothing imported yet. " + clean.length + " new students ready" + (dupDb > 0 ? ", " + dupDb + " already in the ERP (skipped)" : "") + (dupFile > 0 ? ", " + dupFile + " repeated inside the file (skipped)" : "") + (noName > 0 ? ", " + noName + " rows without a name (skipped)" : "") + (emptySkipped > 0 ? ", " + emptySkipped + " empty rows skipped" : "") + ". Review below, then Confirm import.");
                     };
                     if (file.name.toLowerCase().endsWith(".xlsx")) reader.readAsArrayBuffer(file); else reader.readAsText(file);
                   };
@@ -554,6 +578,20 @@ const filteredStudents = useMemo(() =>
               }} />
                           </div>
                           {importMsg && (<div style={{ ...S.small, color: "#0c5a45", marginTop: 8 }}>{importMsg}</div>)}
+                          {staged && (
+                            <div style={{ marginTop: 10 }}>
+                              <div style={S.small}>From {staged.fileName}: {staged.recs.length} new students ready. First names: {staged.recs.slice(0, 5).map((r) => r.name).join(", ")}{staged.recs.length > 5 ? " ..." : ""}</div>
+                              <div style={S.row}>
+                                <AddBtn label="Confirm import" onClick={() => { const created = addMany("students", staged.recs); setLastBatch(created.map((c) => c.id)); setImportMsg("Imported " + created.length + " students from " + staged.fileName + "."); setStaged(null); }} />
+                                <AddBtn label="Cancel" onClick={() => { setStaged(null); setImportMsg("Import cancelled - nothing was added."); }} />
+                              </div>
+                            </div>
+                          )}
+                          {lastBatch.length > 0 && (
+                            <div style={{ marginTop: 8 }}>
+                              <AddBtn label={"Undo last import (" + lastBatch.length + " students)"} onClick={() => { undoBatch(lastBatch); setImportMsg("Last import undone - " + lastBatch.length + " students removed."); setLastBatch([]); }} />
+                            </div>
+                          )}
                         </div>
                         <div style={S.card}>
                           <div style={S.cardHeader}>Admission Enquiry</div>

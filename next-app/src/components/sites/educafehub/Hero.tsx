@@ -1,9 +1,29 @@
 "use client";
 
 import { Wordmark } from "./Brand";
-import { useState, useEffect, createContext, useContext } from "react";
+import { useState, useEffect, createContext, useContext, Fragment } from "react";
 import { AuthModal } from "./AuthModal";
 import { watchAuthState } from "./runtime/auth-helpers";
+import { TOOLS } from "@/data/tool-registry";
+
+// Load-triggered staggered reveal for hero elements (Wordmark + trust badges)
+// Runs once on mount, respects prefers-reduced-motion
+function useHeroReveal() {
+  const [armed, setArmed] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setRevealed(true);
+      return;
+    }
+    setArmed(true);
+    const timer = setTimeout(() => setRevealed(true), 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return { armed, revealed };
+}
 
 const AuthContext = createContext<{ openAuth: () => void } | null>(null);
 
@@ -97,6 +117,40 @@ export function Intro() {
           </svg>{" "}
           <span data-i18n="heroTrust.trust3">100% free — no limits, no watermark</span>
         </span>
+      </div>
+      <ToolTicker />
+    </div>
+  );
+}
+
+function ToolTicker() {
+  const runEn = (
+    <span className="tick-run en-only" aria-hidden="true">
+      {TOOLS.map((t) => (
+        <Fragment key={t.slug}>
+          {t.nameEn}
+          <span className="tick-sep">·</span>
+        </Fragment>
+      ))}
+    </span>
+  );
+  const runHi = (
+    <span className="tick-run hi-only" aria-hidden="true">
+      {TOOLS.map((t) => (
+        <Fragment key={t.slug}>
+          {t.nameHi}
+          <span className="tick-sep">·</span>
+        </Fragment>
+      ))}
+    </span>
+  );
+  return (
+    <div className="tick" aria-hidden="true">
+      <div className="tick-track">
+        {runEn}
+        {runEn}
+        {runHi}
+        {runHi}
       </div>
     </div>
   );

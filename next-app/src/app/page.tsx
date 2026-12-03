@@ -3,7 +3,7 @@ import { LanguageBar, Intro, AuthProvider } from "@/components/sites/educafehub/
 import { Footer } from "@/components/sites/educafehub/Legal";
 import { ScrollReveal } from "@/components/sites/educafehub/ScrollReveal";
 import { TaglineReveal } from "@/components/sites/educafehub/TaglineReveal";
-import { Gateway } from "@/components/sites/educafehub/HomeSections";
+import { Gateway, HowItWorks, FaqHome, FinalCta } from "@/components/sites/educafehub/HomeSections";
 
 export default function Home() {
   return (
@@ -18,10 +18,19 @@ export default function Home() {
         </noscript>
         <LanguageBar />
         <Intro />
-        <ScrollReveal>
+        <ScrollReveal delay={0.1}>
           <Gateway />
         </ScrollReveal>
+        <ScrollReveal delay={0.15}>
+          <HowItWorks />
+        </ScrollReveal>
+        <ScrollReveal delay={0.2}>
+          <FaqHome />
+        </ScrollReveal>
         <TaglineReveal />
+        <ScrollReveal delay={0.1}>
+          <FinalCta />
+        </ScrollReveal>
         <Footer />
         <div className="toast" id="toast" role="status" aria-live="polite">
           <span className="tick">✓</span>

@@ -3,8 +3,10 @@ import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 
 // EduCafe School ERP, inside the website (Sir's order 26 Nov 2026).
-// The website is a static site, so ERP data is saved in this browser
-// (localStorage) on this device. No server, no upload.
+// Stage 1: student records live in the PocketBase back end
+// (http://127.0.0.1:8090); staff sign in with PocketBase accounts and every
+// student create/edit/delete writes an audit_log entry. Other modules still
+// save in this browser (localStorage) for now.
 
 type Rec = Record<string, string>;
 type Db = {
@@ -81,6 +83,66 @@ const S: Record<string, React.CSSProperties> = {
 
 function uid() { return Math.random().toString(36).slice(2, 9); }
 
+// --- PocketBase back end (Stage 1) ---
+const PB_URL = "http://127.0.0.1:8090";
+const STUDENT_FIELDS = ["name", "adm", "cls", "sec", "pen", "apaar", "rte", "phone", "gender", "dob", "category", "medium", "father", "mother", "address"];
+
+async function pbApi(path: string, token: string, init?: RequestInit) {
+  const res = await fetch(PB_URL + path, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: token } : {}), ...(init?.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as { message?: string }).message || "HTTP " + res.status);
+  return data;
+}
+
+// audit_log entry on every student create/edit/delete
+async function pbAudit(token: string, who: string, action: string, recordId: string, summary: string) {
+  try {
+    await pbApi("/api/collections/audit_log/records", token, {
+      method: "POST",
+      body: JSON.stringify({ who, when: new Date().toISOString(), action, collection: "students", record: recordId, summary }),
+    });
+  } catch (e) {
+    console.warn("audit_log write failed", e);
+  }
+}
+
+function pbStudentFields(s: Rec): Rec {
+  const f: Rec = {};
+  STUDENT_FIELDS.forEach((k) => { f[k] = s[k] || ""; });
+  return f;
+}
+
+async function pbListStudents(token: string): Promise<Rec[]> {
+  const out: Rec[] = [];
+  for (let page = 1; ; page++) {
+    const res = await pbApi("/api/collections/students/records?perPage=200&sort=-created&page=" + page, token);
+    const items = (res as { items?: Rec[] }).items || [];
+    out.push(...items);
+    if (page >= ((res as { totalPages?: number }).totalPages || 1)) break;
+  }
+  return out;
+}
+
+async function pbCreateStudent(token: string, fields: Rec, who: string): Promise<Rec> {
+  const rec = await pbApi("/api/collections/students/records", token, { method: "POST", body: JSON.stringify(pbStudentFields(fields)) }) as Rec;
+  await pbAudit(token, who, "create", String(rec.id), "created student " + (fields.name || "") + " (adm " + (fields.adm || "") + ")");
+  return rec;
+}
+
+async function pbUpdateStudent(token: string, id: string, fields: Rec, who: string): Promise<Rec> {
+  const rec = await pbApi("/api/collections/students/records/" + id, token, { method: "PATCH", body: JSON.stringify(pbStudentFields(fields)) }) as Rec;
+  await pbAudit(token, who, "edit", id, "edited student " + (fields.name || "") + " (adm " + (fields.adm || "") + ")");
+  return rec;
+}
+
+async function pbDeleteStudentRec(token: string, id: string, name: string, who: string) {
+  await pbApi("/api/collections/students/records/" + id, token, { method: "DELETE" });
+  await pbAudit(token, who, "delete", id, "deleted student " + name);
+}
+
 export function SchoolErpApp() {
   const [db, setDb] = useState<Db>(EMPTY);
   const [ready, setReady] = useState(false);
@@ -96,6 +158,12 @@ export function SchoolErpApp() {
   const [staged, setStaged] = useState<null | { recs: Rec[]; emptySkipped: number; dupDb: number; dupFile: number; noName: number; fileName: string }>(null);
   const [lastBatch, setLastBatch] = useState<string[]>([]);
   const [editingStudent, setEditingStudent] = useState<Rec | null>(null);
+  const [auth, setAuth] = useState<{ email: string; role: string } | null>(null);
+  const [pbState, setPbState] = useState<"checking" | "up" | "down">("checking");
+  const [loginError, setLoginError] = useState("");
+  const [login, setLogin] = useState<Rec>({});
+  const [banner, setBanner] = useState("");
+  const who = auth?.email || "";
 
   useEffect(() => {
     try {
@@ -109,27 +177,117 @@ export function SchoolErpApp() {
     if (ready) localStorage.setItem(KEY, JSON.stringify(db));
   }, [db, ready]);
 
+  // Back end health check + restore a saved staff session.
+  useEffect(() => {
+    (async () => {
+      try {
+        const h = await fetch(PB_URL + "/api/health");
+        if (!h.ok) throw new Error("health " + h.status);
+        setPbState("up");
+      } catch {
+        setPbState("down");
+        return;
+      }
+      const token = localStorage.getItem("pb_token");
+      if (!token) return;
+      try {
+        const me = await pbApi("/api/collections/users/auth-refresh", token, { method: "POST", body: "{}" });
+        localStorage.setItem("pb_token", me.token);
+        setAuth({ email: me.record.email, role: me.record.role || "office" });
+      } catch {
+        localStorage.removeItem("pb_token"); // expired session — sign in again
+      }
+    })();
+  }, []);
+
+  // Load students from the back end once signed in; offer a one-time upload
+  // of students saved in this browser when the back end is still empty.
+  useEffect(() => {
+    if (!auth || pbState !== "up") return;
+    let cancelled = false;
+    (async () => {
+      const token = localStorage.getItem("pb_token") || "";
+      try {
+        const list = await pbListStudents(token);
+        if (cancelled) return;
+        if (list.length === 0) {
+          let localStudents: Rec[] = [];
+          try {
+            const raw = localStorage.getItem(KEY);
+            localStudents = (raw ? (JSON.parse(raw) as Db).students : []) || [];
+          } catch { /* none saved */ }
+          if (localStudents.length > 0
+            && confirm("Found " + localStudents.length + " students saved in this browser and none on the back end. Upload them to the back end now?")) {
+            const created: Rec[] = [];
+            for (let i = 0; i < localStudents.length; i += 25) {
+              const done = await Promise.all(localStudents.slice(i, i + 25).map((s) => pbCreateStudent(token, s, auth.email)));
+              created.push(...done);
+              if (cancelled) return;
+            }
+            if (!cancelled) setDb((d) => ({ ...d, students: created } as Db));
+            return;
+          }
+        }
+        if (!cancelled) setDb((d) => ({ ...d, students: list } as Db));
+      } catch (e) {
+        if (!cancelled) setBanner("Could not load students from the back end. " + (e instanceof Error ? e.message : ""));
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth, pbState]);
+
   const set = (patch: Partial<Db>) => setDb((d) => ({ ...d, ...patch }));
   const addTo = (key: keyof Db, rec: Rec) => {
     const list = db[key] as Rec[];
     set({ [key]: [{ id: uid(), ...rec }, ...list] } as Partial<Db>);
     setForm({});
   };
-  const addMany = (key: keyof Db, recs: Rec[]): Rec[] => {
-    if (recs.length === 0) return [];
-    const created = recs.map((r) => ({ id: uid(), ...r }));
-    setDb((d) => ({ ...d, [key]: [...(d[key] as Rec[]), ...created] } as Db));
-    return created;
-  };
+  // Undo an import: delete the created records on the back end too.
   const undoBatch = (ids: string[]) => {
-    setDb((d) => ({ ...d, students: d.students.filter((s) => !ids.includes(s.id)) } as Db));
-  };
-  const updateIn = (key: keyof Db, id: string, rec: Rec) => {
-    setDb((d) => ({ ...d, [key]: (d[key] as Rec[]).map((r) => (r.id === id ? { ...rec, id } : r)) } as Db));
+    const token = localStorage.getItem("pb_token") || "";
+    Promise.all(ids.map((id) => pbDeleteStudentRec(token, id, "", who).catch(() => { /* already gone */ })))
+      .then(() => setDb((d) => ({ ...d, students: d.students.filter((s) => !ids.includes(s.id)) } as Db)))
+      .catch(() => setBanner("Could not undo the import — remove leftover students from the Students page."));
   };
   const delFrom = (key: keyof Db, id: string) => {
     const list = db[key] as Rec[];
     set({ [key]: list.filter((r) => r.id !== id) } as Partial<Db>);
+  };
+
+  // Student writes go through the back end; on failure show a banner,
+  // never a silent localStorage fallback.
+  const guard = (fn: () => Promise<void>) => {
+    fn().catch((e) => setBanner("Back end error — the change was NOT saved. " + (e instanceof Error ? e.message : String(e))));
+  };
+  const createStudentOnBackend = async (fields: Rec): Promise<Rec> => {
+    const token = localStorage.getItem("pb_token") || "";
+    const created = await pbCreateStudent(token, fields, who);
+    setDb((d) => ({ ...d, students: [created, ...d.students] } as Db));
+    return created;
+  };
+  const addStudent = (fields: Rec) => guard(async () => {
+    await createStudentOnBackend(fields);
+    setForm({});
+  });
+  const saveStudent = (id: string, fields: Rec) => guard(async () => {
+    const token = localStorage.getItem("pb_token") || "";
+    const updated = await pbUpdateStudent(token, id, fields, who);
+    setDb((d) => ({ ...d, students: d.students.map((s) => (s.id === id ? updated : s)) } as Db));
+  });
+  const deleteStudent = (id: string) => guard(async () => {
+    const token = localStorage.getItem("pb_token") || "";
+    const s = db.students.find((x) => x.id === id);
+    await pbDeleteStudentRec(token, id, s?.name || "", who);
+    setDb((d) => ({ ...d, students: d.students.filter((x) => x.id !== id) } as Db));
+  });
+  const importStudents = async (recs: Rec[]) => {
+    const token = localStorage.getItem("pb_token") || "";
+    for (let i = 0; i < recs.length; i += 25) {
+      const done = await Promise.all(recs.slice(i, i + 25).map((s) => pbCreateStudent(token, s, who)));
+      setLastBatch((prev) => [...prev, ...done.map((c) => c.id)]);
+      setDb((d) => ({ ...d, students: [...d.students, ...done] } as Db));
+    }
   };
   const F = (name: string, ph: string, type = "text") => (
     <input style={S.input} type={type} placeholder={ph} value={form[name] || ""}
@@ -318,35 +476,92 @@ const filteredStudents = useMemo(() =>
     if (existingAdm) return;
 
     const admNo = suggestAdmissionNumber();
-    const studentData: Rec = {
-      name: enq.name,
-      adm: admNo,
-      cls: enq.cls || "I",
-      phone: enq.phone || "",
-    };
-
-    const newStudentId = uid();
-    set({ students: [{ id: newStudentId, ...studentData }, ...db.students] });
-    const now = new Date().toISOString().slice(0, 10);
-    set({
-      enquiries: db.enquiries.map((e) =>
-        e.id === enq.id ? { ...e, status: "Admitted", convertedStudentId: newStudentId, convertedDate: now } : e
-      ),
+    guard(async () => {
+      const created = await createStudentOnBackend({
+        name: enq.name,
+        adm: admNo,
+        cls: enq.cls || "I",
+        phone: enq.phone || "",
+      });
+      set({
+        enquiries: db.enquiries.map((e) =>
+          e.id === enq.id ? { ...e, status: "Admitted", convertedStudentId: created.id, convertedDate: new Date().toISOString().slice(0, 10) } : e
+        ),
+      });
     });
-    setForm({ name: enq.name, adm: admNo, cls: enq.cls || "I", phone: enq.phone || "", parent: enq.parent || "" });
   };
+
+  const doLogin = async () => {
+    setLoginError("");
+    try {
+      const res = await pbApi("/api/collections/users/auth-with-password", "", {
+        method: "POST",
+        body: JSON.stringify({ identity: login.email || "", password: login.password || "" }),
+      }) as { token: string; record: Rec & { email?: string; role?: string } };
+      localStorage.setItem("pb_token", res.token);
+      setLogin({});
+      setBanner("");
+      setAuth({ email: res.record.email || "", role: res.record.role || "office" });
+    } catch (e) {
+      setLoginError("Login failed — check the email and password. " + (e instanceof Error ? e.message : ""));
+    }
+  };
+  const doLogout = () => {
+    localStorage.removeItem("pb_token");
+    setAuth(null);
+    setLogin({});
+    setBanner("");
+    setLoginError("");
+  };
+
+  if (!auth) {
+    return (
+      <div style={{ maxWidth: 380, margin: "60px auto", padding: 24 }}>
+        <h2 style={{ textAlign: "center" }}>
+          <span className="en-only">EduCafe School ERP — Staff Login</span>
+          <span className="hi-only">EduCafe स्कूल ERP — स्टाफ लॉगिन</span>
+        </h2>
+        {pbState === "down" && (
+          <p style={{ color: "#b3261e", textAlign: "center" }}>
+            Back end (PocketBase) is not reachable. Start the back end on this computer and refresh this page.
+          </p>
+        )}
+        {pbState === "checking" && <p style={{ textAlign: "center" }}>Connecting…</p>}
+        {pbState === "up" && (
+          <div>
+            {loginError && <p style={{ color: "#b3261e", textAlign: "center" }}>{loginError}</p>}
+            <input style={S.input} type="email" placeholder="Staff email" value={login.email || ""}
+              onChange={(e) => setLogin({ ...login, email: e.target.value })} />
+            <input style={S.input} type="password" placeholder="Password" value={login.password || ""}
+              onChange={(e) => setLogin({ ...login, password: e.target.value })} />
+            <button className="btn" type="button" style={{ width: "100%" }} onClick={doLogin}>Sign in / साइन इन</button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div>
       <div style={S.hero}>
-        <h2 style={{ margin: "0 0 6px", fontSize: "clamp(22px,3.4vw,30px)" }}>
-          {db.settings.name || "EduCafe School ERP"}
-        </h2>
-        <p style={{ margin: 0, opacity: 0.9 }}>
-          <span className="en-only">Session {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}. Data is saved in this browser on this device.</span>
-          <span className="hi-only">सत्र {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}। डेटा इस डिवाइस के ब्राउज़र में सहेजा जाता है।</span>
-        </p>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+          <div>
+            <h2 style={{ margin: "0 0 6px", fontSize: "clamp(22px,3.4vw,30px)" }}>
+              {db.settings.name || "EduCafe School ERP"}
+            </h2>
+            <p style={{ margin: 0, opacity: 0.9 }}>
+              <span className="en-only">Session {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}. Signed in as {auth.email} ({auth.role}). Student records are stored on the school back end.</span>
+              <span className="hi-only">सत्र {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}। {auth.email} ({auth.role}) के रूप में साइन इन। छात्र रिकॉर्ड स्कूल बैकएंड पर सहेजे जाते हैं।</span>
+            </p>
+          </div>
+          <button className="btn" type="button" onClick={doLogout}>Logout / लॉग आउट</button>
+        </div>
       </div>
+      {banner && (
+        <div style={{ background: "#fdecea", border: "1px solid #b3261e", color: "#8c1d18", borderRadius: 12, padding: "10px 14px", marginBottom: 14 }}>
+          {banner}
+        </div>
+      )}
       <div style={S.shell}>
         <nav style={S.side} aria-label="ERP modules">
           {MODULES.map((m) => (
@@ -438,13 +653,13 @@ const filteredStudents = useMemo(() =>
   <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Address</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>पता</span>
   <input style={S.input} type="text" placeholder="Address" value={form.address || ""} onChange={(e) => setForm({ ...form, address: e.target.value })} />
 </div>
-                  <AddBtn label="Save changes" onClick={() => { updateIn("students", editingStudent.id, form); setEditingStudent(null); setForm({}); }} />
+                  <AddBtn label="Save changes" onClick={() => { saveStudent(editingStudent.id, form); setEditingStudent(null); setForm({}); }} />
                   <AddBtn label="Cancel" onClick={() => { setEditingStudent(null); setForm({}); }} />
                 </div>
               )}
               <div style={S.card}>
                 <Table cols={[["name", "Name"], ["adm", "Adm No"], ["cls", "Class"], ["sec", "Sec"], ["pen", "PEN"], ["apaar", "APAAR"], ["rte", "RTE"], ["phone", "Phone"], ["gender", "Gender"], ["category", "Category"]]}
-                  rows={filteredStudents} onDel={(id) => delFrom("students", id)} onEdit={(r) => { setEditingStudent(r); setForm({ ...r }); }} />
+                  rows={filteredStudents} onDel={(id) => deleteStudent(id)} onEdit={(r) => { setEditingStudent(r); setForm({ ...r }); }} />
               </div>
               <div style={S.card}>
                 <div style={S.row}>
@@ -489,7 +704,7 @@ const filteredStudents = useMemo(() =>
   <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Address</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>पता</span>
   <input style={S.input} type="text" placeholder="Address" value={form.address || ""} onChange={(e) => setForm({ ...form, address: e.target.value })} />
 </div>
-                          <AddBtn label="Admit student" onClick={() => form.name && addTo("students", form)} />
+                          <AddBtn label="Admit student" onClick={() => form.name && addStudent(form)} />
                         </div>
                         <div style={S.card}>
                           <div style={S.cardHeader}>Bulk Admission</div>
@@ -582,7 +797,14 @@ const filteredStudents = useMemo(() =>
                             <div style={{ marginTop: 10 }}>
                               <div style={S.small}>From {staged.fileName}: {staged.recs.length} new students ready. First names: {staged.recs.slice(0, 5).map((r) => r.name).join(", ")}{staged.recs.length > 5 ? " ..." : ""}</div>
                               <div style={S.row}>
-                                <AddBtn label="Confirm import" onClick={() => { const created = addMany("students", staged.recs); setLastBatch(created.map((c) => c.id)); setImportMsg("Imported " + created.length + " students from " + staged.fileName + "."); setStaged(null); }} />
+                                <AddBtn label="Confirm import" onClick={() => {
+                                  const recs = staged.recs; const fileName = staged.fileName;
+                                  setStaged(null);
+                                  guard(async () => {
+                                    await importStudents(recs);
+                                    setImportMsg("Imported " + recs.length + " students from " + fileName + ".");
+                                  });
+                                }} />
                                 <AddBtn label="Cancel" onClick={() => { setStaged(null); setImportMsg("Import cancelled - nothing was added."); }} />
                               </div>
                             </div>

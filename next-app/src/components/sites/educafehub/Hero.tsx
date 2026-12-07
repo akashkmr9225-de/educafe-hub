@@ -6,20 +6,25 @@ import { AuthModal } from "./AuthModal";
 import { watchAuthState } from "./runtime/auth-helpers";
 import { TOOLS } from "@/data/tool-registry";
 
-// Load-triggered staggered reveal for hero elements (Wordmark + trust badges)
-// Runs once on mount, respects prefers-reduced-motion
+// Load-triggered staggered reveal for hero elements (Wordmark + trust badges).
+// Same class pattern as ScrollReveal, but the hero is above the fold, so the
+// reveal fires on load instead of on scroll. Double rAF guarantees the hidden
+// state paints first, so the CSS transition runs instead of snapping.
 function useHeroReveal() {
   const [armed, setArmed] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setRevealed(true);
-      return;
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setArmed(true);
-    const timer = setTimeout(() => setRevealed(true), 0);
-    return () => clearTimeout(timer);
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setRevealed(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
   }, []);
 
   return { armed, revealed };
@@ -70,11 +75,15 @@ export function LanguageBar() {
 }
 
 export function Intro() {
+  const { armed, revealed } = useHeroReveal();
+
   return (
     <div className="intro">
-      <Wordmark />
+      <div className={armed ? (revealed ? "rv in" : "rv") : undefined} style={{ transitionDelay: "0ms" }}>
+        <Wordmark />
+      </div>
       <div className="trustrow">
-        <span className="trust">
+        <span className={armed ? (revealed ? "trust rv in" : "trust rv") : "trust"} style={{ transitionDelay: "120ms" }}>
           <svg
             width="16"
             height="16"
@@ -90,7 +99,7 @@ export function Intro() {
             Photos never leave this computer — everything runs in the browser
           </span>
         </span>
-        <span className="trust">
+        <span className={armed ? (revealed ? "trust rv in" : "trust rv") : "trust"} style={{ transitionDelay: "200ms" }}>
           <svg
             width="16"
             height="16"
@@ -103,7 +112,7 @@ export function Intro() {
           </svg>{" "}
           <span data-i18n="heroTrust.trust2">Zero server load — fast even on old PCs</span>
         </span>
-        <span className="trust">
+        <span className={armed ? (revealed ? "trust rv in" : "trust rv") : "trust"} style={{ transitionDelay: "280ms" }}>
           <svg
             width="16"
             height="16"
@@ -118,12 +127,11 @@ export function Intro() {
           <span data-i18n="heroTrust.trust3">100% free — no limits, no watermark</span>
         </span>
       </div>
-      <ToolTicker />
     </div>
   );
 }
 
-function ToolTicker() {
+export function ToolTicker() {
   const runEn = (
     <span className="tick-run en-only" aria-hidden="true">
       {TOOLS.map((t) => (

@@ -1,9 +1,10 @@
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
-import { LanguageBar, Intro, AuthProvider } from "@/components/sites/educafehub/Hero";
+import { LanguageBar, Intro, AuthProvider, ToolTicker } from "@/components/sites/educafehub/Hero";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import { ScrollReveal } from "@/components/sites/educafehub/ScrollReveal";
 import { TaglineReveal } from "@/components/sites/educafehub/TaglineReveal";
 import { Gateway, HowItWorks, FaqHome, FinalCta } from "@/components/sites/educafehub/HomeSections";
+import { ToolGrid } from "@/components/sites/educafehub/ToolGrid";
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
         <ScrollReveal delay={0.15}>
           <HowItWorks />
         </ScrollReveal>
+        <ToolGrid />
         <ScrollReveal delay={0.2}>
           <FaqHome />
         </ScrollReveal>
@@ -31,6 +33,7 @@ export default function Home() {
         <ScrollReveal delay={0.1}>
           <FinalCta />
         </ScrollReveal>
+        <ToolTicker />
         <Footer />
         <div className="toast" id="toast" role="status" aria-live="polite">
           <span className="tick">✓</span>

@@ -17,6 +17,7 @@ const ICONS: Record<string, string> = {
   "marks-percentage-calculator": "💯",
   "document-auto-crop": "📐",
   "photo-to-text": "🔤",
+  "document-scanner": "📠",
 };
 
 const COLORS: Record<string, string> = {
@@ -33,6 +34,7 @@ const COLORS: Record<string, string> = {
   "marks-percentage-calculator": "#16A34A",
   "document-auto-crop": "#65A30D",
   "photo-to-text": "#7C3AED",
+  "document-scanner": "#0B3D2E",
 };
 
 

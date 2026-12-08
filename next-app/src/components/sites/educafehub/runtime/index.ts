@@ -3,6 +3,7 @@ import { setLang, store } from "./state";
 import { initAppShell } from "./app-shell";
 import { initDocCrop } from "./tool-doccrop";
 import { initOcr } from "./tool-ocr";
+import { initDocScan } from "./tool-docscan";
 import { initReceipt } from "./tool-receipt";
 
 import { initConverter, initFileTools, initImageToPdf, initPdfCompress } from "./tools-pdf";
@@ -49,6 +50,7 @@ export function initEduCafe(): Promise<void> {
     run("kb", initKb);
     run("signature", initSignature);
     run("joiner", initJoiner);
+    run("document-scanner", initDocScan);
     run("image-to-pdf", initImageToPdf);
     run("pdf-compress", initPdfCompress);
     run("compressor", initCompressor);

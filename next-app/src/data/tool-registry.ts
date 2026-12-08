@@ -184,6 +184,19 @@ export const TOOLS: Tool[] = [
     initFunction: "initOcr",
     sectionId: "photo-ocr",
   },
+  {
+    slug: "document-scanner",
+    nameEn: "Document Scanner",
+    nameHi: "दस्तावेज़ स्कैनर",
+    titleEn: "Document Scanner Online Free — Photo to Scan (B&amp;W, Grey, Colour), PDF &amp; JPG Download, Print",
+    titleHi: "दस्तावेज़ स्कैनर ऑनलाइन मुफ़्त — फ़ोटो से स्कैन (B&amp;W, ग्रे, रंगीन), PDF और JPG डाउनलोड, प्रिंट",
+    descriptionEn: "Document scanner: upload a photo of any document and turn it into a clean, sharp scan — choose B&amp;W, Grey or Colour Enhanced, pick paper size (A4, A3, A5, Letter, Legal), download as PDF or JPG, or print at 300 DPI. All in your browser, nothing uploaded. 2026.",
+    descriptionHi: "दस्तावेज़ स्कैनर: किसी दस्तावेज़ की फ़ोटो डालें और उसे साफ़, तेज़ स्कैन में बदलें — B&amp;W, ग्रे या रंगीन चुनें, कागज़ का आकार चुनें (A4, A3, A5, Letter, Legal), PDF या JPG में डाउनलोड करें, या 300 DPI पर प्रिंट करें। सब कुछ आपके ब्राउज़र में, कुछ भी अपलोड नहीं होता। 2026।",
+    category: "photo",
+    component: "DocScanTool",
+    initFunction: "initDocScan",
+    sectionId: "doc-scan",
+  },
 ];
 
 export function getToolBySlug(slug: string): Tool | undefined {

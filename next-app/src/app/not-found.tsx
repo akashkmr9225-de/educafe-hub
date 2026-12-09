@@ -7,7 +7,7 @@ import { Footer } from "@/components/sites/educafehub/Legal";
 export const metadata: Metadata = {
   title: "Page Not Found | EduCafe Hub",
   description:
-    "This page does not exist on EduCafe Hub. Go back to the 16 free tools for photo, PDF and form work, plus 31 official daily links. 2026.",
+    "This page does not exist on EduCafe Hub. Go back to the 14 free tools for photo, PDF and form work, plus 31 official daily links. 2026.",
 };
 
 export default function NotFound() {
@@ -26,7 +26,7 @@ export default function NotFound() {
               Go to the home page
             </Link>
             <Link className="btn ghost" href="/#tools" data-i18n="nfTools">
-              See all 16 tools
+              See all 14 tools
             </Link>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { setLang, store } from "./state";
 import { initAppShell } from "./app-shell";
 import { initDocCrop } from "./tool-doccrop";
 import { initOcr } from "./tool-ocr";
+import { initDocScanTextSize } from "./tool-docscan-text-size";
 import { initDocScan } from "./tool-docscan";
 import { initReceipt } from "./tool-receipt";
 
@@ -47,6 +48,7 @@ export function initEduCafe(): Promise<void> {
     run("passport", initPassport);
     run("doc-crop", initDocCrop);
     run("photo-ocr", initOcr);
+    run("doc-scan-text-size", initDocScanTextSize);
     run("kb", initKb);
     run("signature", initSignature);
     run("joiner", initJoiner);

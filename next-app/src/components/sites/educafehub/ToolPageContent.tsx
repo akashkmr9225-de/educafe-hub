@@ -16,6 +16,7 @@ import { FileToolsSection, ConverterCard } from "@/components/sites/educafehub/F
 import { ReceiptTool } from "@/components/sites/educafehub/ExamReceipt";
 import { DocCropTool } from "@/components/sites/educafehub/DocCrop";
 import { OcrTool } from "@/components/sites/educafehub/Ocr";
+import { DocScanTextSizeTool } from "@/components/sites/educafehub/DocScanTextSize";
 import { DocScanTool } from "@/components/sites/educafehub/DocScan";
 
 function renderToolComponent(slug: string) {
@@ -50,6 +51,8 @@ function renderToolComponent(slug: string) {
       return <DocCropTool />;
     case "photo-to-text":
       return <OcrTool />;
+    case "document-scan-text-size":
+      return <DocScanTextSizeTool />;
     case "document-scanner":
       return <DocScanTool />;
     default:
@@ -72,6 +75,7 @@ const STEPS: Record<string, [string, string, string]> = {
   "document-auto-crop": ["Upload a photo of the document — Aadhaar, certificate, any paper page, taken from above.", "Check the four corners — they are found automatically; drag any dot that is off the edge.", "Pick the look (original or B&W scan) and download the straightened page as JPG or PDF."],
   "photo-to-text": ["Upload a clear photo of the page, notice or document — straight, in good light.", "Pick the printed language (English, Hindi, or both) and press Extract text.", "Copy the text or download the .txt file — read it once before using it."],
   "document-scanner": ["Upload a photo of the document — straight, in good light, whole page in frame.", "Pick scan mode (B&amp;W Scan, Grey, Colour Enhanced) and paper size (A4, A3, A5, Letter, Legal).", "Download the scan as JPG or PDF, or print at 300 DPI — exact paper size, white margins if needed."],
+  "document-scan-text-size": ["Upload a photo of the document — Aadhaar card front, certificate, any page, taken from above on a dark background.", "Check the four corners (found automatically — drag any dot that is off), pick the look, and add the back side if needed.", "Read the text in English+Hindi if you want it, pick the size and KB your form asks, and download JPG or PDF — nothing leaves your device."],
 };
 
 export function ToolPageContent({ tool }: { tool: Tool }) {
@@ -113,46 +117,37 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
       <ScrollReveal>{renderToolComponent(tool.slug)}</ScrollReveal>
 
       {/* Privacy strip */}
-      <div
-        style={{
-          background: "var(--green-bg)",
-          border: "1px solid var(--good)",
-          borderRadius: 12,
-          padding: "16px 20px",
-          margin: "24px 0",
-          textAlign: "center",
-        }}
-      >
-        <p style={{ fontWeight: 600, color: "var(--good-ink)", margin: 0, fontSize: 15.5 }} data-i18n="privacyStrip">
+      <div className="privacy-strip">
+        <p style={{ fontWeight: 600, color: "var(--good)", margin: 0, fontSize: 16 }} data-i18n="privacyStrip">
           🔒 Your file never leaves your device — everything is processed in your browser.
         </p>
       </div>
 
       {/* 3-Step How it works strip */}
       <div className="card" style={{ margin: "24px 0" }}>
-        <h3 style={{ fontSize: 18, marginBottom: 14 }} data-i18n="howTitle">How it works</h3>
+        <h3 style={{ fontSize: 18, marginBottom: 16 }} data-i18n="howTitle">How it works</h3>
         <div className="grid3" style={{ gap: 16 }}>
-          <div style={{ background: "var(--surface2)", padding: 14, borderRadius: 8 }}>
-            <strong style={{ display: "block", marginBottom: 6, color: "var(--brand)" }} data-i18n="howStepLbl1">
+          <div className="how-step">
+            <strong style={{ display: "block", marginBottom: 8, color: "var(--accent)" }} data-i18n="howStepLbl1">
               Step 1
             </strong>
-            <p style={{ margin: 0, fontSize: 14, color: "var(--ink2)" }} data-i18n={`how_${tool.slug}_1`}>
+            <p style={{ margin: 0, fontSize: 16, color: "var(--ink2)" }} data-i18n={`how_${tool.slug}_1`}>
               {STEPS[tool.slug]?.[0] ?? "Select or drop your file into the tool box above."}
             </p>
           </div>
-          <div style={{ background: "var(--surface2)", padding: 14, borderRadius: 8 }}>
-            <strong style={{ display: "block", marginBottom: 6, color: "var(--brand)" }} data-i18n="howStepLbl2">
+          <div className="how-step">
+            <strong style={{ display: "block", marginBottom: 8, color: "var(--accent)" }} data-i18n="howStepLbl2">
               Step 2
             </strong>
-            <p style={{ margin: 0, fontSize: 14, color: "var(--ink2)" }} data-i18n={`how_${tool.slug}_2`}>
+            <p style={{ margin: 0, fontSize: 16, color: "var(--ink2)" }} data-i18n={`how_${tool.slug}_2`}>
               {STEPS[tool.slug]?.[1] ?? "Adjust settings like size, quality, or dimensions as needed."}
             </p>
           </div>
-          <div style={{ background: "var(--surface2)", padding: 14, borderRadius: 8 }}>
-            <strong style={{ display: "block", marginBottom: 6, color: "var(--brand)" }} data-i18n="howStepLbl3">
+          <div className="how-step">
+            <strong style={{ display: "block", marginBottom: 8, color: "var(--accent)" }} data-i18n="howStepLbl3">
               Step 3
             </strong>
-            <p style={{ margin: 0, fontSize: 14, color: "var(--ink2)" }} data-i18n={`how_${tool.slug}_3`}>
+            <p style={{ margin: 0, fontSize: 16, color: "var(--ink2)" }} data-i18n={`how_${tool.slug}_3`}>
               {STEPS[tool.slug]?.[2] ?? "Download your processed file instantly — completely free!"}
             </p>
           </div>

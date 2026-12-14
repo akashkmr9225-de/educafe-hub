@@ -543,3 +543,7 @@ html[lang="en"] .hi-only { display: none !important; }
 .faqitem p{margin:10px 0 2px;color:var(--ink2)}
 .finalcta{text-align:center}
 .finalcta-t{font-size:clamp(21px,3.4vw,28px);font-weight:700;max-width:680px;margin:0 auto 18px;text-wrap:balance}
+
+  .privacy-strip{background:var(--teal-bg);border:1px solid var(--good);border-radius:12px;padding:16px 20px;margin:24px 0;text-align:center}
+  .how-step{background:var(--surface2);padding:14px;border-radius:8px}
+

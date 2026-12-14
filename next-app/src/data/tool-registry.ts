@@ -197,6 +197,19 @@ export const TOOLS: Tool[] = [
     initFunction: "initDocScan",
     sectionId: "doc-scan",
   },
+  {
+    slug: "document-scan-text-size",
+    nameEn: "Document Scan, Text & Size",
+    nameHi: "दस्तावेज़ स्कैन, टेक्स्ट और साइज़",
+    titleEn: "Document Scan Online Free — Auto Crop Aadhaar, Read Text (OCR), Exact KB & Size Download",
+    titleHi: "दस्तावेज़ स्कैन ऑनलाइन मुफ़्त — आधार ऑटो क्रॉप, टेक्स्ट पढ़ें (OCR), ठीक KB और साइज़ डाउनलोड",
+    descriptionEn: "Document scan in one place: upload a photo of an Aadhaar card or any document — corners are found automatically, the page is straightened, printed text is read in English and Hindi, and you download at the exact size and KB your form asks. Front and back in one PDF. Nothing is uploaded.",
+    descriptionHi: "दस्तावेज़ स्कैन एक ही जगह: आधार कार्ड या किसी भी दस्तावेज़ की फ़ोटो डालें — कोने अपने-आप मिलते हैं, पेज सीधा होता है, छपा टेक्स्ट अंग्रेज़ी और हिंदी में पढ़ा जाता है, और डाउनलोड ठीक उस साइज़ और KB में मिलता है जो फ़ॉर्म माँगता है। आगे-पीछे दोनों एक PDF में। कुछ भी अपलोड नहीं होता।",
+    category: "photo",
+    component: "DocScanTextSizeTool",
+    initFunction: "initDocScanTextSize",
+    sectionId: "doc-scan-text-size",
+  },
 ];
 
 export function getToolBySlug(slug: string): Tool | undefined {
@@ -210,3 +223,5 @@ export function getToolsByCategory(category: ToolCategory): Tool[] {
 export function getAllToolSlugs(): string[] {
   return TOOLS.map((t) => t.slug);
 }
+
+export const TOOL_COUNT = TOOLS.length;

@@ -18,6 +18,7 @@ const ICONS: Record<string, string> = {
   "document-auto-crop": "📐",
   "photo-to-text": "🔤",
   "document-scanner": "📠",
+  "document-scan-text-size": "🪪",
 };
 
 const COLORS: Record<string, string> = {
@@ -35,6 +36,7 @@ const COLORS: Record<string, string> = {
   "document-auto-crop": "#65A30D",
   "photo-to-text": "#7C3AED",
   "document-scanner": "#0B3D2E",
+  "document-scan-text-size": "#0F766E",
 };
 
 

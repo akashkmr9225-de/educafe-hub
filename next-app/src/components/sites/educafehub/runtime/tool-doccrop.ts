@@ -13,7 +13,7 @@ import {
 } from "./helpers";
 import { T } from "./state";
 
-interface Pt {
+export interface Pt {
   x: number;
   y: number;
 }
@@ -69,7 +69,7 @@ function convexHull(pts: Pt[]): Pt[] {
  * then read the corners off its convex hull. Deliberately simple — the user
  * can always drag the corners right.
  */
-function detectCorners(img: HTMLImageElement): Pt[] | null {
+export function detectCorners(img: HTMLImageElement): Pt[] | null {
   const MAX = 480;
   const sc = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(2, Math.round(img.naturalWidth * sc));
@@ -209,7 +209,7 @@ function detectCorners(img: HTMLImageElement): Pt[] | null {
   return quad.map((p) => ({ x: p.x / sc, y: p.y / sc }));
 }
 
-function insetQuad(w: number, h: number): Pt[] {
+export function insetQuad(w: number, h: number): Pt[] {
   const mx = w * 0.07;
   const my = h * 0.07;
   return [
@@ -327,7 +327,7 @@ function applyBw(cv: HTMLCanvasElement): void {
 }
 
 /** Perspective-straighten the quad region of `work` into a flat page. */
-function warp(work: HTMLCanvasElement, corners: Pt[], mode: string): HTMLCanvasElement | null {
+export function warp(work: HTMLCanvasElement, corners: Pt[], mode: string): HTMLCanvasElement | null {
   const [tl, tr, br, bl] = corners;
   let W = Math.round(Math.max(dist(tl, tr), dist(bl, br)));
   let H = Math.round(Math.max(dist(tl, bl), dist(tr, br)));

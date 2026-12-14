@@ -28,3 +28,4 @@
 - [Terms of Use](https://educafehub.pages.dev/terms/)
 - [Cookie Policy](https://educafehub.pages.dev/cookies/)
 - [Refund Policy](https://educafehub.pages.dev/refund/)
+- [Document Scan, Text & Size](https://educafehub.pages.dev/tools/document-scan-text-size/): Auto crop Aadhaar/document, read text English+Hindi, exact size and KB download, front+back PDF. Nothing is uploaded.

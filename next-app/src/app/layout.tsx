@@ -4,6 +4,7 @@ import "./educafe.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://educafehub.pages.dev"),
+  applicationName: "EduCafe Hub",
   title: "EduCafe Hub — School & Cyber Cafe",
   description:
     "Free in-browser tools for schools and cyber cafes — passport photo sheets, exact-KB photo & signature resize, image to PDF, PDF compress, QR code maker, age & marks calculators, plus 31 official daily links. Optional sign in stays on your device; files are never uploaded. 2026.",

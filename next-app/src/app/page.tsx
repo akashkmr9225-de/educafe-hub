@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
 import { LanguageBar, Intro, AuthProvider, ToolTicker } from "@/components/sites/educafehub/Hero";
 import { Footer } from "@/components/sites/educafehub/Legal";
@@ -6,9 +7,25 @@ import { TaglineReveal } from "@/components/sites/educafehub/TaglineReveal";
 import { Gateway, HowItWorks, FaqHome, FinalCta } from "@/components/sites/educafehub/HomeSections";
 import { ToolGrid } from "@/components/sites/educafehub/ToolGrid";
 
+export const metadata: Metadata = {
+  alternates: { canonical: "https://educafehub.pages.dev/" },
+};
+
 export default function Home() {
   return (
     <AuthProvider>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "EduCafe Hub",
+            alternateName: "EduCafeHub",
+            url: "https://educafehub.pages.dev/",
+          }),
+        }}
+      />
       <div className="wrap" id="top">
         <noscript>
           <div style={{ background: "var(--saffron-bg)", color: "var(--warn)", border: "1px solid var(--warn)", borderRadius: 12, padding: "14px 18px", marginTop: 16, fontWeight: 600 }}>

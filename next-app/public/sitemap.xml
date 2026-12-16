@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://educafehub.pages.dev/</loc><lastmod>2026-11-26</lastmod></url>
+  <url><loc>https://educafehub.pages.dev/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://educafehub.pages.dev/tools/passport-photo/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://educafehub.pages.dev/tools/exact-kb-photo/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://educafehub.pages.dev/tools/signature-maker/</loc><lastmod>2026-11-26</lastmod></url>
@@ -20,5 +20,7 @@
   <url><loc>https://educafehub.pages.dev/tools/photo-to-text/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://educafehub.pages.dev/school-erp/</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://educafehub.pages.dev/cyber-cafe/</loc><lastmod>2026-11-26</lastmod></url>
-  <url><loc>https://educafehub.pages.dev/tools/document-scan-text-size/</loc></url>
+  <url><loc>https://educafehub.pages.dev/tools/document-scanner/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://educafehub.pages.dev/tools/document-scan-text-size/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://educafehub.pages.dev/legal/</loc><lastmod>2026-12-16</lastmod></url>
 </urlset>

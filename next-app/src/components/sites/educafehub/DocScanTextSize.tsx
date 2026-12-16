@@ -23,7 +23,7 @@ export function DocScanTextSizeTool() {
                 📷 Drop a photo here or click to choose
               </div>
               <p data-i18n="dsDropSub">
-                Aadhaar card, certificate, marksheet — whole document in frame; a dark background works best
+                Aadhaar card, certificate, marksheet — whole document in frame on a plain background
               </p>
               <img id="dsDropImg" className="dropimg" alt="" />
               <input type="file" id="dsFile" accept="image/*" />
@@ -46,10 +46,10 @@ export function DocScanTextSizeTool() {
                 Drag the four corner dots onto the exact corners of the document. On a keyboard, Tab to a dot and move it with the arrow keys.
               </p>
               <div className="btnrow">
-                <button type="button" className="btn ghost small" id="dsRotate" disabled data-i18n="dsRotateBtn">⟳ Rotate</button>
+                <button type="button" className="btn ghost small" id="dsRotate" disabled data-i18n="dsRotateBtn">Rotate</button>
                 <button type="button" className="btn ghost small" id="dsReset" disabled data-i18n="dcResetBtn">Reset corners</button>
                 {/* Label is set by the runtime (Add back side / Edit front / Edit back), so no data-i18n here. */}
-                <button type="button" className="btn ghost small" id="dsAddBack" disabled>＋ Add back side</button>
+                <button type="button" className="btn ghost small" id="dsAddBack" disabled>+ Add back side</button>
               </div>
             </div>
             <div className="field">

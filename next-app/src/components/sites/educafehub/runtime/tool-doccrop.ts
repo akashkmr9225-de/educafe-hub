@@ -62,15 +62,296 @@ function convexHull(pts: Pt[]): Pt[] {
   return lower.concat(upper);
 }
 
+// Document corner detector v2 — multi-strategy, in-browser, zero upload.
+// Core operates on raw RGBA so it can be unit-tested outside the browser.
+// Strategies (each yields candidate quads, best score wins):
+//   1. Otsu on grey, BOTH polarities (light doc on dark bg and vice versa)
+//   2. Otsu on saturation, both polarities (light card on white table:
+//      card print/stripe is coloured, table is not)
+//   3. Adaptive threshold vs local mean, both polarities (shadows, glare)
+// Scoring: area fraction, fill ratio, aspect, corner angles, opposite-side
+// parallelism, and EDGE SUPPORT (mean gradient along the quad perimeter —
+// a real document edge, even light-on-light, has a shadow/colour step).
+// Below the score bar -> null, caller shows neat inset + "drag the dots".
+
+function dcBoxBlur(src: Float32Array, w: number, h: number, r: number): Float32Array {
+  const tmp = new Float32Array(w * h);
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    let acc = 0;
+    for (let x = -r; x <= r; x++) acc += src[y * w + Math.min(w - 1, Math.max(0, x))];
+    for (let x = 0; x < w; x++) {
+      tmp[y * w + x] = acc / (2 * r + 1);
+      acc -= src[y * w + Math.max(0, x - r)];
+      acc += src[y * w + Math.min(w - 1, x + r + 1)];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let acc = 0;
+    for (let y = -r; y <= r; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+    for (let y = 0; y < h; y++) {
+      out[y * w + x] = acc / (2 * r + 1);
+      acc -= tmp[Math.max(0, y - r) * w + x];
+      acc += tmp[Math.min(h - 1, y + r + 1) * w + x];
+    }
+  }
+  return out;
+}
+
+function dcOtsu(vals: Float32Array, n: number): number {
+  const hist = new Float64Array(256);
+  for (let i = 0; i < n; i++) hist[Math.max(0, Math.min(255, Math.round(vals[i])))]++;
+  let sum = 0;
+  for (let t = 0; t < 256; t++) sum += t * hist[t];
+  let sumB = 0, wB = 0, best = -1, thr = 127;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t];
+    if (!wB) continue;
+    const wF = n - wB;
+    if (!wF) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB, mF = (sum - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > best) { best = between; thr = t; }
+  }
+  return thr;
+}
+
+// dilate then erode (close) with 3x3, `times` rounds: fills text holes/glare gaps.
+function dcCloseMask(mask: Uint8Array, w: number, h: number, times: number): Uint8Array {
+  let cur = mask;
+  for (let t = 0; t < times; t++) {
+    const dil = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!cur[y * w + x]) continue;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && ny >= 0 && nx < w && ny < h) dil[ny * w + nx] = 1;
+      }
+    }
+    const ero = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let all = 1;
+      for (let dy = -1; dy <= 1 && all; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h || !dil[ny * w + nx]) { all = 0; break; }
+      }
+      ero[y * w + x] = all;
+    }
+    cur = ero;
+  }
+  return cur;
+}
+
+function dcComponents(mask: Uint8Array, w: number, h: number): { label: Int32Array; comps: { id: number; size: number }[] } {
+  const label = new Int32Array(w * h).fill(-1);
+  const comps: { id: number; size: number }[] = [];
+  const stack: number[] = [];
+  for (let s = 0; s < w * h; s++) {
+    if (!mask[s] || label[s] >= 0) continue;
+    const id = comps.length;
+    let size = 0;
+    stack.length = 0; stack.push(s); label[s] = id;
+    while (stack.length) {
+      const p = stack.pop() as number; size++;
+      const px = p % w, py = (p / w) | 0;
+      if (px > 0 && mask[p - 1] && label[p - 1] < 0) { label[p - 1] = id; stack.push(p - 1); }
+      if (px < w - 1 && mask[p + 1] && label[p + 1] < 0) { label[p + 1] = id; stack.push(p + 1); }
+      if (py > 0 && mask[p - w] && label[p - w] < 0) { label[p - w] = id; stack.push(p - w); }
+      if (py < h - 1 && mask[p + w] && label[p + w] < 0) { label[p + w] = id; stack.push(p + w); }
+    }
+    comps.push({ id, size });
+  }
+  return { label, comps };
+}
+
+
+// Douglas-Peucker on closed hull, then remove least-important points
+// (smallest triangle area) until exactly 4 corners remain.
+function dcApproxQuad(hull: Pt[]): Pt[] | null {
+  if (hull.length < 4) return null;
+  if (hull.length === 4) return dcOrderQuad(hull);
+  let per = 0;
+  for (let i = 0; i < hull.length; i++) per += dist(hull[i], hull[(i + 1) % hull.length]);
+  const dp = (pts: Pt[], eps: number): Pt[] => {
+    if (pts.length <= 2) return pts;
+    const a = pts[0], b = pts[pts.length - 1];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    let far = -1, farD = 0;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d = Math.abs(dy * pts[i].x - dx * pts[i].y + b.x * a.y - b.y * a.x) / len;
+      if (d > farD) { farD = d; far = i; }
+    }
+    if (farD <= eps) return [a, b];
+    return dp(pts.slice(0, far + 1), eps).concat(dp(pts.slice(far), eps).slice(1));
+  };
+  let i0 = 0, i1 = 0, bestD = -1;
+  for (let i = 0; i < hull.length; i++) for (let j = i + 1; j < hull.length; j++) {
+    const d = (hull[i].x - hull[j].x) ** 2 + (hull[i].y - hull[j].y) ** 2;
+    if (d > bestD) { bestD = d; i0 = i; i1 = j; }
+  }
+  const chainA = hull.slice(i0, i1 + 1);
+  const chainB = hull.slice(i1).concat(hull.slice(0, i0 + 1));
+  let pts = dp(chainA, per * 0.012).concat(dp(chainB, per * 0.012).slice(1, -1));
+  if (pts.length < 4) pts = hull.slice();
+  while (pts.length > 4) {
+    let minI = 0, minA = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
+      const area = Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2;
+      if (area < minA) { minA = area; minI = i; }
+    }
+    pts.splice(minI, 1);
+  }
+  return dcOrderQuad(pts);
+}
+
+function dcOrderQuad(q: Pt[]): Pt[] {
+  const cx = q.reduce((s, p) => s + p.x, 0) / 4;
+  const cy = q.reduce((s, p) => s + p.y, 0) / 4;
+  const sorted = q.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+  // rotate so first is top-left (min x+y)
+  let start = 0;
+  for (let i = 1; i < 4; i++) if (sorted[i].x + sorted[i].y < sorted[start].x + sorted[start].y) start = i;
+  return [0, 1, 2, 3].map(i => sorted[(start + i) % 4]);
+}
+
+
+function dcScoreQuad(quad: Pt[], compSize: number, w: number, h: number, grad: Float32Array): number {
+  const area = polyArea(quad);
+  const frac = area / (w * h);
+  if (frac < 0.04 || frac > 0.96) return -1;
+  const sides = [0, 1, 2, 3].map(i => dist(quad[i], quad[(i + 1) % 4]));
+  if (Math.min(...sides) < 0.08 * Math.min(w, h)) return -1;
+  const aspect = Math.max(sides[0], sides[2]) / Math.max(1, Math.min(sides[1], sides[3]));
+  const aspect2 = Math.max(sides[1], sides[3]) / Math.max(1, Math.min(sides[0], sides[2]));
+  const ar = Math.max(aspect, aspect2);
+  if (ar > 2.4) return -1;
+  // corner angles near 90deg
+  let angleScore = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = quad[(i + 3) % 4], b = quad[i], c = quad[(i + 1) % 4];
+    const v1 = { x: a.x - b.x, y: a.y - b.y }, v2 = { x: c.x - b.x, y: c.y - b.y };
+    const cos = (v1.x * v2.x + v1.y * v2.y) / (Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y) || 1);
+    angleScore += 1 - Math.min(1, Math.abs(cos) * 2.2);
+  }
+  angleScore /= 4;
+  // opposite sides similar length (parallelism proxy)
+  const par = 1 - Math.min(1, (Math.abs(sides[0] - sides[2]) / Math.max(sides[0], sides[2]) +
+                                Math.abs(sides[1] - sides[3]) / Math.max(sides[1], sides[3])) / 1.2);
+  const fill = Math.min(1, compSize / area);
+  // edge support: mean gradient sampled along perimeter, normalised
+  let gSum = 0, gCnt = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = quad[i], b = quad[(i + 1) % 4];
+    const steps = Math.max(8, Math.round(dist(a, b) / 3));
+    for (let s = 0; s <= steps; s++) {
+      const x = Math.round(a.x + (b.x - a.x) * s / steps);
+      const y = Math.round(a.y + (b.y - a.y) * s / steps);
+      let best = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && ny >= 0 && nx < w && ny < h) best = Math.max(best, grad[ny * w + nx]);
+      }
+      gSum += best; gCnt++;
+    }
+  }
+  const edge = Math.min(1, (gSum / Math.max(1, gCnt)) / 34);
+  if (edge < 0.10) return -1;
+  // area preference: documents usually fill a good chunk, not a corner scrap
+  const areaScore = frac < 0.1 ? frac / 0.1 * 0.6 : frac > 0.92 ? 0.5 : 1;
+  // aspect preference: card 1.59, A4 1.41, square-ish allowed lower
+  const aspectScore = ar < 1.05 ? 0.45 : ar <= 1.95 ? 1 : 1 - (ar - 1.95) / 0.9;
+  return 0.30 * edge + 0.20 * fill + 0.16 * angleScore + 0.12 * par +
+         0.12 * areaScore + 0.10 * aspectScore;
+}
+
+function dcCandidatesFromMask(mask: Uint8Array, w: number, h: number, grad: Float32Array, out: { quad: Pt[]; score: number }[]): void {
+  const closed = dcCloseMask(mask, w, h, 3);
+  const { label, comps } = dcComponents(closed, w, h);
+  const big = comps.filter(c => c.size > 0.03 * w * h && c.size < 0.97 * w * h)
+                   .sort((a, b) => b.size - a.size).slice(0, 4);
+  for (const comp of big) {
+    const pts: Pt[] = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      if (label[p] !== comp.id) continue;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1 ||
+          label[p - 1] !== comp.id || label[p + 1] !== comp.id ||
+          label[p - w] !== comp.id || label[p + w] !== comp.id) pts.push({ x, y });
+    }
+    if (pts.length < 20) continue;
+    const hull = convexHull(pts);
+    const quad = dcApproxQuad(hull);
+    if (!quad) continue;
+    const score = dcScoreQuad(quad, comp.size, w, h, grad);
+    if (score > 0) out.push({ quad, score });
+  }
+}
+
+
+// data: Uint8ClampedArray RGBA, w,h. Returns {quad:[TL,TR,BR,BL], score} | null
+function dcDetectDocumentQuad(data: Uint8ClampedArray, w: number, h: number): { quad: Pt[]; score: number } | null {
+  const n = w * h;
+  const gray0 = new Float32Array(n);
+  const sat0 = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+    gray0[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+    sat0[i] = Math.max(r, g, b) - Math.min(r, g, b);
+  }
+  const gray = dcBoxBlur(gray0, w, h, 2);
+  const sat = dcBoxBlur(sat0, w, h, 2);
+  // gradient magnitude (Sobel on blurred grey + saturation)
+  const grad = new Float32Array(n);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const p = y * w + x;
+    const gx = (gray[p - w + 1] + 2 * gray[p + 1] + gray[p + w + 1]) -
+               (gray[p - w - 1] + 2 * gray[p - 1] + gray[p + w - 1]);
+    const gy = (gray[p + w - 1] + 2 * gray[p + w] + gray[p + w + 1]) -
+               (gray[p - w - 1] + 2 * gray[p - w] + gray[p - w + 1]);
+    const sx = sat[p + 1] - sat[p - 1], sy = sat[p + w] - sat[p - w];
+    grad[p] = (Math.hypot(gx, gy) / 4) + Math.hypot(sx, sy);
+  }
+  const cands: { quad: Pt[]; score: number }[] = [];
+  const maskFrom = (vals: Float32Array, thr: number, above: boolean): Uint8Array => {
+    const m = new Uint8Array(n);
+    for (let i = 0; i < n; i++) m[i] = (above ? vals[i] > thr : vals[i] < thr) ? 1 : 0;
+    return m;
+  };
+  const gThr = dcOtsu(gray, n);
+  dcCandidatesFromMask(maskFrom(gray, gThr, true), w, h, grad, cands);
+  dcCandidatesFromMask(maskFrom(gray, gThr, false), w, h, grad, cands);
+  const sThr = Math.max(14, dcOtsu(sat, n));
+  dcCandidatesFromMask(maskFrom(sat, sThr, true), w, h, grad, cands);
+  // adaptive: grey vs local mean (radius ~ min(w,h)/16)
+  const local = dcBoxBlur(gray, w, h, Math.max(8, Math.round(Math.min(w, h) / 16)));
+  const adAbove = new Uint8Array(n), adBelow = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    adAbove[i] = gray[i] > local[i] + 7 ? 1 : 0;
+    adBelow[i] = gray[i] < local[i] - 7 ? 1 : 0;
+  }
+  dcCandidatesFromMask(adAbove, w, h, grad, cands);
+  dcCandidatesFromMask(adBelow, w, h, grad, cands);
+
+  if (!cands.length) return null;
+  cands.sort((a, b) => b.score - a.score);
+  const best = cands[0];
+  if (best.score < 0.70) return null; // low confidence: caller shows inset + drag message
+  return best;
+}
+
 /**
  * Find the document's four corners in the source photo, or null when no
- * convincing page-shaped region exists. Method: downscale, Otsu threshold,
- * take the largest connected region on the side opposite the photo's border,
- * then read the corners off its convex hull. Deliberately simple — the user
- * can always drag the corners right.
+ * convincing page-shaped region exists (caller then shows a neat inset
+ * rectangle + "drag the dots" message, never a skewed mess).
+ * Multi-strategy: Otsu grey both polarities, Otsu saturation (light card
+ * on white table), adaptive threshold (shadow/glare); candidates scored
+ * on area, fill, aspect, angles, parallelism and edge support.
  */
 export function detectCorners(img: HTMLImageElement): Pt[] | null {
-  const MAX = 480;
+  const MAX = 640;
   const sc = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(2, Math.round(img.naturalWidth * sc));
   const h = Math.max(2, Math.round(img.naturalHeight * sc));
@@ -80,133 +361,9 @@ export function detectCorners(img: HTMLImageElement): Pt[] | null {
   const ctx = ctx2d(cv);
   ctx.drawImage(img, 0, 0, w, h);
   const data = ctx.getImageData(0, 0, w, h).data;
-  const n = w * h;
-  const gray = new Float32Array(n);
-  const hist = new Float32Array(256);
-  for (let i = 0; i < n; i++) {
-    const g = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
-    gray[i] = g;
-    hist[Math.min(255, Math.round(g))]++;
-  }
-  let sum = 0;
-  for (let t = 0; t < 256; t++) sum += t * hist[t];
-  let sumB = 0;
-  let wB = 0;
-  let best = -1;
-  let thr = 127;
-  for (let t = 0; t < 256; t++) {
-    wB += hist[t];
-    if (!wB) continue;
-    const wF = n - wB;
-    if (!wF) break;
-    sumB += t * hist[t];
-    const mB = sumB / wB;
-    const mF = (sum - sumB) / wF;
-    const between = wB * wF * (mB - mF) * (mB - mF);
-    if (between > best) {
-      best = between;
-      thr = t;
-    }
-  }
-  const fg = new Uint8Array(n);
-  for (let i = 0; i < n; i++) fg[i] = gray[i] > thr ? 1 : 0;
-  // The page is whichever side (bright/dark) the photo's border mostly is NOT.
-  let borderBright = 0;
-  let borderCount = 0;
-  for (let x = 0; x < w; x++) {
-    borderBright += fg[x] + fg[(h - 1) * w + x];
-    borderCount += 2;
-  }
-  for (let y = 0; y < h; y++) {
-    borderBright += fg[y * w] + fg[y * w + w - 1];
-    borderCount += 2;
-  }
-  if (borderBright / borderCount > 0.5) {
-    for (let i = 0; i < n; i++) fg[i] = fg[i] ? 0 : 1;
-  }
-  // Largest connected component (iterative flood fill).
-  const label = new Int32Array(n).fill(-1);
-  const stack: number[] = [];
-  let bestLabel = -1;
-  let bestSize = 0;
-  let cur = 0;
-  for (let s = 0; s < n; s++) {
-    if (!fg[s] || label[s] >= 0) continue;
-    let size = 0;
-    stack.length = 0;
-    stack.push(s);
-    label[s] = cur;
-    while (stack.length) {
-      const p = stack.pop() as number;
-      size++;
-      const px = p % w;
-      const py = (p / w) | 0;
-      if (px > 0 && fg[p - 1] && label[p - 1] < 0) {
-        label[p - 1] = cur;
-        stack.push(p - 1);
-      }
-      if (px < w - 1 && fg[p + 1] && label[p + 1] < 0) {
-        label[p + 1] = cur;
-        stack.push(p + 1);
-      }
-      if (py > 0 && fg[p - w] && label[p - w] < 0) {
-        label[p - w] = cur;
-        stack.push(p - w);
-      }
-      if (py < h - 1 && fg[p + w] && label[p + w] < 0) {
-        label[p + w] = cur;
-        stack.push(p + w);
-      }
-    }
-    if (size > bestSize) {
-      bestSize = size;
-      bestLabel = cur;
-    }
-    cur++;
-  }
-  if (bestLabel < 0) return null;
-  const frac = bestSize / n;
-  if (frac < 0.08 || frac > 0.97) return null;
-  const pts: Pt[] = [];
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const p = y * w + x;
-      if (label[p] !== bestLabel) continue;
-      if (
-        x === 0 ||
-        y === 0 ||
-        x === w - 1 ||
-        y === h - 1 ||
-        label[p - 1] !== bestLabel ||
-        label[p + 1] !== bestLabel ||
-        label[p - w] !== bestLabel ||
-        label[p + w] !== bestLabel
-      ) {
-        pts.push({ x, y });
-      }
-    }
-  }
-  const hull = convexHull(pts);
-  if (hull.length < 4) return null;
-  let tl = hull[0];
-  let tr = hull[0];
-  let br = hull[0];
-  let bl = hull[0];
-  for (const p of hull) {
-    if (p.x + p.y < tl.x + tl.y) tl = p;
-    if (p.x + p.y > br.x + br.y) br = p;
-    if (p.x - p.y > tr.x - tr.y) tr = p;
-    if (p.x - p.y < bl.x - bl.y) bl = p;
-  }
-  const quad = [tl, tr, br, bl];
-  const minGap = 0.08 * Math.min(w, h);
-  for (let i = 0; i < 4; i++) {
-    for (let j = i + 1; j < 4; j++) {
-      if (dist(quad[i], quad[j]) < minGap) return null;
-    }
-  }
-  if (polyArea(quad) < 0.5 * bestSize) return null;
-  return quad.map((p) => ({ x: p.x / sc, y: p.y / sc }));
+  const res = dcDetectDocumentQuad(data, w, h);
+  if (!res) return null;
+  return res.quad.map((p) => ({ x: p.x / sc, y: p.y / sc }));
 }
 
 export function insetQuad(w: number, h: number): Pt[] {

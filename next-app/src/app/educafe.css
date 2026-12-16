@@ -188,8 +188,9 @@
 
   /* ---------- document auto crop editor ---------- */
   .dcstage{position:relative;display:inline-block;max-width:100%}
+  .dcstage[hidden]{display:none}
   .dcstage canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
-  .dchandle{position:absolute;width:26px;height:26px;margin:0;padding:0;border-radius:50%;border:3px solid var(--accent);background:#fff;box-shadow:0 1px 5px rgba(16,42,34,.35);cursor:grab;transform:translate(-50%,-50%);touch-action:none;-webkit-user-select:none;user-select:none;z-index:2}
+  .dchandle{position:absolute;width:26px;height:26px;min-width:26px;min-height:26px;aspect-ratio:1;flex:none;margin:0;padding:0;border-radius:50%;border:3px solid var(--accent);background:#fff;box-shadow:0 1px 5px rgba(16,42,34,.35);cursor:grab;transform:translate(-50%,-50%);touch-action:none;-webkit-user-select:none;user-select:none;z-index:2}
   .dchandle:active{cursor:grabbing}
   .dchandle:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
   .preview{display:none;margin-top:14px}

@@ -2,7 +2,6 @@
 
 import { useRef, type PointerEvent } from "react";
 import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
-import { Camera, FileText, Maximize2, PenLine } from "lucide-react";
 import site from "@/content/site.json";
 import {
   MOTION_EASE,
@@ -12,13 +11,6 @@ import {
   useHydratedReducedMotion,
   usePauseOffscreen,
 } from "./HomeMotion";
-
-const CHIP_ITEMS = [
-  { id: "cam", Icon: Camera, cls: "home-float-chip home-chip-tl" },
-  { id: "kb", Icon: Maximize2, cls: "home-float-chip home-chip-tr" },
-  { id: "sig", Icon: PenLine, cls: "home-float-chip home-chip-bl" },
-  { id: "pdf", Icon: FileText, cls: "home-float-chip home-chip-br" },
-] as const;
 
 function ReadyTick({ delay, reduced }: { delay: number; reduced: boolean }) {
   return (
@@ -93,11 +85,11 @@ export function HomeHeroVisual() {
     if (!rect.width || !rect.height) return;
     const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    // Gentle wide-strip angles so all 4 horizontal cards stay crisp and legible
-    rawRy.set((px - 0.5) * 6);
-    rawRx.set((0.5 - py) * 7);
-    rawShiftX.set((px - 0.5) * 9);
-    rawShiftY.set((py - 0.5) * 5);
+    // Subtle wide-strip angles so all 4 horizontal outputs stay calm and legible
+    rawRy.set((px - 0.5) * 4.5);
+    rawRx.set((0.5 - py) * 5);
+    rawShiftX.set((px - 0.5) * 5);
+    rawShiftY.set((py - 0.5) * 3);
   };
 
   const handlePointerLeave = () => {
@@ -144,32 +136,9 @@ export function HomeHeroVisual() {
           transformStyle: "preserve-3d",
         }}
       >
-        <div className="home-visual-gridlines" aria-hidden="true" />
-
-        {CHIP_ITEMS.map(({ id, Icon, cls }, idx) => (
-          <motion.span
-            key={id}
-            className={cls}
-            aria-hidden="true"
-            initial={prefersReduced ? false : { opacity: 0, scale: 0.85 }}
-            animate={prefersReduced ? undefined : { opacity: 1, scale: 1 }}
-            transition={{ duration: 0.42, delay: 0.35 + idx * 0.08, ease: MOTION_EASE }}
-          >
-            <span className="home-chip-bob">
-              <Icon size={16} strokeWidth={2} />
-            </span>
-          </motion.span>
-        ))}
-
         <div className="home-visual-head">
           <div className="home-visual-head-left">
             <span className="home-visual-head-title" id="home-visual-title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" />
-                <rect x="14" y="3" width="7" height="7" />
-                <rect x="3" y="14" width="7" height="7" />
-                <rect x="14" y="14" width="7" height="7" />
-              </svg>
               <span className="en-only">{site.home.previewHeader.en}</span>
               <span className="hi-only">{site.home.previewHeader.hi}</span>
             </span>
@@ -178,12 +147,11 @@ export function HomeHeroVisual() {
                 className="home-visual-typed"
                 initial={prefersReduced ? false : { clipPath: "inset(0 100% 0 0)" }}
                 animate={prefersReduced ? undefined : { clipPath: "inset(0 0% 0 0)" }}
-                transition={{ duration: 1.05, delay: 0.25, ease: MOTION_EASE }}
+                transition={{ duration: 0.9, delay: 0.2, ease: MOTION_EASE }}
               >
                 <span className="en-only">{site.home.previewStatusLine.en}</span>
                 <span className="hi-only">{site.home.previewStatusLine.hi}</span>
               </motion.span>
-              <span className="home-visual-caret" />
             </div>
           </div>
           <span className="home-visual-spec">
@@ -266,7 +234,7 @@ export function HomeHeroVisual() {
                   animate={prefersReduced ? undefined : { scaleX: 1 }}
                   transition={{ duration: 0.72, delay: 0.35, ease: MOTION_EASE }}
                 />
-                <line x1="76" y1="34" x2="76" y2="52" stroke="#cf4307" strokeWidth="2" />
+                <line x1="76" y1="34" x2="76" y2="52" stroke="#084c40" strokeWidth="2" />
                 <rect x="12" y="55" width="26" height="10" rx="2" fill="#dff0e9" stroke="#0b6e5d" strokeWidth="1" />
                 <text x="25" y="63" textAnchor="middle" fill="#084c40" fontSize="7" fontWeight="700" fontFamily="system-ui, sans-serif">JPG</text>
                 <rect x="44" y="55" width="28" height="10" rx="2" fill="#ffffff" stroke="#b9c8bd" strokeWidth="1" />
@@ -338,7 +306,7 @@ export function HomeHeroVisual() {
                 <rect x="2" y="2" width="116" height="70" rx="4" fill="#eef3f0" stroke="#b9c8bd" strokeWidth="1.5" />
                 <rect x="40" y="12" width="44" height="54" rx="2" fill="#dff0e9" stroke="#0b6e5d" strokeWidth="1.2" />
                 <rect x="34" y="8" width="44" height="54" rx="2" fill="#ffffff" stroke="#0b6e5d" strokeWidth="1.4" />
-                <rect x="41" y="15" width="30" height="6" rx="1" fill="#cf4307" />
+                <rect x="41" y="15" width="30" height="6" rx="1" fill="#0b6e5d" />
                 <text x="56" y="20" textAnchor="middle" fill="#ffffff" fontSize="5.2" fontWeight="700" fontFamily="system-ui, sans-serif">PDF</text>
                 <line x1="41" y1="29" x2="71" y2="29" stroke="#b9c8bd" strokeWidth="2.4" />
                 <line x1="41" y1="36" x2="67" y2="36" stroke="#b9c8bd" strokeWidth="2.4" />

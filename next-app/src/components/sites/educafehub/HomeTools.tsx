@@ -133,7 +133,7 @@ function ToolCard3D({
 }) {
   const prefersReduced = useHydratedReducedMotion();
   const { ref: cardRef, canTilt, transform: tiltTransform, onPointerMove, onPointerLeave } =
-    useVelocityTilt({ maxRotate: 5, velocityBoost: 2.6, liftPx: 3 });
+    useVelocityTilt({ maxRotate: 2.5, velocityBoost: 1.2, liftPx: 2 });
   const [navigating, setNavigating] = useState(false);
 
   return (
@@ -310,13 +310,10 @@ export function HomeTools() {
 
   return (
     <section id="tools" className="home-section home-tools" aria-labelledby="home-tools-heading">
-      <SectionReveal3D tiltDeg={3.5} risePx={18}>
+      <SectionReveal3D tiltDeg={2.5} risePx={14}>
         <div className="home-tools-top">
           <div>
             <div className="home-section-head">
-              <span className="home-section-ic" aria-hidden="true">
-                <Wrench size={20} strokeWidth={1.9} />
-              </span>
               <h2 id="home-tools-heading" className="home-h2">
                 <span className="en-only">
                   {site.home.toolsTitle.en} ({TOOLS.length})
@@ -366,90 +363,90 @@ export function HomeTools() {
           </div>
         </div>
 
-        <div
-          className="home-filters"
-          role="group"
-          aria-label={site.home.filterAria.en}
-          data-i18n-aria="home.filterAria"
-        >
-          <button
-            type="button"
-            className="home-filter-btn home-filter-pill"
-            aria-pressed={activeGroup === "all"}
-            style={{ borderRadius: 9999 }}
-            onClick={() => {
-              setHadQuery(true);
+        <div className="home-tools-controls">
+          <div
+            className="home-filters"
+            role="group"
+            aria-label={site.home.filterAria.en}
+            data-i18n-aria="home.filterAria"
+          >
+            <button
+              type="button"
+              className="home-filter-btn home-filter-pill"
+              aria-pressed={activeGroup === "all"}
+              style={{ borderRadius: 9999 }}
+              onClick={() => {
+                setHadQuery(true);
+                setActiveGroup("all");
+              }}
+            >
+              {activeGroup === "all" && !prefersReduced ? (
+                <motion.span
+                  layoutId="home-filter-active"
+                  className="home-filter-active-plate"
+                  style={{ borderRadius: 9999 }}
+                  transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                  aria-hidden="true"
+                >
+                  <motion.span
+                    layoutId="home-filter-glide"
+                    className="home-filter-glide-line"
+                    transition={{ type: "spring", stiffness: 520, damping: 34 }}
+                  />
+                </motion.span>
+              ) : null}
+              <span className="home-filter-inner">
+                <span className="en-only">{site.home.filterAll.en}</span>
+                <span className="hi-only">{site.home.filterAll.hi}</span>
+                <span className="home-filter-n">{totalSearchMatches}</span>
+              </span>
+            </button>
+            {searchMatchedGroups.map((group) => {
+              const isActive = activeGroup === group.key;
+              return (
+                <button
+                  key={group.key}
+                  type="button"
+                  className="home-filter-btn home-filter-pill"
+                  aria-pressed={isActive}
+                  style={{ borderRadius: 9999 }}
+                  onClick={() => {
+                    setHadQuery(true);
+                    setActiveGroup(group.key);
+                  }}
+                >
+                  {isActive && !prefersReduced ? (
+                    <motion.span
+                      layoutId="home-filter-active"
+                      className="home-filter-active-plate"
+                      style={{ borderRadius: 9999 }}
+                      transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                      aria-hidden="true"
+                    >
+                      <motion.span
+                        layoutId="home-filter-glide"
+                        className="home-filter-glide-line"
+                        transition={{ type: "spring", stiffness: 520, damping: 34 }}
+                      />
+                    </motion.span>
+                  ) : null}
+                  <span className="home-filter-inner">
+                    <span className="en-only">{site.home.groups[group.key].en}</span>
+                    <span className="hi-only">{site.home.groups[group.key].hi}</span>
+                    <span className="home-filter-n">{group.items.length}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <HomeReelControls
+            onReset={() => {
+              setQuery("");
               setActiveGroup("all");
             }}
-          >
-            {activeGroup === "all" && !prefersReduced ? (
-              <motion.span
-                layoutId="home-filter-active"
-                className="home-filter-active-plate"
-                style={{ borderRadius: 9999 }}
-                transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                aria-hidden="true"
-              >
-                <motion.span
-                  layoutId="home-filter-glide"
-                  className="home-filter-glide-line"
-                  transition={{ type: "spring", stiffness: 520, damping: 34 }}
-                />
-              </motion.span>
-            ) : null}
-            <span className="home-filter-inner">
-              <span className="en-only">{site.home.filterAll.en}</span>
-              <span className="hi-only">{site.home.filterAll.hi}</span>
-              <span className="home-filter-n">{totalSearchMatches}</span>
-            </span>
-          </button>
-          {searchMatchedGroups.map((group) => {
-            const GIcon = GROUP_ICONS[group.key];
-            const isActive = activeGroup === group.key;
-            return (
-              <button
-                key={group.key}
-                type="button"
-                className="home-filter-btn home-filter-pill"
-                aria-pressed={isActive}
-                style={{ borderRadius: 9999 }}
-                onClick={() => {
-                  setHadQuery(true);
-                  setActiveGroup(group.key);
-                }}
-              >
-                {isActive && !prefersReduced ? (
-                  <motion.span
-                    layoutId="home-filter-active"
-                    className="home-filter-active-plate"
-                    style={{ borderRadius: 9999 }}
-                    transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                    aria-hidden="true"
-                  >
-                    <motion.span
-                      layoutId="home-filter-glide"
-                      className="home-filter-glide-line"
-                      transition={{ type: "spring", stiffness: 520, damping: 34 }}
-                    />
-                  </motion.span>
-                ) : null}
-                <span className="home-filter-inner">
-                  <GIcon size={15} strokeWidth={2} aria-hidden="true" />
-                  <span className="en-only">{site.home.groups[group.key].en}</span>
-                  <span className="hi-only">{site.home.groups[group.key].hi}</span>
-                  <span className="home-filter-n">{group.items.length}</span>
-                </span>
-              </button>
-            );
-          })}
+          />
         </div>
-
-        <HomeReelControls
-          onReset={() => {
-            setQuery("");
-            setActiveGroup("all");
-          }}
-        />
       </SectionReveal3D>
 
       <div aria-live="polite" className="home-sr-only">

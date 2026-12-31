@@ -98,10 +98,10 @@ export default function Home() {
         <main id="main-content" className="home-main" tabIndex={-1}>
           <HomeMotionRoot>
             <HomeHero />
-            <HomeTicker />
             <HomeTools />
             <HomeTrust />
             <HomeFaq />
+            <HomeTicker />
           </HomeMotionRoot>
           <div className="home-totop-row">
             <a

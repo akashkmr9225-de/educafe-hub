@@ -65,19 +65,19 @@ type ModId = (typeof MODULES)[number]["id"];
 const S: Record<string, React.CSSProperties> = {
   shell: { display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" },
   side: { flex: "0 0 210px", display: "flex", flexDirection: "column", gap: 6 },
-  navBtn: { textAlign: "left", padding: "10px 14px", borderRadius: 12, border: "1px solid var(--line, #d8e2d8)", background: "var(--card, #fff)", cursor: "pointer", fontWeight: 600, fontSize: 14.5 },
-  navOn: { background: "#0c5a45", color: "#fff", border: "1px solid #0c5a45" },
+  navBtn: { textAlign: "left", padding: "10px 14px", borderRadius: 12, border: "1px solid var(--line, #DFD8CD)", background: "var(--surface, #FFFDF8)", color: "var(--ink, #1C1A17)", cursor: "pointer", fontWeight: 600, fontSize: 14.5 },
+  navOn: { background: "#0F766E", color: "#FFFDF8", border: "1px solid #0F766E" },
   main: { flex: "1 1 320px", minWidth: 300 },
-  hero: { background: "#0a4a3a", color: "#fff", borderRadius: 16, padding: "20px 22px", marginBottom: 16 },
+  hero: { background: "#0B4F4A", color: "#FFFDF8", borderRadius: 20, padding: "22px 24px", marginBottom: 16 },
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12 },
-  stat: { background: "var(--card, #fff)", border: "1px solid var(--line, #d8e2d8)", borderRadius: 16, padding: "16px 18px" },
-  statN: { fontSize: 26, fontWeight: 800 },
-  card: { background: "var(--card, #fff)", border: "1px solid var(--line, #d8e2d8)", borderRadius: 16, padding: "18px 20px", marginBottom: 14 },
-  input: { width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid #c3d2c3", fontSize: 15, marginBottom: 10, background: "#fff", color: "#12261e" },
+  stat: { background: "var(--surface, #FFFDF8)", border: "1px solid var(--line, #DFD8CD)", borderTop: "3px solid var(--accent, #0F766E)", borderRadius: 16, padding: "16px 18px" },
+  statN: { fontSize: 26, fontWeight: 700, color: "var(--accent-deep, #0B4F4A)" },
+  card: { background: "var(--surface, #FFFDF8)", border: "1px solid var(--line, #DFD8CD)", borderRadius: 18, padding: "18px 20px", marginBottom: 14 },
+  input: { width: "100%", padding: "10px 12px", borderRadius: 12, border: "1px solid var(--line-strong, #C9BFB0)", fontSize: 15, marginBottom: 10, background: "var(--surface, #FFFDF8)", color: "var(--ink, #1C1A17)" },
   row: { display: "flex", gap: 10, flexWrap: "wrap" },
   table: { width: "100%", borderCollapse: "collapse", fontSize: 14 },
-  th: { textAlign: "left", padding: "8px 10px", borderBottom: "2px solid #d8e2d8" },
-  td: { padding: "8px 10px", borderBottom: "1px solid #e4ece4" },
+  th: { textAlign: "left", padding: "8px 10px", borderBottom: "2px solid var(--line, #DFD8CD)" },
+  td: { padding: "8px 10px", borderBottom: "1px solid var(--line-soft, #ECE6DC)" },
   del: { border: "none", background: "none", color: "#b3261e", cursor: "pointer", fontWeight: 700 },
   small: { fontSize: 13, opacity: 0.8 },
 };
@@ -585,7 +585,7 @@ const filteredStudents = useMemo(() =>
 
   if (!auth) {
     return (
-      <div style={{ maxWidth: 440, margin: "48px auto", padding: 24, border: "1.5px solid var(--line, #d8e2d8)", borderRadius: 12, background: "var(--surface, #fff)" }}>
+      <div style={{ maxWidth: 440, margin: "48px auto", padding: 24, border: "1.5px solid var(--line, #DFD8CD)", borderRadius: 18, background: "var(--surface, #FFFDF8)" }}>
         <h2 style={{ textAlign: "center", marginBottom: 12 }}>
           <span className="en-only">EduCafe School ERP — Access</span>
           <span className="hi-only">EduCafe स्कूल ERP — प्रवेश</span>
@@ -773,23 +773,23 @@ const filteredStudents = useMemo(() =>
 {F("name", "Student name")}{F("adm", "Admission number")}{F("cls", "Class (I to XII)")}{F("sec", "Section")}
                 {F("pen", "PEN number")}{F("apaar", "APAAR ID")}{F("rte", "RTE: Yes / No")}{F("phone", "Guardian phone")}
 <div style={{display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10}}>
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Gender</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>लिंग</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Gender</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>लिंग</span>
   <input style={S.input} type="text" placeholder="Gender" value={form.gender || ""} onChange={(e) => setForm({ ...form, gender: e.target.value })} />
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>DOB</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>जन्म तिथि</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>DOB</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>जन्म तिथि</span>
   <input style={S.input} type="date" value={form.dob || ""} onChange={(e) => setForm({ ...form, dob: e.target.value })} />
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Category</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>जाति / वर्ग</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Category</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>जाति / वर्ग</span>
   <select style={S.input} value={form.category || ""} onChange={(e) => setForm({ ...form, category: e.target.value })}>
     <option value="General">General</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option><option value="EWS">EWS</option>
   </select>
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Medium</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>अध्ययन माध्यम</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Medium</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>अध्ययन माध्यम</span>
   <select style={S.input} value={form.medium || ""} onChange={(e) => setForm({ ...form, medium: e.target.value })}>
     <option value="Hindi">Hindi</option><option value="English">English</option>
   </select>
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Father</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>पिता का नाम</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Father</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>पिता का नाम</span>
   <input style={S.input} type="text" placeholder="Father" value={form.father || ""} onChange={(e) => setForm({ ...form, father: e.target.value })} />
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Mother</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>माँ का नाम</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Mother</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>माँ का नाम</span>
   <input style={S.input} type="text" placeholder="Mother" value={form.mother || ""} onChange={(e) => setForm({ ...form, mother: e.target.value })} />
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Address</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>पता</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Address</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>पता</span>
   <input style={S.input} type="text" placeholder="Address" value={form.address || ""} onChange={(e) => setForm({ ...form, address: e.target.value })} />
 </div>
                   <AddBtn label="Save changes" onClick={() => { saveStudent(editingStudent.id, form); setEditingStudent(null); setForm({}); }} />
@@ -824,23 +824,23 @@ const filteredStudents = useMemo(() =>
 {F("name", "Student name")}{F("adm", "Admission number")}{F("cls", "Class (I to XII)")}{F("sec", "Section")}
                 {F("pen", "PEN number")}{F("apaar", "APAAR ID")}{F("rte", "RTE: Yes / No")}{F("phone", "Guardian phone")}
 <div style={{display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10}}>
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Gender</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>लिंग</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Gender</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>लिंग</span>
   <input style={S.input} type="text" placeholder="Gender" value={form.gender || ""} onChange={(e) => setForm({ ...form, gender: e.target.value })} />
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>DOB</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>जन्म तिथि</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>DOB</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>जन्म तिथि</span>
   <input style={S.input} type="date" value={form.dob || ""} onChange={(e) => setForm({ ...form, dob: e.target.value })} />
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Category</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>जाति / वर्ग</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Category</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>जाति / वर्ग</span>
   <select style={S.input} value={form.category || ""} onChange={(e) => setForm({ ...form, category: e.target.value })}>
     <option value="General">General</option><option value="OBC">OBC</option><option value="SC">SC</option><option value="ST">ST</option><option value="EWS">EWS</option>
   </select>
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Medium</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>अध्ययन माध्यम</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Medium</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>अध्ययन माध्यम</span>
   <select style={S.input} value={form.medium || ""} onChange={(e) => setForm({ ...form, medium: e.target.value })}>
     <option value="Hindi">Hindi</option><option value="English">English</option>
   </select>
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Father</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>पिता का नाम</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Father</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>पिता का नाम</span>
   <input style={S.input} type="text" placeholder="Father" value={form.father || ""} onChange={(e) => setForm({ ...form, father: e.target.value })} />
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Mother</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>माँ का नाम</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Mother</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>माँ का नाम</span>
   <input style={S.input} type="text" placeholder="Mother" value={form.mother || ""} onChange={(e) => setForm({ ...form, mother: e.target.value })} />
-  <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Address</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>पता</span>
+  <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Address</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>पता</span>
   <input style={S.input} type="text" placeholder="Address" value={form.address || ""} onChange={(e) => setForm({ ...form, address: e.target.value })} />
 </div>
                           <AddBtn label="Admit student" onClick={() => form.name && addStudent(form)} />
@@ -931,7 +931,7 @@ const filteredStudents = useMemo(() =>
                 XLSX.writeFile(workbook, "Student Import Template.xlsx");
               }} />
                           </div>
-                          {importMsg && (<div style={{ ...S.small, color: "#0c5a45", marginTop: 8 }}>{importMsg}</div>)}
+                          {importMsg && (<div style={{ ...S.small, color: "#0F766E", marginTop: 8 }}>{importMsg}</div>)}
                           {staged && (
                             <div style={{ marginTop: 10 }}>
                               <div style={S.small}>From {staged.fileName}: {staged.recs.length} new students ready. First names: {staged.recs.slice(0, 5).map((r) => r.name).join(", ")}{staged.recs.length > 5 ? " ..." : ""}</div>
@@ -957,10 +957,10 @@ const filteredStudents = useMemo(() =>
                         <div style={S.card}>
                           <div style={S.cardHeader}>Admission Enquiry</div>
                           <div style={{display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10}}>
-                            {F("name", "Child name")}<span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Child name</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>बच्चे का नाम</span>
-                            {F("cls", "Class sought")}<span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Class sought</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>आवश्यक कक्षा</span>
-                            {F("parent", "Parent name")}<span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Parent name</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>माता-पिता का नाम</span>
-                            {F("phone", "Phone")}<span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Phone</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>फोन</span>
+                            {F("name", "Child name")}<span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Child name</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>बच्चे का नाम</span>
+                            {F("cls", "Class sought")}<span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Class sought</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>आवश्यक कक्षा</span>
+                            {F("parent", "Parent name")}<span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Parent name</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>माता-पिता का नाम</span>
+                            {F("phone", "Phone")}<span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Phone</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>फोन</span>
                           </div>
                           <div style={{display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10}}>
                             <select style={S.input} value={form.source || ""} onChange={(e) => setForm({ ...form, source: e.target.value })}>
@@ -970,7 +970,7 @@ const filteredStudents = useMemo(() =>
                               <option value="Referral">Referral</option>
                               <option value="Website">Website</option>
                             </select>
-                            <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Source</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>स्रोत</span>
+                            <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Source</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>स्रोत</span>
                             <select style={S.input} value={form.status || ""} onChange={(e) => setForm({ ...form, status: e.target.value })}>
                               <option value="">Status</option>
                               <option value="New">New</option>
@@ -978,10 +978,10 @@ const filteredStudents = useMemo(() =>
                               <option value="Admitted">Admitted</option>
                               <option value="Rejected">Rejected</option>
                             </select>
-                            <span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Status</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>स्थिति</span>
+                            <span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Status</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>स्थिति</span>
                           </div>
-                          {F("enquiryDate", "Enquiry date", "date")}<span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Enquiry date</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}> enquiry तिथि</span>
-                          {F("notes", "Notes")}<span className="en-only" style={{fontSize: 12, color: "#12261e"}}>Notes</span><span className="hi-only" style={{fontSize: 12, color: "#12261e"}}>टिप्पणी</span>
+                          {F("enquiryDate", "Enquiry date", "date")}<span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Enquiry date</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}> enquiry तिथि</span>
+                          {F("notes", "Notes")}<span className="en-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>Notes</span><span className="hi-only" style={{fontSize: 12, color: "var(--ink, #1C1A17)"}}>टिप्पणी</span>
                           <AddBtn label="Add enquiry" onClick={() => form.name && addTo("enquiries", form)} />
                         </div>
                         <div style={S.card}>

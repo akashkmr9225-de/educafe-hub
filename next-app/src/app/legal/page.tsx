@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
-import { LanguageBar, AuthProvider } from "@/components/sites/educafehub/Hero";
+import { AuthProvider } from "@/components/sites/educafehub/Hero";
+import { SubPageNav } from "@/components/sites/educafehub/SubPageNav";
 import { LegalSection, Footer } from "@/components/sites/educafehub/Legal";
 
 export const metadata: Metadata = {
@@ -29,10 +30,14 @@ export default function LegalPage() {
   return (
     <AuthProvider>
       <div className="wrap" id="top">
-        <LanguageBar />
+        <SubPageNav activePath="/legal/" />
         <LegalSection />
-        <Footer />
         <EduCafeRuntime />
+      </div>
+      <div className="im-sub-footer-shell">
+        <div className="im-sub-footer-wrap">
+          <Footer />
+        </div>
       </div>
     </AuthProvider>
   );

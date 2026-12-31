@@ -26,8 +26,8 @@
   --im-btn-ink: #FFFDF8;
   --im-shadow-card: 0 2px 10px rgba(28, 26, 23, 0.04), 0 1px 2px rgba(28, 26, 23, 0.03);
   --im-shadow-lift: 0 10px 26px rgba(28, 26, 23, 0.08), 0 2px 6px rgba(28, 26, 23, 0.04);
-  --im-font-display: "Halant", "Noto Sans Devanagari", Georgia, serif;
-  --im-font-ui: "Instrument Sans", "Public Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --im-font-display: "Halant", "Mukta", "Hind", "Noto Sans Devanagari", Georgia, serif;
+  --im-font-ui: "Instrument Sans", "Mukta", "Hind", "Noto Sans Devanagari", system-ui, sans-serif;
 
   background: var(--im-bg);
   color: var(--im-ink);

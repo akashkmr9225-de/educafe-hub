@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
-import { AuthProvider } from "@/components/sites/educafehub/Hero";
-import { SubPageNav } from "@/components/sites/educafehub/SubPageNav";
+import { LanguageBar, AuthProvider } from "@/components/sites/educafehub/Hero";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import { ToolGrid } from "@/components/sites/educafehub/ToolGrid";
 import { SchoolErpApp } from "@/components/sites/educafehub/SchoolErpApp";
@@ -32,7 +31,7 @@ export default function Page() {
   return (
     <AuthProvider>
       <div className="wrap" id="top">
-        <SubPageNav activePath="/school-erp/" />
+        <LanguageBar />
         <SchoolErpApp />
         <ToolGrid />
         <section className="finalcta" aria-label="Contact">
@@ -47,12 +46,8 @@ export default function Page() {
             educafehub@gmail.com
           </a>
         </section>
+        <Footer />
         <EduCafeRuntime />
-      </div>
-      <div className="im-sub-footer-shell">
-        <div className="im-sub-footer-wrap">
-          <Footer />
-        </div>
       </div>
     </AuthProvider>
   );

@@ -1,10 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { Tool, getToolsByCategory } from "@/data/tool-registry";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
-import { AuthProvider } from "@/components/sites/educafehub/Hero";
-import { SubPageNav } from "@/components/sites/educafehub/SubPageNav";
+import { LanguageBar, AuthProvider } from "@/components/sites/educafehub/Hero";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import { ScrollReveal } from "@/components/sites/educafehub/ScrollReveal";
 
@@ -82,33 +82,32 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
   const relatedTools = getToolsByCategory(tool.category).filter((t) => t.slug !== tool.slug);
 
   return (
-    <AuthProvider>
-      <div className="wrap" id="top">
-        <noscript>
-          <div
-            style={{
-              background: "var(--saffron-bg)",
-              color: "var(--warn)",
-              border: "1px solid var(--warn)",
-              borderRadius: 12,
-              padding: "14px 18px",
-              marginTop: 16,
-              fontWeight: 600,
-            }}
-          >
-            JavaScript is off in this browser, so the tools cannot run. Please enable JavaScript and
-            reload. / JavaScript बंद है, इसलिए टूल नहीं चलेंगे — कृपया JavaScript चालू करके पेज दोबारा
-            खोलें।
-          </div>
-        </noscript>
-
-        <SubPageNav activePath={`/tools/${tool.slug}/`} />
-
-        <div style={{ margin: "16px 0 8px 0" }}>
-          <Link href="/" style={{ fontSize: 14, textDecoration: "none", color: "var(--accent)" }} data-i18n="backHome">
-            ← Back to EduCafe Hub Home
-          </Link>
+    <div className="wrap" id="top">
+      <noscript>
+        <div
+          style={{
+            background: "var(--saffron-bg)",
+            color: "var(--warn)",
+            border: "1px solid var(--warn)",
+            borderRadius: 12,
+            padding: "14px 18px",
+            marginTop: 16,
+            fontWeight: 600,
+          }}
+        >
+          JavaScript is off in this browser, so the tools cannot run. Please enable JavaScript and
+          reload. / JavaScript बंद है, इसलिए टूल नहीं चलेंगे — कृपया JavaScript चालू करके पेज दोबारा
+          खोलें।
         </div>
+      </noscript>
+
+      <AuthProvider><LanguageBar /></AuthProvider>
+
+      <div style={{ margin: "20px 0 10px 0" }}>
+        <Link href="/" style={{ fontSize: 14, textDecoration: "none", color: "var(--brand)" }} data-i18n="backHome">
+          ← Back to EduCafe Hub Home
+        </Link>
+      </div>
 
       <div className="sec-head" style={{ marginTop: 20 }}>
         <h1 className="en-only">{tool.titleEn}</h1>
@@ -164,7 +163,7 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
               <a
                 key={rel.slug}
                 href={`/tools/${rel.slug}/`}
-                className="chip"
+                className="chip saf"
                 style={{ textDecoration: "none", display: "inline-block", padding: "8px 14px" }}
               >
                 <span className="en-only">{rel.nameEn}</span><span className="hi-only">{rel.nameHi}</span>
@@ -173,6 +172,7 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
           </div>
         </div>
       )}
+      <Footer />
 
       <div className="toast" id="toast" role="status" aria-live="polite">
         <span className="tick">✓</span>
@@ -183,11 +183,5 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
       </a>
       <EduCafeRuntime />
     </div>
-    <div className="im-sub-footer-shell">
-      <div className="im-sub-footer-wrap">
-        <Footer />
-      </div>
-    </div>
-    </AuthProvider>
   );
 }

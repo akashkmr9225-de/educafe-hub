@@ -547,6 +547,12 @@
         "en": "Browse tools",
         "hi": "टूल देखें"
       },
+      "promptChips": [
+        { "slug": "passport-photo", "en": "Passport Sheet", "hi": "पासपोर्ट शीट" },
+        { "slug": "exact-kb-photo", "en": "50 KB Photo", "hi": "50 KB फ़ोटो" },
+        { "slug": "signature-maker", "en": "Signature", "hi": "हस्ताक्षर" },
+        { "slug": "image-to-pdf", "en": "A4 PDF", "hi": "A4 PDF" }
+      ],
       "heroSchoolLink": {
         "en": "Open School ERP",
         "hi": "स्कूल ERP खोलें"
@@ -688,6 +694,10 @@
       "solutionsEyebrow": {
         "en": "Solutions",
         "hi": "समाधान"
+      },
+      "solutionsTitle": {
+        "en": "What do you need today?",
+        "hi": "आज आपको क्या चाहिए?"
       },
       "solutionsSub": {
         "en": "Pick your workspace to jump straight to the right tools.",

@@ -4,11 +4,11 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } fro
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  Check,
   ArrowRight,
   ArrowUpRight,
   Calculator,
   Camera,
+  Check,
   ChevronDown,
   Crop,
   FileArchive,
@@ -50,11 +50,13 @@ import {
   useVelocityTilt,
 } from "@/components/sites/educafehub/HomeMotion";
 import { HomeReelControls } from "@/components/sites/educafehub/HomeReelControls";
+import { HomeTicker } from "@/components/sites/educafehub/HomeTicker";
 import { getLang, onLangChange, setLang } from "@/components/sites/educafehub/runtime/state";
-import { SAMPLE_COPY } from "./sample-copy";
 import { HomeOutputArt, type OutputKind } from "@/components/sites/educafehub/HomeOutputArt";
 
 type GroupKey = "all" | "photo" | "docs" | "pdf" | "office";
+
+const ED = site.home.editorial;
 
 const GROUP_SLUGS: Record<Exclude<GroupKey, "all">, string[]> = {
   photo: [
@@ -101,69 +103,86 @@ const FEATURE_ICONS: Record<string, LucideIcon> = {
   erp: GraduationCap,
 };
 
+const SEARCH_ALIASES: Record<string, string> = {
+  "passport-photo": "passport 35x45 sheet print bulk class student photo पासपोर्ट बल्क कक्षा",
+  "exact-kb-photo": "exact kb 20kb 50kb 100kb mb resize size form ssc upsc bulk 200 बल्क ठीक रीसाइज़",
+  "signature-maker": "signature sign 300x120 400x160 clean white हस्ताक्षर सिग्नेचर साइन",
+  "photo-signature-joiner": "join merge combine photo signature exam form जोड़ना हस्ताक्षर सिग्नेचर",
+  "image-compressor": "compress reduce whatsapp email jpg png छोटा कंप्रेस",
+  "document-scan-text-size": "aadhaar pan scan ocr crop kb front back card आधार पैन स्कैन कार्ड",
+  "document-scanner": "scanner bw grey colour a4 print pdf jpg स्कैनर स्कैन",
+  "document-auto-crop": "crop straighten corners aadhaar pan marksheet certificate आधार पैन मार्कशीट अंकपत्र क्रॉप",
+  "photo-to-text": "ocr text extract read hindi english txt टेक्स्ट OCR",
+  "image-to-pdf": "jpg png photo pdf merge order marksheet certificate मार्कशीट अंकपत्र आधार",
+  "pdf-compress": "pdf compress shrink 200kb 500kb reduce size छोटा कंप्रेस",
+  "file-converter": "convert jpg png webp format कन्वर्टर बदलें",
+  "file-tools": "split merge pdf rotate resize flip text word count बाँटें जोड़ें",
+  "receipt-bill-maker": "receipt bill fee school cafe invoice png रसीद बिल फ़ीस",
+  "marks-percentage-calculator": "marks percentage cgpa grade division cbse result marksheet अंक प्रतिशत रिज़ल्ट मार्कशीट",
+};
+
 const TOOL_NOTES = site.home.toolNotes as Partial<Record<string, { en: string; hi: string }>>;
 
 const FAN_CARDS: {
   kind: OutputKind;
+  slug: string;
   cls: string;
   rotate: number;
-  titleEn: string;
-  titleHi: string;
-  metaEn: string;
-  metaHi: string;
+  title: { en: string; hi: string };
+  meta: { en: string; hi: string };
 }[] = [
   {
     kind: "receipt",
+    slug: "receipt-bill-maker",
     cls: "im-fan-c0",
-    rotate: -12,
-    titleEn: SAMPLE_COPY.receiptTitle.en,
-    titleHi: SAMPLE_COPY.receiptTitle.hi,
-    metaEn: SAMPLE_COPY.receiptMeta.en,
-    metaHi: SAMPLE_COPY.receiptMeta.hi,
+    rotate: -11,
+    title: ED.receiptTitle,
+    meta: ED.receiptMeta,
   },
   {
     kind: "passport",
+    slug: "passport-photo",
     cls: "im-fan-c1",
-    rotate: -6,
-    titleEn: site.home.previewPassportTitle.en,
-    titleHi: site.home.previewPassportTitle.hi,
-    metaEn: site.home.previewPassportMeta.en,
-    metaHi: site.home.previewPassportMeta.hi,
+    rotate: -5.5,
+    title: site.home.previewPassportTitle,
+    meta: site.home.previewPassportMeta,
   },
   {
     kind: "kb",
+    slug: "exact-kb-photo",
     cls: "im-fan-c2",
     rotate: 0,
-    titleEn: site.home.previewKbTitle.en,
-    titleHi: site.home.previewKbTitle.hi,
-    metaEn: site.home.previewKbMeta.en,
-    metaHi: site.home.previewKbMeta.hi,
+    title: site.home.previewKbTitle,
+    meta: site.home.previewKbMeta,
   },
   {
     kind: "signature",
+    slug: "signature-maker",
     cls: "im-fan-c3",
-    rotate: 6,
-    titleEn: site.home.previewSignTitle.en,
-    titleHi: site.home.previewSignTitle.hi,
-    metaEn: site.home.previewSignMeta.en,
-    metaHi: site.home.previewSignMeta.hi,
+    rotate: 5.5,
+    title: site.home.previewSignTitle,
+    meta: site.home.previewSignMeta,
   },
   {
     kind: "pdf",
+    slug: "image-to-pdf",
     cls: "im-fan-c4",
-    rotate: 12,
-    titleEn: site.home.previewPdfTitle.en,
-    titleHi: site.home.previewPdfTitle.hi,
-    metaEn: site.home.previewPdfMeta.en,
-    metaHi: site.home.previewPdfMeta.hi,
+    rotate: 11,
+    title: site.home.previewPdfTitle,
+    meta: site.home.previewPdfMeta,
   },
 ];
 
-const READY_ITEMS: { kind: OutputKind; t: { en: string; hi: string }; m: { en: string; hi: string } }[] = [
-  { kind: "passport", t: site.home.previewPassportTitle, m: site.home.previewPassportMeta },
-  { kind: "kb", t: site.home.previewKbTitle, m: site.home.previewKbMeta },
-  { kind: "signature", t: site.home.previewSignTitle, m: site.home.previewSignMeta },
-  { kind: "pdf", t: site.home.previewPdfTitle, m: site.home.previewPdfMeta },
+const READY_ITEMS: {
+  kind: OutputKind;
+  slug: string;
+  t: { en: string; hi: string };
+  m: { en: string; hi: string };
+}[] = [
+  { kind: "passport", slug: "passport-photo", t: site.home.previewPassportTitle, m: site.home.previewPassportMeta },
+  { kind: "kb", slug: "exact-kb-photo", t: site.home.previewKbTitle, m: site.home.previewKbMeta },
+  { kind: "signature", slug: "signature-maker", t: site.home.previewSignTitle, m: site.home.previewSignMeta },
+  { kind: "pdf", slug: "image-to-pdf", t: site.home.previewPdfTitle, m: site.home.previewPdfMeta },
 ];
 
 function SampleLangToggle() {
@@ -293,7 +312,11 @@ function SampleOriginMenu() {
             style={{ transformOrigin: "top left" }}
             initial={prefersReduced ? false : { opacity: 0, transform: "scale(0.92) translate3d(0, -6px, 0)" }}
             animate={prefersReduced ? undefined : { opacity: 1, transform: "scale(1) translate3d(0, 0, 0)" }}
-            exit={prefersReduced ? undefined : { opacity: 0, transform: "scale(0.94) translate3d(0, -4px, 0)", transition: { duration: 0.12 } }}
+            exit={
+              prefersReduced
+                ? undefined
+                : { opacity: 0, transform: "scale(0.94) translate3d(0, -4px, 0)", transition: { duration: 0.12 } }
+            }
             transition={{ duration: 0.18, ease: MOTION_EASE }}
           >
             <div className="im-menu-head">
@@ -353,11 +376,11 @@ function SampleToolCard({ tool, index }: { tool: Tool; index: number }) {
   return (
     <motion.li
       layout={!prefersReduced}
-      initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 12px, 0)" }}
+      initial={prefersReduced ? false : { opacity: 0.92, transform: "translate3d(0, 10px, 0)" }}
       whileInView={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
       exit={prefersReduced ? undefined : { opacity: 0, transform: "scale(0.96)", transition: { duration: 0.14 } }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.36, delay: Math.min(index, 6) * 0.03, ease: MOTION_EASE }}
+      transition={{ duration: 0.34, delay: Math.min(index, 6) * 0.025, ease: MOTION_EASE }}
     >
       <div
         ref={ref}
@@ -391,7 +414,7 @@ function SampleToolCard({ tool, index }: { tool: Tool; index: number }) {
                   <span className="en-only">{tool.nameEn}</span>
                   <span className="hi-only">{tool.nameHi}</span>
                 </span>
-                <ArrowUpRight size={15} strokeWidth={1.9} aria-hidden="true" />
+                <ArrowUpRight className="im-tool-arrow" size={15} strokeWidth={2} aria-hidden="true" />
               </span>
               {note ? (
                 <span className="im-tool-desc">
@@ -411,11 +434,17 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
   const prefersReduced = useHydratedReducedMotion();
   const activeLang = useSyncExternalStore(onLangChange, getLang, () => "en" as const);
   const { ref: readyRef, visible: readyVisible } = usePauseOffscreen<HTMLElement>();
-  const { ref: fanRef, canTilt: fanTilt, transform: fanTransform, onPointerMove: onFanMove, onPointerLeave: onFanLeave } =
-    useVelocityTilt({ maxRotate: 2.5, velocityBoost: 1, liftPx: 2 });
+  const {
+    ref: fanRef,
+    canTilt: fanTilt,
+    transform: fanTransform,
+    onPointerMove: onFanMove,
+    onPointerLeave: onFanLeave,
+  } = useVelocityTilt({ maxRotate: 2.2, velocityBoost: 0.9, liftPx: 2 });
 
   const [query, setQuery] = useState("");
   const [activeGroup, setActiveGroup] = useState<GroupKey>("all");
+  const [hadQuery, setHadQuery] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const toolsRef = useRef<HTMLElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -431,10 +460,13 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
       const hay = [
         tool.nameEn,
         tool.nameHi,
+        tool.titleEn,
+        tool.titleHi,
         tool.descriptionEn,
         tool.descriptionHi,
         note?.en ?? "",
         note?.hi ?? "",
+        SEARCH_ALIASES[tool.slug] ?? "",
       ]
         .join(" ")
         .toLowerCase();
@@ -443,7 +475,10 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
   }, [query, activeGroup]);
 
   const jumpToTools = (preset?: string) => {
-    if (preset !== undefined) setQuery(preset);
+    if (preset !== undefined) {
+      setHadQuery(true);
+      setQuery(preset);
+    }
     toolsRef.current?.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
     setTimeout(() => searchInputRef.current?.focus({ preventScroll: true }), 260);
   };
@@ -454,6 +489,8 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
   };
 
   const groupKeys: GroupKey[] = ["all", "photo", "docs", "pdf", "office"];
+  const hasFilter = Boolean(query.trim()) || activeGroup !== "all";
+  const matchCount = filteredTools.length;
 
   return (
     <AuthProvider>
@@ -463,18 +500,13 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
           <span className="hi-only">{site.home.skipLink.hi}</span>
         </a>
 
-        {!live ? (
-          <p className="im-preview-note">
-            <span className="en-only">{SAMPLE_COPY.previewBanner.en}</span>
-            <span className="hi-only">{SAMPLE_COPY.previewBanner.hi}</span>
-          </p>
-        ) : (
+        {live ? (
           <noscript>
             <div className="im-preview-note">
               JavaScript is off in this browser, so the tools cannot run. Please enable JavaScript and reload. / JavaScript बंद है, इसलिए टूल नहीं चलेंगे — कृपया JavaScript चालू करके पेज दोबारा खोलें।
             </div>
           </noscript>
-        )}
+        ) : null}
 
         <div className="im-nav-outer">
           <div className="im-wrap">
@@ -482,14 +514,20 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               <div className="im-nav-left">
                 <SampleOriginMenu />
               </div>
-              <Link href={live ? "/" : "/sample-imagio/"} prefetch={false} className="im-nav-brand">
+              <Link
+                href="/"
+                prefetch={false}
+                className="im-nav-brand"
+                aria-label={site.home.brandAria.en}
+              >
                 <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
-                  <rect width="64" height="64" rx="16" fill="#2F1706" />
-                  <path d="M23.5 15 Q32 6.5 40.5 15" fill="none" stroke="#FFC580" strokeWidth="3.2" strokeLinecap="round" />
-                  <path d="M27.8 18.6 Q32 14.2 36.2 18.6" fill="none" stroke="#FFC580" strokeWidth="3.2" strokeLinecap="round" />
-                  <circle cx="32" cy="22" r="2.6" fill="#FFC580" />
-                  <path d="M32 46.5 C28.5 43.2 22 41.6 16 42.4 V26.4 C22 25.4 28.5 27 32 30.4 Z" fill="#FFF1E0" />
-                  <path d="M32 30.4 C35.5 27 42 25.4 48 26.4 V42.4 C42 41.6 35.5 43.2 32 46.5 Z" fill="#FFF1E0" />
+                  <rect width="64" height="64" rx="14" fill="#0F766E" />
+                  <path d="M23.5 15 Q32 6.5 40.5 15" fill="none" stroke="#F59E0B" strokeWidth="3.2" strokeLinecap="round" />
+                  <path d="M27.8 18.6 Q32 14.2 36.2 18.6" fill="none" stroke="#F59E0B" strokeWidth="3.2" strokeLinecap="round" />
+                  <circle cx="32" cy="22" r="2.6" fill="#F59E0B" />
+                  <path d="M32 46.5 C28.5 43.2 22 41.6 16 42.4 V26.4 C22 25.4 28.5 27 32 30.4 Z" fill="#FFFDF8" />
+                  <path d="M32 30.4 C35.5 27 42 25.4 48 26.4 V42.4 C42 41.6 35.5 43.2 32 46.5 Z" fill="#FFFDF8" />
+                  <path d="M32 30.4 V46.5" stroke="#0B4F4A" strokeWidth="2.2" />
                 </svg>
                 <span className="im-nav-brand-name">EduCafe Hub</span>
               </Link>
@@ -497,8 +535,8 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                 <SampleLangToggle />
                 <MagneticButton className="im-nav-cta-wrap" strength={3.5}>
                   <a href="#im-tools" className="im-btn-primary">
-                    <span className="en-only">{SAMPLE_COPY.navCta.en}</span>
-                    <span className="hi-only">{SAMPLE_COPY.navCta.hi}</span>
+                    <span className="en-only">{ED.navCta.en}</span>
+                    <span className="hi-only">{ED.navCta.hi}</span>
                   </a>
                 </MagneticButton>
               </div>
@@ -508,38 +546,39 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
 
         <HomeMotionRoot>
           <main id="im-main" tabIndex={-1}>
-            {/* HERO: Warm cream editorial, fanned own SVG cards behind search/prompt box */}
+            {/* HERO: Warm cream editorial, 5-card fanned arc with titles behind search box + chips */}
             <section className="im-hero" aria-labelledby="im-hero-h1">
               <div className="im-wrap">
                 <motion.div
                   className="im-eyebrow"
-                  initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 8px, 0)" }}
+                  initial={prefersReduced ? false : { opacity: 0.9, transform: "translate3d(0, 6px, 0)" }}
                   animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
-                  transition={{ duration: 0.42, ease: MOTION_EASE }}
+                  transition={{ duration: 0.38, ease: MOTION_EASE }}
                 >
-                  <span className="en-only">{SAMPLE_COPY.eyebrow.en}</span>
-                  <span className="hi-only">{SAMPLE_COPY.eyebrow.hi}</span>
+                  <span className="im-eyebrow-dot" aria-hidden="true" />
+                  <span className="en-only">{ED.eyebrow.en}</span>
+                  <span className="hi-only">{ED.eyebrow.hi}</span>
                 </motion.div>
 
                 <motion.h1
                   id="im-hero-h1"
                   className="im-h1"
-                  initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 14px, 0)" }}
+                  initial={prefersReduced ? false : { opacity: 0.92, transform: "translate3d(0, 12px, 0)" }}
                   animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
-                  transition={{ duration: 0.56, delay: 0.05, ease: MOTION_EASE }}
+                  transition={{ duration: 0.5, delay: 0.04, ease: MOTION_EASE }}
                 >
-                  <span className="en-only">{SAMPLE_COPY.heroTitle.en}</span>
-                  <span className="hi-only">{SAMPLE_COPY.heroTitle.hi}</span>
+                  <span className="en-only">{site.home.heroTitle.en}</span>
+                  <span className="hi-only">{site.home.heroTitle.hi}</span>
                 </motion.h1>
 
                 <motion.p
                   className="im-lead"
-                  initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 10px, 0)" }}
+                  initial={prefersReduced ? false : { opacity: 0.92, transform: "translate3d(0, 8px, 0)" }}
                   animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
-                  transition={{ duration: 0.52, delay: 0.12, ease: MOTION_EASE }}
+                  transition={{ duration: 0.46, delay: 0.08, ease: MOTION_EASE }}
                 >
-                  <span className="en-only">{SAMPLE_COPY.heroLead.en}</span>
-                  <span className="hi-only">{SAMPLE_COPY.heroLead.hi}</span>
+                  <span className="en-only">{ED.heroLead.en}</span>
+                  <span className="hi-only">{ED.heroLead.hi}</span>
                 </motion.p>
 
                 <div
@@ -555,20 +594,43 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                     {FAN_CARDS.map((card, i) => (
                       <motion.div
                         key={card.kind}
-                        className={`im-fan-card ${card.cls}`}
+                        className={`im-fan-card-wrap ${card.cls}`}
                         initial={
                           prefersReduced
                             ? false
-                            : { opacity: 0, transform: `translate3d(0, 28px, -18px) rotate(${card.rotate * 0.4}deg) scale(0.94)` }
+                            : {
+                                opacity: 0.9,
+                                transform: `translate3d(0, 18px, -14px) rotate(${card.rotate * 0.45}deg) scale(0.95)`,
+                              }
                         }
                         animate={
                           prefersReduced
                             ? { transform: `rotate(${card.rotate}deg)` }
-                            : { opacity: 1, transform: `translate3d(0, 0, 0) rotate(${card.rotate}deg) scale(1)` }
+                            : {
+                                opacity: 1,
+                                transform: `translate3d(0, 0, 0) rotate(${card.rotate}deg) scale(1)`,
+                              }
                         }
-                        transition={{ duration: 0.62, delay: 0.14 + i * 0.06, ease: MOTION_EASE }}
+                        transition={{ duration: 0.56, delay: 0.1 + i * 0.05, ease: MOTION_EASE }}
                       >
-                        <HomeOutputArt kind={card.kind} />
+                        <Link
+                          href={`/tools/${card.slug}/`}
+                          prefetch={false}
+                          className="im-fan-card"
+                          tabIndex={0}
+                        >
+                          <HomeOutputArt kind={card.kind} />
+                          <span className="im-fan-card-meta">
+                            <strong>
+                              <span className="en-only">{card.title.en}</span>
+                              <span className="hi-only">{card.title.hi}</span>
+                            </strong>
+                            <span>
+                              <span className="en-only">{card.meta.en}</span>
+                              <span className="hi-only">{card.meta.hi}</span>
+                            </span>
+                          </span>
+                        </Link>
                       </motion.div>
                     ))}
                   </motion.div>
@@ -581,7 +643,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                     }}
                   >
                     <div className="im-prompt-row">
-                      <Search size={18} strokeWidth={1.9} aria-hidden="true" style={{ color: "var(--im-muted)", flex: "none" }} />
+                      <Search size={18} strokeWidth={1.9} aria-hidden="true" className="im-prompt-search-ic" />
                       <label htmlFor="imHeroSearch" className="im-sr-only">
                         {site.home.searchLabel.en}
                       </label>
@@ -590,17 +652,20 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                         type="search"
                         className="im-prompt-input"
                         value={query}
-                        onChange={(e) => setQuery(e.target.value)}
+                        onChange={(e) => {
+                          if (e.target.value.trim()) setHadQuery(true);
+                          setQuery(e.target.value);
+                        }}
                         placeholder={
                           activeLang === "hi"
-                            ? SAMPLE_COPY.promptPlaceholder.hi
-                            : SAMPLE_COPY.promptPlaceholder.en
+                            ? ED.promptPlaceholder.hi
+                            : ED.promptPlaceholder.en
                         }
                       />
                     </div>
                     <div className="im-prompt-foot">
                       <div className="im-prompt-chips">
-                        {SAMPLE_COPY.promptChips.map((chip) => (
+                        {ED.promptChips.map((chip) => (
                           <Link key={chip.slug} href={`/tools/${chip.slug}/`} prefetch={false} className="im-chip">
                             <span className="en-only">{chip.en}</span>
                             <span className="hi-only">{chip.hi}</span>
@@ -609,8 +674,8 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                       </div>
                       <MagneticButton strength={4}>
                         <button type="submit" className="im-btn-primary">
-                          <span className="en-only">{SAMPLE_COPY.promptCta.en}</span>
-                          <span className="hi-only">{SAMPLE_COPY.promptCta.hi}</span>
+                          <span className="en-only">{ED.promptCta.en}</span>
+                          <span className="hi-only">{ED.promptCta.hi}</span>
                           <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
                         </button>
                       </MagneticButton>
@@ -621,20 +686,20 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                 <div className="im-hero-paths">
                   <Link href="/school-erp/" prefetch={false} className="im-path-link">
                     <GraduationCap size={16} strokeWidth={1.9} aria-hidden="true" />
-                    <span className="en-only">{SAMPLE_COPY.heroSchoolLink.en}</span>
-                    <span className="hi-only">{SAMPLE_COPY.heroSchoolLink.hi}</span>
+                    <span className="en-only">{ED.heroSchoolLink.en}</span>
+                    <span className="hi-only">{ED.heroSchoolLink.hi}</span>
                     <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
                   </Link>
                   <Link href="/cyber-cafe/" prefetch={false} className="im-path-link">
-                    <span className="en-only">{SAMPLE_COPY.heroCafeLink.en}</span>
-                    <span className="hi-only">{SAMPLE_COPY.heroCafeLink.hi}</span>
+                    <span className="en-only">{ED.heroCafeLink.en}</span>
+                    <span className="hi-only">{ED.heroCafeLink.hi}</span>
                     <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
                   </Link>
                 </div>
               </div>
             </section>
 
-            {/* Horizontal Ready outputs strip (warm cream band + Skeleton Handoff) */}
+            {/* Horizontal Ready outputs — 4 crisp visible cards + Skeleton Handoff */}
             <section
               ref={readyRef}
               className={`im-ready-band${readyVisible && !prefersReduced ? " is-running" : ""}`}
@@ -654,57 +719,69 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                 <div className="im-ready-grid">
                   <div className="im-ready-scan" aria-hidden="true" />
                   {READY_ITEMS.map((item, idx) => (
-                    <div className="im-ready-item" key={item.kind}>
+                    <Link
+                      href={`/tools/${item.slug}/`}
+                      prefetch={false}
+                      className="im-ready-card"
+                      key={item.kind}
+                    >
                       {!prefersReduced ? (
                         <motion.div
                           className="im-skel"
                           aria-hidden="true"
-                          initial={{ opacity: 0.92 }}
+                          initial={{ opacity: 0.9 }}
                           animate={{ opacity: 0 }}
-                          transition={{ duration: 0.34, delay: 0.25 + idx * 0.1, ease: MOTION_EASE }}
+                          transition={{ duration: 0.34, delay: 0.22 + idx * 0.08, ease: MOTION_EASE }}
                         >
                           <span className="im-skel-box" />
                           <span className="im-skel-line" />
                           <span className="im-skel-line is-short" />
                         </motion.div>
                       ) : null}
+                      <span className="im-ready-pill" aria-hidden="true">
+                        <Check size={11} strokeWidth={2.6} />
+                        <span className="en-only">{site.home.previewReady.en}</span>
+                        <span className="hi-only">{site.home.previewReady.hi}</span>
+                      </span>
                       <div className="im-ready-art">
                         <HomeOutputArt kind={item.kind} />
                       </div>
-                      <strong>
-                        <span className="en-only">{item.t.en}</span>
-                        <span className="hi-only">{item.t.hi}</span>
-                      </strong>
-                      <span>
-                        <span className="en-only">{item.m.en}</span>
-                        <span className="hi-only">{item.m.hi}</span>
-                      </span>
-                    </div>
+                      <div className="im-ready-copy">
+                        <strong>
+                          <span className="en-only">{item.t.en}</span>
+                          <span className="hi-only">{item.t.hi}</span>
+                        </strong>
+                        <span>
+                          <span className="en-only">{item.m.en}</span>
+                          <span className="hi-only">{item.m.hi}</span>
+                        </span>
+                      </div>
+                    </Link>
                   ))}
                 </div>
               </div>
             </section>
 
-            {/* How it works — 3 steps */}
+            {/* How it works — 3 visible cards */}
             <section className="im-section" aria-labelledby="im-how-h2">
               <div className="im-wrap">
-                <SectionReveal3D tiltDeg={2} risePx={16}>
+                <SectionReveal3D tiltDeg={2} risePx={14}>
                   <div className="im-section-head">
                     <span className="im-eyebrow">
-                      <span className="en-only">{SAMPLE_COPY.howEyebrow.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.howEyebrow.hi}</span>
+                      <span className="en-only">{ED.howEyebrow.en}</span>
+                      <span className="hi-only">{ED.howEyebrow.hi}</span>
                     </span>
                     <h2 id="im-how-h2" className="im-h2">
-                      <span className="en-only">{SAMPLE_COPY.howTitle.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.howTitle.hi}</span>
+                      <span className="en-only">{ED.howTitle.en}</span>
+                      <span className="hi-only">{ED.howTitle.hi}</span>
                     </h2>
                     <p>
-                      <span className="en-only">{SAMPLE_COPY.howSub.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.howSub.hi}</span>
+                      <span className="en-only">{ED.howSub.en}</span>
+                      <span className="hi-only">{ED.howSub.hi}</span>
                     </p>
                   </div>
                   <div className="im-steps-grid">
-                    {SAMPLE_COPY.steps.map((step) => (
+                    {ED.steps.map((step) => (
                       <div className="im-step-card" key={step.num}>
                         <span className="im-step-num">{step.num}</span>
                         <h3 className="im-h3">
@@ -722,26 +799,26 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               </div>
             </section>
 
-            {/* Bento Core Features (6 factual EduCafe cards) */}
-            <section className="im-section" style={{ paddingTop: 0 }} aria-labelledby="im-feat-h2">
+            {/* Bento Core Features — 6 visible factual cards */}
+            <section className="im-section im-section-tight-top" aria-labelledby="im-feat-h2">
               <div className="im-wrap">
-                <SectionReveal3D tiltDeg={2} risePx={16}>
+                <SectionReveal3D tiltDeg={2} risePx={14}>
                   <div className="im-section-head">
                     <span className="im-eyebrow">
-                      <span className="en-only">{SAMPLE_COPY.featuresEyebrow.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.featuresEyebrow.hi}</span>
+                      <span className="en-only">{ED.featuresEyebrow.en}</span>
+                      <span className="hi-only">{ED.featuresEyebrow.hi}</span>
                     </span>
                     <h2 id="im-feat-h2" className="im-h2">
-                      <span className="en-only">{SAMPLE_COPY.featuresTitle.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.featuresTitle.hi}</span>
+                      <span className="en-only">{ED.featuresTitle.en}</span>
+                      <span className="hi-only">{ED.featuresTitle.hi}</span>
                     </h2>
                     <p>
-                      <span className="en-only">{SAMPLE_COPY.featuresSub.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.featuresSub.hi}</span>
+                      <span className="en-only">{ED.featuresSub.en}</span>
+                      <span className="hi-only">{ED.featuresSub.hi}</span>
                     </p>
                   </div>
                   <div className="im-bento-grid">
-                    {SAMPLE_COPY.features.map((feat) => {
+                    {ED.features.map((feat) => {
                       const Icon = FEATURE_ICONS[feat.id] ?? Layers;
                       return (
                         <div
@@ -763,8 +840,8 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                           </div>
                           {feat.id === "erp" ? (
                             <Link href="/school-erp/" prefetch={false} className="im-btn-primary im-bento-cta">
-                              <span className="en-only">{SAMPLE_COPY.heroSchoolLink.en}</span>
-                              <span className="hi-only">{SAMPLE_COPY.heroSchoolLink.hi}</span>
+                              <span className="en-only">{ED.heroSchoolLink.en}</span>
+                              <span className="hi-only">{ED.heroSchoolLink.hi}</span>
                               <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
                             </Link>
                           ) : null}
@@ -776,18 +853,18 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               </div>
             </section>
 
-            {/* Statement Band — highlighted-word reveal */}
+            {/* Statement Band + Factual 15 / 2 / 0 stat cards */}
             <section className="im-statement" aria-label="Browser-first statement">
               <div className="im-wrap">
                 <p className="im-statement-text">
-                  {SAMPLE_COPY.statementWords.map((w, idx) => (
+                  {ED.statementWords.map((w, idx) => (
                     <motion.span
                       key={idx}
                       className={`im-statement-word${w.hl ? " is-hl" : ""}`}
-                      initial={prefersReduced ? false : { opacity: 0.25, transform: "translate3d(0, 6px, 0)" }}
+                      initial={prefersReduced ? false : { opacity: 0.45, transform: "translate3d(0, 5px, 0)" }}
                       whileInView={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
                       viewport={{ once: true, amount: "some" }}
-                      transition={{ duration: 0.42, delay: idx * 0.03, ease: MOTION_EASE }}
+                      transition={{ duration: 0.36, delay: idx * 0.025, ease: MOTION_EASE }}
                     >
                       <span className="en-only">{w.en}</span>
                       <span className="hi-only">{w.hi}</span>
@@ -823,22 +900,22 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               </div>
             </section>
 
-            {/* Solutions — School (01 dark espresso) + Cyber Cafe (02 warm cream) */}
+            {/* Solutions — School (01 deep teal) + Cyber Cafe (02 crisp card) */}
             <section className="im-section" aria-labelledby="im-sol-h2">
               <div className="im-wrap">
-                <SectionReveal3D tiltDeg={2} risePx={16}>
+                <SectionReveal3D tiltDeg={2} risePx={14}>
                   <div className="im-section-head">
                     <span className="im-eyebrow">
-                      <span className="en-only">{SAMPLE_COPY.solutionsEyebrow.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.solutionsEyebrow.hi}</span>
+                      <span className="en-only">{ED.solutionsEyebrow.en}</span>
+                      <span className="hi-only">{ED.solutionsEyebrow.hi}</span>
                     </span>
                     <h2 id="im-sol-h2" className="im-h2">
-                      <span className="en-only">{SAMPLE_COPY.solutionsTitle.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.solutionsTitle.hi}</span>
+                      <span className="en-only">{ED.solutionsTitle.en}</span>
+                      <span className="hi-only">{ED.solutionsTitle.hi}</span>
                     </h2>
                     <p>
-                      <span className="en-only">{SAMPLE_COPY.solutionsSub.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.solutionsSub.hi}</span>
+                      <span className="en-only">{ED.solutionsSub.en}</span>
+                      <span className="hi-only">{ED.solutionsSub.hi}</span>
                     </p>
                   </div>
 
@@ -852,8 +929,8 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                             <span className="hi-only">{site.home.schoolTitle.hi}</span>
                           </h3>
                           <p>
-                            <span className="en-only">{SAMPLE_COPY.schoolRowMeta.en}</span>
-                            <span className="hi-only">{SAMPLE_COPY.schoolRowMeta.hi}</span>
+                            <span className="en-only">{ED.schoolRowMeta.en}</span>
+                            <span className="hi-only">{ED.schoolRowMeta.hi}</span>
                           </p>
                         </div>
                         <MagneticButton strength={4}>
@@ -875,8 +952,8 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                             <span className="hi-only">{site.home.cafeTitle.hi}</span>
                           </h3>
                           <p>
-                            <span className="en-only">{SAMPLE_COPY.cafeRowMeta.en}</span>
-                            <span className="hi-only">{SAMPLE_COPY.cafeRowMeta.hi}</span>
+                            <span className="en-only">{ED.cafeRowMeta.en}</span>
+                            <span className="hi-only">{ED.cafeRowMeta.hi}</span>
                           </p>
                         </div>
                         <MagneticButton strength={4}>
@@ -893,20 +970,19 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               </div>
             </section>
 
-            {/* All 15 Tools Directory (Search Expand, Tab Pill Glide, Liquid Heart, Copy Progress, Hold Reset) */}
+            {/* All 15 Tools Directory */}
             <section
               ref={toolsRef}
               id="im-tools"
-              className="im-section"
-              style={{ paddingTop: 12 }}
+              className="im-section im-section-tools"
               aria-labelledby="im-tools-h2"
             >
               <div className="im-wrap">
                 <div className="im-tools-top">
                   <div>
                     <span className="im-eyebrow">
-                      <span className="en-only">{SAMPLE_COPY.toolsEyebrow.en}</span>
-                      <span className="hi-only">{SAMPLE_COPY.toolsEyebrow.hi}</span>
+                      <span className="en-only">{ED.toolsEyebrow.en}</span>
+                      <span className="hi-only">{ED.toolsEyebrow.hi}</span>
                     </span>
                     <h2 id="im-tools-h2" className="im-h2">
                       <span className="en-only">
@@ -932,7 +1008,10 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                         type="search"
                         className="im-search-input"
                         value={query}
-                        onChange={(e) => setQuery(e.target.value)}
+                        onChange={(e) => {
+                          if (e.target.value.trim()) setHadQuery(true);
+                          setQuery(e.target.value);
+                        }}
                         placeholder={
                           activeLang === "hi"
                             ? site.home.searchPlaceholder.hi
@@ -969,7 +1048,10 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                           className="im-filter-pill"
                           aria-pressed={isActive}
                           style={{ borderRadius: 9999 }}
-                          onClick={() => setActiveGroup(gKey)}
+                          onClick={() => {
+                            setHadQuery(true);
+                            setActiveGroup(gKey);
+                          }}
                         >
                           {isActive && !prefersReduced ? (
                             <motion.span
@@ -993,17 +1075,55 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                   <HomeReelControls onReset={resetAll} />
                 </div>
 
-                <ul className="im-tool-grid">
-                  <AnimatePresence mode="popLayout">
-                    {filteredTools.map((tool, i) => (
-                      <SampleToolCard key={tool.slug} tool={tool} index={i} />
-                    ))}
-                  </AnimatePresence>
-                </ul>
+                <div aria-live="polite" className="im-sr-only">
+                  {hasFilter ? (
+                    matchCount === 1 ? (
+                      <>
+                        <span className="en-only">{site.home.matchOne.en}</span>
+                        <span className="hi-only">{site.home.matchOne.hi}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="en-only">
+                          {site.home.matchMany.en.replace("{n}", String(matchCount))}
+                        </span>
+                        <span className="hi-only">
+                          {site.home.matchMany.hi.replace("{n}", String(matchCount))}
+                        </span>
+                      </>
+                    )
+                  ) : hadQuery ? (
+                    <>
+                      <span className="en-only">{site.home.matchReset.en}</span>
+                      <span className="hi-only">{site.home.matchReset.hi}</span>
+                    </>
+                  ) : null}
+                </div>
+
+                {matchCount === 0 ? (
+                  <div className="im-empty-card">
+                    <p>
+                      <span className="en-only">{site.home.noMatch.en}</span>
+                      <span className="hi-only">{site.home.noMatch.hi}</span>
+                    </p>
+                    <button type="button" className="im-btn-secondary" onClick={resetAll}>
+                      <span className="en-only">{site.home.searchClear.en}</span>
+                      <span className="hi-only">{site.home.searchClear.hi}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <ul className="im-tool-grid">
+                    <AnimatePresence mode="popLayout">
+                      {filteredTools.map((tool, i) => (
+                        <SampleToolCard key={tool.slug} tool={tool} index={i} />
+                      ))}
+                    </AnimatePresence>
+                  </ul>
+                )}
               </div>
             </section>
 
-            {/* FAQ Accordion */}
+            {/* FAQ — visible rounded cards */}
             <section className="im-section" aria-labelledby="im-faq-h2">
               <div className="im-wrap">
                 <div className="im-section-head">
@@ -1056,6 +1176,11 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                 </div>
               </div>
             </section>
+
+            {/* Quiet tool-name ticker right above Footer */}
+            <div className="im-ticker-wrap">
+              <HomeTicker />
+            </div>
           </main>
         </HomeMotionRoot>
 

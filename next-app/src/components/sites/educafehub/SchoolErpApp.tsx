@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 
 // EduCafe School ERP, inside the website (Sir's order 26 Nov 2026).
-// Stage 1: student records live in the PocketBase back end
-// (http://127.0.0.1:8090); staff sign in with PocketBase accounts and every
-// student create/edit/delete writes an audit_log entry. Other modules still
-// save in this browser (localStorage) for now.
+// Student records sync with a configured PocketBase back end
+// (NEXT_PUBLIC_PB_URL, or http://127.0.0.1:8090 when running locally).
+// When deployed on Cloudflare Pages without a remote back end URL (or when the
+// back end is unreachable), staff can continue in Local Browser Mode so all
+// ERP modules stay usable on this device.
 
 type Rec = Record<string, string>;
 type Db = {
@@ -83,12 +84,24 @@ const S: Record<string, React.CSSProperties> = {
 
 function uid() { return Math.random().toString(36).slice(2, 9); }
 
-// --- PocketBase back end (Stage 1) ---
-const PB_URL = "http://127.0.0.1:8090";
+// --- PocketBase back end (env-configured; safe on Cloudflare Pages HTTPS) ---
+function resolvePbUrl(): string {
+  const envUrl = (process.env.NEXT_PUBLIC_PB_URL || "").trim().replace(/\/+$/, "");
+  if (envUrl) return envUrl;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "http://127.0.0.1:8090";
+    }
+  }
+  return "";
+}
+
 const STUDENT_FIELDS = ["name", "adm", "cls", "sec", "pen", "apaar", "rte", "phone", "gender", "dob", "category", "medium", "father", "mother", "address"];
 
-async function pbApi(path: string, token: string, init?: RequestInit) {
-  const res = await fetch(PB_URL + path, {
+async function pbApi(pbUrl: string, path: string, token: string, init?: RequestInit) {
+  if (!pbUrl) throw new Error("No backend URL configured.");
+  const res = await fetch(pbUrl + path, {
     ...init,
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: token } : {}), ...(init?.headers || {}) },
   });
@@ -98,9 +111,9 @@ async function pbApi(path: string, token: string, init?: RequestInit) {
 }
 
 // audit_log entry on every student create/edit/delete
-async function pbAudit(token: string, who: string, action: string, recordId: string, summary: string) {
+async function pbAudit(pbUrl: string, token: string, who: string, action: string, recordId: string, summary: string) {
   try {
-    await pbApi("/api/collections/audit_log/records", token, {
+    await pbApi(pbUrl, "/api/collections/audit_log/records", token, {
       method: "POST",
       body: JSON.stringify({ who, when: new Date().toISOString(), action, collection: "students", record: recordId, summary }),
     });
@@ -115,10 +128,10 @@ function pbStudentFields(s: Rec): Rec {
   return f;
 }
 
-async function pbListStudents(token: string): Promise<Rec[]> {
+async function pbListStudents(pbUrl: string, token: string): Promise<Rec[]> {
   const out: Rec[] = [];
   for (let page = 1; ; page++) {
-    const res = await pbApi("/api/collections/students/records?perPage=200&sort=-created&page=" + page, token);
+    const res = await pbApi(pbUrl, "/api/collections/students/records?perPage=200&sort=-created&page=" + page, token);
     const items = (res as { items?: Rec[] }).items || [];
     out.push(...items);
     if (page >= ((res as { totalPages?: number }).totalPages || 1)) break;
@@ -126,21 +139,21 @@ async function pbListStudents(token: string): Promise<Rec[]> {
   return out;
 }
 
-async function pbCreateStudent(token: string, fields: Rec, who: string): Promise<Rec> {
-  const rec = await pbApi("/api/collections/students/records", token, { method: "POST", body: JSON.stringify(pbStudentFields(fields)) }) as Rec;
-  await pbAudit(token, who, "create", String(rec.id), "created student " + (fields.name || "") + " (adm " + (fields.adm || "") + ")");
+async function pbCreateStudent(pbUrl: string, token: string, fields: Rec, who: string): Promise<Rec> {
+  const rec = await pbApi(pbUrl, "/api/collections/students/records", token, { method: "POST", body: JSON.stringify(pbStudentFields(fields)) }) as Rec;
+  await pbAudit(pbUrl, token, who, "create", String(rec.id), "created student " + (fields.name || "") + " (adm " + (fields.adm || "") + ")");
   return rec;
 }
 
-async function pbUpdateStudent(token: string, id: string, fields: Rec, who: string): Promise<Rec> {
-  const rec = await pbApi("/api/collections/students/records/" + id, token, { method: "PATCH", body: JSON.stringify(pbStudentFields(fields)) }) as Rec;
-  await pbAudit(token, who, "edit", id, "edited student " + (fields.name || "") + " (adm " + (fields.adm || "") + ")");
+async function pbUpdateStudent(pbUrl: string, token: string, id: string, fields: Rec, who: string): Promise<Rec> {
+  const rec = await pbApi(pbUrl, "/api/collections/students/records/" + id, token, { method: "PATCH", body: JSON.stringify(pbStudentFields(fields)) }) as Rec;
+  await pbAudit(pbUrl, token, who, "edit", id, "edited student " + (fields.name || "") + " (adm " + (fields.adm || "") + ")");
   return rec;
 }
 
-async function pbDeleteStudentRec(token: string, id: string, name: string, who: string) {
-  await pbApi("/api/collections/students/records/" + id, token, { method: "DELETE" });
-  await pbAudit(token, who, "delete", id, "deleted student " + name);
+async function pbDeleteStudentRec(pbUrl: string, token: string, id: string, name: string, who: string) {
+  await pbApi(pbUrl, "/api/collections/students/records/" + id, token, { method: "DELETE" });
+  await pbAudit(pbUrl, token, who, "delete", id, "deleted student " + name);
 }
 
 export function SchoolErpApp() {
@@ -158,12 +171,15 @@ export function SchoolErpApp() {
   const [staged, setStaged] = useState<null | { recs: Rec[]; emptySkipped: number; dupDb: number; dupFile: number; noName: number; fileName: string }>(null);
   const [lastBatch, setLastBatch] = useState<string[]>([]);
   const [editingStudent, setEditingStudent] = useState<Rec | null>(null);
-  const [auth, setAuth] = useState<{ email: string; role: string } | null>(null);
-  const [pbState, setPbState] = useState<"checking" | "up" | "down">("checking");
+  const [auth, setAuth] = useState<{ email: string; role: string; mode: "remote" | "local" } | null>(null);
+  const [pbUrl, setPbUrl] = useState("");
+  const [pbState, setPbState] = useState<"checking" | "up" | "down" | "unconfigured">("checking");
+  const [checkNonce, setCheckNonce] = useState(0);
   const [loginError, setLoginError] = useState("");
   const [login, setLogin] = useState<Rec>({});
   const [banner, setBanner] = useState("");
   const who = auth?.email || "";
+  const isLocal = auth?.mode === "local";
 
   useEffect(() => {
     try {
@@ -178,37 +194,56 @@ export function SchoolErpApp() {
   }, [db, ready]);
 
   // Back end health check + restore a saved staff session.
+  // Never calls http://127.0.0.1:8090 from a public HTTPS origin (Cloudflare Pages).
   useEffect(() => {
+    const resolved = resolvePbUrl();
+    setPbUrl(resolved);
+    if (!resolved) {
+      setPbState("unconfigured");
+      return;
+    }
+    let cancelled = false;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    setPbState("checking");
     (async () => {
       try {
-        const h = await fetch(PB_URL + "/api/health");
+        const h = await fetch(resolved + "/api/health", { signal: ctrl.signal });
         if (!h.ok) throw new Error("health " + h.status);
+        if (cancelled) return;
         setPbState("up");
       } catch {
-        setPbState("down");
+        if (!cancelled) setPbState("down");
         return;
+      } finally {
+        clearTimeout(timer);
       }
       const token = localStorage.getItem("pb_token");
       if (!token) return;
       try {
-        const me = await pbApi("/api/collections/users/auth-refresh", token, { method: "POST", body: "{}" });
+        const me = await pbApi(resolved, "/api/collections/users/auth-refresh", token, { method: "POST", body: "{}" });
         localStorage.setItem("pb_token", me.token);
-        setAuth({ email: me.record.email, role: me.record.role || "office" });
+        if (!cancelled) setAuth({ email: me.record.email, role: me.record.role || "office", mode: "remote" });
       } catch {
         localStorage.removeItem("pb_token"); // expired session — sign in again
       }
     })();
-  }, []);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [checkNonce]);
 
   // Load students from the back end once signed in; offer a one-time upload
   // of students saved in this browser when the back end is still empty.
   useEffect(() => {
-    if (!auth || pbState !== "up") return;
+    if (!auth || auth.mode !== "remote" || pbState !== "up" || !pbUrl) return;
     let cancelled = false;
     (async () => {
       const token = localStorage.getItem("pb_token") || "";
       try {
-        const list = await pbListStudents(token);
+        const list = await pbListStudents(pbUrl, token);
         if (cancelled) return;
         if (list.length === 0) {
           let localStudents: Rec[] = [];
@@ -220,7 +255,7 @@ export function SchoolErpApp() {
             && confirm("Found " + localStudents.length + " students saved in this browser and none on the back end. Upload them to the back end now?")) {
             const created: Rec[] = [];
             for (let i = 0; i < localStudents.length; i += 25) {
-              const done = await Promise.all(localStudents.slice(i, i + 25).map((s) => pbCreateStudent(token, s, auth.email)));
+              const done = await Promise.all(localStudents.slice(i, i + 25).map((s) => pbCreateStudent(pbUrl, token, s, auth.email)));
               created.push(...done);
               if (cancelled) return;
             }
@@ -235,7 +270,7 @@ export function SchoolErpApp() {
     })();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth, pbState]);
+  }, [auth, pbState, pbUrl]);
 
   const set = (patch: Partial<Db>) => setDb((d) => ({ ...d, ...patch }));
   const addTo = (key: keyof Db, rec: Rec) => {
@@ -243,10 +278,14 @@ export function SchoolErpApp() {
     set({ [key]: [{ id: uid(), ...rec }, ...list] } as Partial<Db>);
     setForm({});
   };
-  // Undo an import: delete the created records on the back end too.
+  // Undo an import: delete the created records on the back end (or locally in local mode).
   const undoBatch = (ids: string[]) => {
+    if (isLocal) {
+      setDb((d) => ({ ...d, students: d.students.filter((s) => !ids.includes(s.id)) } as Db));
+      return;
+    }
     const token = localStorage.getItem("pb_token") || "";
-    Promise.all(ids.map((id) => pbDeleteStudentRec(token, id, "", who).catch(() => { /* already gone */ })))
+    Promise.all(ids.map((id) => pbDeleteStudentRec(pbUrl, token, id, "", who).catch(() => { /* already gone */ })))
       .then(() => setDb((d) => ({ ...d, students: d.students.filter((s) => !ids.includes(s.id)) } as Db)))
       .catch(() => setBanner("Could not undo the import — remove leftover students from the Students page."));
   };
@@ -255,14 +294,18 @@ export function SchoolErpApp() {
     set({ [key]: list.filter((r) => r.id !== id) } as Partial<Db>);
   };
 
-  // Student writes go through the back end; on failure show a banner,
-  // never a silent localStorage fallback.
+  // Student writes go through the back end in remote mode, or localStorage in local browser mode.
   const guard = (fn: () => Promise<void>) => {
     fn().catch((e) => setBanner("Back end error — the change was NOT saved. " + (e instanceof Error ? e.message : String(e))));
   };
   const createStudentOnBackend = async (fields: Rec): Promise<Rec> => {
+    if (isLocal) {
+      const created: Rec = { id: uid(), ...pbStudentFields(fields) };
+      setDb((d) => ({ ...d, students: [created, ...d.students] } as Db));
+      return created;
+    }
     const token = localStorage.getItem("pb_token") || "";
-    const created = await pbCreateStudent(token, fields, who);
+    const created = await pbCreateStudent(pbUrl, token, fields, who);
     setDb((d) => ({ ...d, students: [created, ...d.students] } as Db));
     return created;
   };
@@ -271,20 +314,35 @@ export function SchoolErpApp() {
     setForm({});
   });
   const saveStudent = (id: string, fields: Rec) => guard(async () => {
+    if (isLocal) {
+      const updated: Rec = { id, ...pbStudentFields(fields) };
+      setDb((d) => ({ ...d, students: d.students.map((s) => (s.id === id ? updated : s)) } as Db));
+      return;
+    }
     const token = localStorage.getItem("pb_token") || "";
-    const updated = await pbUpdateStudent(token, id, fields, who);
+    const updated = await pbUpdateStudent(pbUrl, token, id, fields, who);
     setDb((d) => ({ ...d, students: d.students.map((s) => (s.id === id ? updated : s)) } as Db));
   });
   const deleteStudent = (id: string) => guard(async () => {
+    if (isLocal) {
+      setDb((d) => ({ ...d, students: d.students.filter((x) => x.id !== id) } as Db));
+      return;
+    }
     const token = localStorage.getItem("pb_token") || "";
     const s = db.students.find((x) => x.id === id);
-    await pbDeleteStudentRec(token, id, s?.name || "", who);
+    await pbDeleteStudentRec(pbUrl, token, id, s?.name || "", who);
     setDb((d) => ({ ...d, students: d.students.filter((x) => x.id !== id) } as Db));
   });
   const importStudents = async (recs: Rec[]) => {
+    if (isLocal) {
+      const created = recs.map((s) => ({ id: uid(), ...pbStudentFields(s) }));
+      setLastBatch((prev) => [...prev, ...created.map((c) => c.id)]);
+      setDb((d) => ({ ...d, students: [...d.students, ...created] } as Db));
+      return;
+    }
     const token = localStorage.getItem("pb_token") || "";
     for (let i = 0; i < recs.length; i += 25) {
-      const done = await Promise.all(recs.slice(i, i + 25).map((s) => pbCreateStudent(token, s, who)));
+      const done = await Promise.all(recs.slice(i, i + 25).map((s) => pbCreateStudent(pbUrl, token, s, who)));
       setLastBatch((prev) => [...prev, ...done.map((c) => c.id)]);
       setDb((d) => ({ ...d, students: [...d.students, ...done] } as Db));
     }
@@ -494,20 +552,25 @@ const filteredStudents = useMemo(() =>
   const doLogin = async () => {
     setLoginError("");
     try {
-      const res = await pbApi("/api/collections/users/auth-with-password", "", {
+      const res = await pbApi(pbUrl, "/api/collections/users/auth-with-password", "", {
         method: "POST",
         body: JSON.stringify({ identity: login.email || "", password: login.password || "" }),
       }) as { token: string; record: Rec & { email?: string; role?: string } };
       localStorage.setItem("pb_token", res.token);
       setLogin({});
       setBanner("");
-      setAuth({ email: res.record.email || "", role: res.record.role || "office" });
+      setAuth({ email: res.record.email || "", role: res.record.role || "office", mode: "remote" });
     } catch (e) {
       setLoginError("Login failed — check the email and password. " + (e instanceof Error ? e.message : ""));
     }
   };
+  const enterLocalMode = () => {
+    setBanner("");
+    setLoginError("");
+    setAuth({ email: "local-browser", role: "device", mode: "local" });
+  };
   const doLogout = () => {
-    localStorage.removeItem("pb_token");
+    if (!isLocal) localStorage.removeItem("pb_token");
     setAuth(null);
     setLogin({});
     setBanner("");
@@ -516,26 +579,79 @@ const filteredStudents = useMemo(() =>
 
   if (!auth) {
     return (
-      <div style={{ maxWidth: 380, margin: "60px auto", padding: 24 }}>
-        <h2 style={{ textAlign: "center" }}>
-          <span className="en-only">EduCafe School ERP — Staff Login</span>
-          <span className="hi-only">EduCafe स्कूल ERP — स्टाफ लॉगिन</span>
+      <div style={{ maxWidth: 440, margin: "48px auto", padding: 24, border: "1.5px solid var(--line, #d8e2d8)", borderRadius: 12, background: "var(--surface, #fff)" }}>
+        <h2 style={{ textAlign: "center", marginBottom: 12 }}>
+          <span className="en-only">EduCafe School ERP — Access</span>
+          <span className="hi-only">EduCafe स्कूल ERP — प्रवेश</span>
         </h2>
+        {pbState === "unconfigured" && (
+          <div style={{ textAlign: "center" }}>
+            <p style={{ color: "var(--ink2, #50625a)", fontSize: 15, margin: "0 0 14px" }}>
+              <span className="en-only">
+                No remote PocketBase server URL is configured for this Cloudflare Pages build (NEXT_PUBLIC_PB_URL). You can open the full ERP in Local Browser Mode right now — all records stay saved on this device.
+              </span>
+              <span className="hi-only">
+                इस Cloudflare Pages बिल्ड के लिए कोई रिमोट PocketBase सर्वर URL (NEXT_PUBLIC_PB_URL) सेट नहीं है। आप अभी लोकल ब्राउज़र मोड में पूरा ERP खोल सकते हैं — सभी रिकॉर्ड इसी डिवाइस पर सहेजे जाएँगे।
+              </span>
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <button className="btn" type="button" style={{ width: "100%" }} onClick={enterLocalMode}>
+                <span className="en-only">Continue in Local Browser Mode</span>
+                <span className="hi-only">लोकल ब्राउज़र मोड में जारी रखें</span>
+              </button>
+              <button className="btn ghost" type="button" style={{ width: "100%" }} onClick={() => setCheckNonce((n) => n + 1)}>
+                <span className="en-only">Retry backend check</span>
+                <span className="hi-only">बैकएंड दोबारा जाँचें</span>
+              </button>
+            </div>
+          </div>
+        )}
         {pbState === "down" && (
-          <p style={{ color: "#b3261e", textAlign: "center" }}>
-            Back end (PocketBase) is not reachable. Start the back end on this computer and refresh this page.
+          <div style={{ textAlign: "center" }}>
+            <p style={{ color: "#b3261e", margin: "0 0 14px", fontSize: 15 }}>
+              <span className="en-only">
+                Back end server ({pbUrl}) is not reachable right now. Start the server and retry, or continue in Local Browser Mode on this device.
+              </span>
+              <span className="hi-only">
+                बैकएंड सर्वर ({pbUrl}) अभी उपलब्ध नहीं है। सर्वर चालू करके दोबारा जाँचें, या इसी डिवाइस पर लोकल ब्राउज़र मोड में जारी रखें।
+              </span>
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <button className="btn" type="button" style={{ width: "100%" }} onClick={enterLocalMode}>
+                <span className="en-only">Continue in Local Browser Mode</span>
+                <span className="hi-only">लोकल ब्राउज़र मोड में जारी रखें</span>
+              </button>
+              <button className="btn ghost" type="button" style={{ width: "100%" }} onClick={() => setCheckNonce((n) => n + 1)}>
+                <span className="en-only">Retry connection</span>
+                <span className="hi-only">कनेक्शन दोबारा जाँचें</span>
+              </button>
+            </div>
+          </div>
+        )}
+        {pbState === "checking" && (
+          <p style={{ textAlign: "center" }}>
+            <span className="en-only">Connecting…</span>
+            <span className="hi-only">कनेक्ट हो रहा है…</span>
           </p>
         )}
-        {pbState === "checking" && <p style={{ textAlign: "center" }}>Connecting…</p>}
         {pbState === "up" && (
-          <div>
+          <form onSubmit={(e) => { e.preventDefault(); void doLogin(); }}>
             {loginError && <p style={{ color: "#b3261e", textAlign: "center" }}>{loginError}</p>}
             <input style={S.input} type="email" placeholder="Staff email" value={login.email || ""}
               onChange={(e) => setLogin({ ...login, email: e.target.value })} />
             <input style={S.input} type="password" placeholder="Password" value={login.password || ""}
               onChange={(e) => setLogin({ ...login, password: e.target.value })} />
-            <button className="btn" type="button" style={{ width: "100%" }} onClick={doLogin}>Sign in / साइन इन</button>
-          </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <button className="btn" type="submit" style={{ width: "100%" }}>
+                <span className="en-only">Sign in</span>
+                <span className="hi-only">साइन इन</span>
+              </button>
+              <button className="btn ghost" type="button" style={{ width: "100%" }} onClick={enterLocalMode}>
+                <span className="en-only">Use Local Browser Mode</span>
+                <span className="hi-only">लोकल ब्राउज़र मोड इस्तेमाल करें</span>
+              </button>
+            </div>
+          </form>
         )}
       </div>
     );
@@ -550,11 +666,23 @@ const filteredStudents = useMemo(() =>
               {db.settings.name || "EduCafe School ERP"}
             </h2>
             <p style={{ margin: 0, opacity: 0.9 }}>
-              <span className="en-only">Session {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}. Signed in as {auth.email} ({auth.role}). Student records are stored on the school back end.</span>
-              <span className="hi-only">सत्र {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}। {auth.email} ({auth.role}) के रूप में साइन इन। छात्र रिकॉर्ड स्कूल बैकएंड पर सहेजे जाते हैं।</span>
+              {isLocal ? (
+                <>
+                  <span className="en-only">Session {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}. Local browser mode — records are saved in this browser on this device only.</span>
+                  <span className="hi-only">सत्र {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}। लोकल ब्राउज़र मोड — रिकॉर्ड केवल इसी डिवाइस के ब्राउज़र में सहेजे जाते हैं।</span>
+                </>
+              ) : (
+                <>
+                  <span className="en-only">Session {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}. Signed in as {auth.email} ({auth.role}). Student records are stored on the school back end.</span>
+                  <span className="hi-only">सत्र {db.settings.session}{db.settings.board ? " · " + db.settings.board : ""}{db.settings.udise ? " · UDISE " + db.settings.udise : ""}। {auth.email} ({auth.role}) के रूप में साइन इन। छात्र रिकॉर्ड स्कूल बैकएंड पर सहेजे जाते हैं।</span>
+                </>
+              )}
             </p>
           </div>
-          <button className="btn" type="button" onClick={doLogout}>Logout / लॉग आउट</button>
+          <button className="btn" type="button" onClick={doLogout}>
+            <span className="en-only">{isLocal ? "Exit local mode" : "Logout"}</span>
+            <span className="hi-only">{isLocal ? "लोकल मोड बंद करें" : "लॉग आउट"}</span>
+          </button>
         </div>
       </div>
       {banner && (

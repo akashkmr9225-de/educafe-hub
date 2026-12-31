@@ -1,7 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+} from "motion/react";
 import {
   ArrowUpRight,
   Calculator,
@@ -26,6 +33,14 @@ import {
 } from "lucide-react";
 import site from "@/content/site.json";
 import { TOOLS, type Tool } from "@/data/tool-registry";
+import {
+  MOTION_EASE,
+  SectionReveal3D,
+  SNAP_SPRING,
+  TILT_SPRING,
+  useCanTilt,
+  useHydratedReducedMotion,
+} from "./HomeMotion";
 
 type GroupKey = "photo" | "docs" | "pdf" | "office" | "other";
 
@@ -112,7 +127,134 @@ const KNOWN_SLUGS = new Set(TOOL_GROUPS.flatMap((g) => g.slugs));
 const UNGROUPED_TOOLS = TOOLS.filter((t) => !KNOWN_SLUGS.has(t.slug));
 const TOOL_NOTES = site.home.toolNotes as Partial<Record<string, { en: string; hi: string }>>;
 
+function ToolCard3D({
+  tool,
+  index,
+  Icon,
+  note,
+}: {
+  tool: Tool;
+  index: number;
+  Icon: LucideIcon;
+  note?: { en: string; hi: string };
+}) {
+  const prefersReduced = useHydratedReducedMotion();
+  const canTilt = useCanTilt();
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  const rawRx = useMotionValue(0);
+  const rawRy = useMotionValue(0);
+  const rawTz = useMotionValue(0);
+
+  const rx = useSpring(rawRx, TILT_SPRING);
+  const ry = useSpring(rawRy, TILT_SPRING);
+  const tz = useSpring(rawTz, SNAP_SPRING);
+
+  const tiltTransform = useMotionTemplate`translate3d(0, 0, ${tz}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+
+  const handleMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!canTilt || e.pointerType !== "mouse") return;
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    rawRy.set((px - 0.5) * 10);
+    rawRx.set((0.5 - py) * 9);
+    rawTz.set(3);
+  };
+
+  const handleLeave = () => {
+    rawRx.set(0);
+    rawRy.set(0);
+    rawTz.set(0);
+  };
+
+  return (
+    <motion.li
+      layout={!prefersReduced}
+      className="home-tool-cell"
+      initial={
+        prefersReduced
+          ? false
+          : {
+              opacity: 0,
+              transform: "translate3d(0, 14px, -10px) rotateX(8deg) scale(0.97)",
+            }
+      }
+      whileInView={
+        prefersReduced
+          ? undefined
+          : {
+              opacity: 1,
+              transform: "translate3d(0, 0px, 0px) rotateX(0deg) scale(1)",
+            }
+      }
+      exit={
+        prefersReduced
+          ? undefined
+          : {
+              opacity: 0,
+              transform: "translate3d(0, 6px, 0px) scale(0.95)",
+              transition: { duration: 0.16, ease: MOTION_EASE },
+            }
+      }
+      viewport={{ once: true, amount: "some" }}
+      transition={{
+        duration: 0.42,
+        delay: Math.min(index, 8) * 0.03,
+        ease: MOTION_EASE,
+        layout: { duration: 0.28, ease: MOTION_EASE },
+      }}
+    >
+      <div
+        ref={cardRef}
+        className="home-tool-persp"
+        onPointerMove={canTilt ? handleMove : undefined}
+        onPointerLeave={canTilt ? handleLeave : undefined}
+      >
+        <motion.div
+          className="home-tool-tilt"
+          style={{
+            transform: canTilt ? tiltTransform : undefined,
+            transformStyle: "preserve-3d",
+            borderRadius: 6,
+          }}
+        >
+          <Link
+            className="home-tool"
+            href={`/tools/${tool.slug}/`}
+            prefetch={false}
+            style={{ borderRadius: 6 }}
+          >
+            <span className="home-tool-ic" aria-hidden="true">
+              <Icon size={21} strokeWidth={1.85} />
+            </span>
+            <span className="home-tool-body">
+              <span className="home-tool-top">
+                <span className="home-tool-name">
+                  <span className="en-only">{tool.nameEn}</span>
+                  <span className="hi-only">{tool.nameHi}</span>
+                </span>
+                <ArrowUpRight className="home-tool-arrow" size={16} strokeWidth={2} aria-hidden="true" />
+              </span>
+              {note ? (
+                <span className="home-tool-desc">
+                  <span className="en-only">{note.en}</span>
+                  <span className="hi-only">{note.hi}</span>
+                </span>
+              ) : null}
+            </span>
+          </Link>
+        </motion.div>
+      </div>
+    </motion.li>
+  );
+}
+
 export function HomeTools() {
+  const prefersReduced = useHydratedReducedMotion();
   const [query, setQuery] = useState("");
   const [activeGroup, setActiveGroup] = useState<"all" | GroupKey>("all");
   const [hadQuery, setHadQuery] = useState(false);
@@ -188,101 +330,130 @@ export function HomeTools() {
 
   const hasFilter = Boolean(q) || activeGroup !== "all";
 
+  let runningCardIndex = 0;
+
   return (
     <section id="tools" className="home-section home-tools" aria-labelledby="home-tools-heading">
-      <div className="home-tools-top">
-        <div>
-          <div className="home-section-head">
-            <span className="home-section-ic" aria-hidden="true">
-              <Wrench size={20} strokeWidth={1.9} />
-            </span>
-            <h2 id="home-tools-heading" className="home-h2">
-              <span className="en-only">
-                {site.home.toolsTitle.en} ({TOOLS.length})
+      <SectionReveal3D tiltDeg={3.5} risePx={18}>
+        <div className="home-tools-top">
+          <div>
+            <div className="home-section-head">
+              <span className="home-section-ic" aria-hidden="true">
+                <Wrench size={20} strokeWidth={1.9} />
               </span>
-              <span className="hi-only">
-                {site.home.toolsTitle.hi} ({TOOLS.length})
-              </span>
-            </h2>
+              <h2 id="home-tools-heading" className="home-h2">
+                <span className="en-only">
+                  {site.home.toolsTitle.en} ({TOOLS.length})
+                </span>
+                <span className="hi-only">
+                  {site.home.toolsTitle.hi} ({TOOLS.length})
+                </span>
+              </h2>
+            </div>
+            <p className="home-sub">
+              <span className="en-only">{site.home.toolsSub.en}</span>
+              <span className="hi-only">{site.home.toolsSub.hi}</span>
+            </p>
           </div>
-          <p className="home-sub">
-            <span className="en-only">{site.home.toolsSub.en}</span>
-            <span className="hi-only">{site.home.toolsSub.hi}</span>
-          </p>
+
+          <div className="home-search">
+            <label htmlFor="homeToolSearch" className="home-search-label">
+              <span className="en-only">{site.home.searchLabel.en}</span>
+              <span className="hi-only">{site.home.searchLabel.hi}</span>
+            </label>
+            <div className="home-search-wrap">
+              <Search className="home-search-ic" size={18} strokeWidth={1.9} aria-hidden="true" />
+              <input
+                ref={inputRef}
+                id="homeToolSearch"
+                type="search"
+                className="home-search-input"
+                value={query}
+                onChange={(e) => handleChange(e.target.value)}
+                placeholder={site.home.searchPlaceholder.en}
+                data-i18n-ph="home.searchPlaceholder"
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                className="home-search-clear"
+                onClick={handleClearQuery}
+                hidden={!query}
+                aria-label={site.home.searchClear.en}
+                data-i18n-aria="home.searchClear"
+              >
+                <X size={16} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="home-search">
-          <label htmlFor="homeToolSearch" className="home-search-label">
-            <span className="en-only">{site.home.searchLabel.en}</span>
-            <span className="hi-only">{site.home.searchLabel.hi}</span>
-          </label>
-          <div className="home-search-wrap">
-            <Search className="home-search-ic" size={18} strokeWidth={1.9} aria-hidden="true" />
-            <input
-              ref={inputRef}
-              id="homeToolSearch"
-              type="search"
-              className="home-search-input"
-              value={query}
-              onChange={(e) => handleChange(e.target.value)}
-              placeholder={site.home.searchPlaceholder.en}
-              data-i18n-ph="home.searchPlaceholder"
-              autoComplete="off"
-            />
-            <button
-              type="button"
-              className="home-search-clear"
-              onClick={handleClearQuery}
-              hidden={!query}
-              aria-label={site.home.searchClear.en}
-              data-i18n-aria="home.searchClear"
-            >
-              <X size={16} strokeWidth={2} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div
-        className="home-filters"
-        role="group"
-        aria-label={site.home.filterAria.en}
-        data-i18n-aria="home.filterAria"
-      >
-        <button
-          type="button"
-          className="home-filter-btn"
-          aria-pressed={activeGroup === "all"}
-          onClick={() => {
-            setHadQuery(true);
-            setActiveGroup("all");
-          }}
+        <div
+          className="home-filters"
+          role="group"
+          aria-label={site.home.filterAria.en}
+          data-i18n-aria="home.filterAria"
         >
-          <span className="en-only">{site.home.filterAll.en}</span>
-          <span className="hi-only">{site.home.filterAll.hi}</span>
-          <span className="home-filter-n">{totalSearchMatches}</span>
-        </button>
-        {searchMatchedGroups.map((group) => {
-          const GIcon = GROUP_ICONS[group.key];
-          return (
-            <button
-              key={group.key}
-              type="button"
-              className="home-filter-btn"
-              aria-pressed={activeGroup === group.key}
-              onClick={() => {
-                setHadQuery(true);
-                setActiveGroup(group.key);
-              }}
-            >
-              <GIcon size={15} strokeWidth={2} aria-hidden="true" />
-              <span className="en-only">{site.home.groups[group.key].en}</span>
-              <span className="hi-only">{site.home.groups[group.key].hi}</span>
-              <span className="home-filter-n">{group.items.length}</span>
-            </button>
-          );
-        })}
-      </div>
+          <button
+            type="button"
+            className="home-filter-btn"
+            aria-pressed={activeGroup === "all"}
+            style={{ borderRadius: 6 }}
+            onClick={() => {
+              setHadQuery(true);
+              setActiveGroup("all");
+            }}
+          >
+            {activeGroup === "all" && !prefersReduced ? (
+              <motion.span
+                layoutId="home-filter-active"
+                className="home-filter-active-plate"
+                style={{ borderRadius: 4 }}
+                transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="home-filter-inner">
+              <span className="en-only">{site.home.filterAll.en}</span>
+              <span className="hi-only">{site.home.filterAll.hi}</span>
+              <span className="home-filter-n">{totalSearchMatches}</span>
+            </span>
+          </button>
+          {searchMatchedGroups.map((group) => {
+            const GIcon = GROUP_ICONS[group.key];
+            const isActive = activeGroup === group.key;
+            return (
+              <button
+                key={group.key}
+                type="button"
+                className="home-filter-btn"
+                aria-pressed={isActive}
+                style={{ borderRadius: 6 }}
+                onClick={() => {
+                  setHadQuery(true);
+                  setActiveGroup(group.key);
+                }}
+              >
+                {isActive && !prefersReduced ? (
+                  <motion.span
+                    layoutId="home-filter-active"
+                    className="home-filter-active-plate"
+                    style={{ borderRadius: 4 }}
+                    transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <span className="home-filter-inner">
+                  <GIcon size={15} strokeWidth={2} aria-hidden="true" />
+                  <span className="en-only">{site.home.groups[group.key].en}</span>
+                  <span className="hi-only">{site.home.groups[group.key].hi}</span>
+                  <span className="home-filter-n">{group.items.length}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </SectionReveal3D>
 
       <div aria-live="polite" className="home-sr-only">
         {hasFilter ? (
@@ -309,68 +480,83 @@ export function HomeTools() {
         ) : null}
       </div>
 
-      {matchCount === 0 ? (
-        <div className="home-empty">
-          <p>
-            <span className="en-only">{site.home.noMatch.en}</span>
-            <span className="hi-only">{site.home.noMatch.hi}</span>
-          </p>
-          <button type="button" className="home-btn home-btn-outline" onClick={handleResetAll}>
-            <span className="en-only">{site.home.searchClear.en}</span>
-            <span className="hi-only">{site.home.searchClear.hi}</span>
-          </button>
-        </div>
-      ) : (
-        <div className="home-groups">
-          {filteredGroups.map((group) => {
-            const GIcon = GROUP_ICONS[group.key];
-            return (
-              <div className="home-group" key={group.key}>
-                <div className="home-group-head">
-                  <div className="home-group-label">
-                    <GIcon size={18} strokeWidth={2} aria-hidden="true" />
-                    <h3 className="home-group-title">
-                      <span className="en-only">{site.home.groups[group.key].en}</span>
-                      <span className="hi-only">{site.home.groups[group.key].hi}</span>
-                    </h3>
-                  </div>
-                  <span className="home-group-count">{group.items.length}</span>
-                </div>
-                <ul className="home-tool-list" data-cols={group.cols}>
-                  {group.items.map((tool) => {
-                    const Icon = TOOL_ICONS[tool.slug] ?? FolderCog;
-                    const note = TOOL_NOTES[tool.slug];
-                    return (
-                      <li key={tool.slug}>
-                        <Link className="home-tool" href={`/tools/${tool.slug}/`} prefetch={false}>
-                          <span className="home-tool-ic" aria-hidden="true">
-                            <Icon size={21} strokeWidth={1.85} />
-                          </span>
-                          <span className="home-tool-body">
-                            <span className="home-tool-top">
-                              <span className="home-tool-name">
-                                <span className="en-only">{tool.nameEn}</span>
-                                <span className="hi-only">{tool.nameHi}</span>
-                              </span>
-                              <ArrowUpRight className="home-tool-arrow" size={16} strokeWidth={2} aria-hidden="true" />
-                            </span>
-                            {note ? (
-                              <span className="home-tool-desc">
-                                <span className="en-only">{note.en}</span>
-                                <span className="hi-only">{note.hi}</span>
-                              </span>
-                            ) : null}
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <AnimatePresence mode="popLayout">
+        {matchCount === 0 ? (
+          <motion.div
+            key="home-empty"
+            className="home-empty"
+            initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 10px, 0)" }}
+            animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
+            exit={prefersReduced ? undefined : { opacity: 0, transform: "translate3d(0, -6px, 0)" }}
+            transition={{ duration: 0.22, ease: MOTION_EASE }}
+          >
+            <p>
+              <span className="en-only">{site.home.noMatch.en}</span>
+              <span className="hi-only">{site.home.noMatch.hi}</span>
+            </p>
+            <button type="button" className="home-btn home-btn-outline" onClick={handleResetAll}>
+              <span className="en-only">{site.home.searchClear.en}</span>
+              <span className="hi-only">{site.home.searchClear.hi}</span>
+            </button>
+          </motion.div>
+        ) : (
+          <motion.div key="home-groups" className="home-groups" layout={!prefersReduced}>
+            <AnimatePresence mode="popLayout">
+              {filteredGroups.map((group) => {
+                const GIcon = GROUP_ICONS[group.key];
+                return (
+                  <motion.div
+                    className="home-group"
+                    key={group.key}
+                    layout={!prefersReduced}
+                    initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 12px, 0)" }}
+                    animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
+                    exit={
+                      prefersReduced
+                        ? undefined
+                        : {
+                            opacity: 0,
+                            transform: "translate3d(0, -6px, 0) scale(0.98)",
+                            transition: { duration: 0.16, ease: MOTION_EASE },
+                          }
+                    }
+                    transition={{ duration: 0.28, ease: MOTION_EASE }}
+                  >
+                    <div className="home-group-head">
+                      <div className="home-group-label">
+                        <GIcon size={18} strokeWidth={2} aria-hidden="true" />
+                        <h3 className="home-group-title">
+                          <span className="en-only">{site.home.groups[group.key].en}</span>
+                          <span className="hi-only">{site.home.groups[group.key].hi}</span>
+                        </h3>
+                      </div>
+                      <span className="home-group-count">{group.items.length}</span>
+                    </div>
+                    <ul className="home-tool-list" data-cols={group.cols}>
+                      <AnimatePresence mode="popLayout">
+                        {group.items.map((tool) => {
+                          const Icon = TOOL_ICONS[tool.slug] ?? FolderCog;
+                          const note = TOOL_NOTES[tool.slug];
+                          const idx = runningCardIndex++;
+                          return (
+                            <ToolCard3D
+                              key={tool.slug}
+                              tool={tool}
+                              index={idx}
+                              Icon={Icon}
+                              note={note}
+                            />
+                          );
+                        })}
+                      </AnimatePresence>
+                    </ul>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

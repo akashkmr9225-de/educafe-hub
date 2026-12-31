@@ -177,6 +177,46 @@
       "en": "Ready outputs",
       "hi": "तैयार आउटपुट"
     },
+    "previewBadge": {
+      "en": "In browser",
+      "hi": "ब्राउज़र में"
+    },
+    "previewStatusLine": {
+      "en": "Passport sheet, 50 KB photo, signature, A4 PDF",
+      "hi": "पासपोर्ट शीट, 50 KB फ़ोटो, हस्ताक्षर, A4 PDF"
+    },
+    "previewReady": {
+      "en": "Ready",
+      "hi": "तैयार"
+    },
+    "tickerAria": {
+      "en": "Available browser tools",
+      "hi": "उपलब्ध ब्राउज़र टूल"
+    },
+    "statToolsLabel": {
+      "en": "Free tools",
+      "hi": "मुफ़्त टूल"
+    },
+    "statToolsMeta": {
+      "en": "Photo, scan, PDF and office",
+      "hi": "फ़ोटो, स्कैन, PDF और ऑफ़िस"
+    },
+    "statLangsLabel": {
+      "en": "Languages",
+      "hi": "भाषाएँ"
+    },
+    "statLangsMeta": {
+      "en": "English and Hindi",
+      "hi": "अंग्रेज़ी और हिंदी"
+    },
+    "statUploadsLabel": {
+      "en": "Server uploads",
+      "hi": "सर्वर अपलोड"
+    },
+    "statUploadsMeta": {
+      "en": "Files stay in your browser",
+      "hi": "फ़ाइलें आपके ब्राउज़र में रहती हैं"
+    },
     "previewPassportTitle": {
       "en": "Passport Sheet",
       "hi": "पासपोर्ट शीट"

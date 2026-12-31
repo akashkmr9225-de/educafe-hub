@@ -7,6 +7,8 @@ import { LanguageBar, AuthProvider } from "@/components/sites/educafehub/Hero";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import { HomeHero, HomeTrust, HomeFaq } from "@/components/sites/educafehub/HomeSections";
 import { HomeTools } from "@/components/sites/educafehub/HomeTools";
+import { HomeTicker } from "@/components/sites/educafehub/HomeTicker";
+import { HomeMotionRoot } from "@/components/sites/educafehub/HomeMotion";
 
 export const metadata: Metadata = {
   title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
@@ -90,10 +92,13 @@ export default function Home() {
           <LanguageBar />
         </header>
         <main id="main-content" className="home-main" tabIndex={-1}>
-          <HomeHero />
-          <HomeTools />
-          <HomeTrust />
-          <HomeFaq />
+          <HomeMotionRoot>
+            <HomeHero />
+            <HomeTicker />
+            <HomeTools />
+            <HomeTrust />
+            <HomeFaq />
+          </HomeMotionRoot>
           <div className="home-totop-row">
             <a
               className="home-totop"

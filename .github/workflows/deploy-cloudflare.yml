@@ -31,6 +31,7 @@ jobs:
         working-directory: next-app
         env:
           NEXT_BASE_PATH: ''
+          NEXT_PUBLIC_PB_URL: ${{ vars.NEXT_PUBLIC_PB_URL || '' }}
 
       - name: Deploy to Cloudflare Pages
         run: npx -y wrangler@latest pages deploy out --project-name educafehub --branch main

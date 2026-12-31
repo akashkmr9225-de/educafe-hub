@@ -496,14 +496,6 @@
   }
 }
 
-.im-eyebrow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: var(--im-saffron);
-  flex: none;
-}
-
 .im-page .im-h1 {
   font-size: clamp(34px, 5.8vw, 68px);
   line-height: 1.08;
@@ -557,7 +549,7 @@ html[lang="hi"] .im-h3 {
 
 /* HERO: 5-card fanned arc (ALL 5 visible desktop & mobile!) behind search prompt box */
 .im-hero {
-  padding: 34px 0 36px;
+  padding: 42px 0 36px;
   text-align: center;
 }
 
@@ -1232,73 +1224,6 @@ html[lang="hi"] .im-statement-text {
   .im-statement-word.is-hl {
     color: var(--im-teal);
   }
-}
-
-/* Factual 15 / 2 / 0 stat cards (selector matches HomeStatCounter markup: .home-stat-value!) */
-.im-stats-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 38px;
-}
-
-@media (max-width: 640px) {
-  .im-stats-row {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-}
-
-.im-stats-row .home-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: var(--im-surface);
-  border: 1px solid var(--im-line);
-  border-top: 3px solid var(--im-teal);
-  border-radius: 20px;
-  padding: 22px 24px;
-  text-align: left;
-  box-shadow: var(--im-shadow-card);
-}
-
-.im-stats-row .home-stat-value {
-  font-family: var(--im-font-display);
-  font-size: clamp(36px, 4.4vw, 50px);
-  font-weight: 600;
-  line-height: 1.02;
-  color: var(--im-teal-deep);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-color-scheme: dark) {
-  .im-stats-row .home-stat-value {
-    color: var(--im-teal);
-  }
-}
-
-.im-stats-row .home-stat-label {
-  display: block;
-  margin-top: 4px;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--im-ink);
-}
-
-.im-stats-row .home-stat-meta {
-  display: block;
-  font-size: 13.5px;
-  color: var(--im-muted);
-}
-
-.im-stats-row .home-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 /* Solutions numbered clean cards (01 Deep Teal / 02 Warm White) */

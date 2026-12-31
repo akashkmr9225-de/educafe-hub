@@ -40,7 +40,6 @@ import { AuthProvider } from "@/components/sites/educafehub/Hero";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import {
   HomeMotionRoot,
-  HomeStatCounter,
   MOTION_EASE,
   MagneticButton,
   SectionReveal3D,
@@ -549,17 +548,6 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
             {/* HERO: Warm cream editorial, 5-card fanned arc with titles behind search box + chips */}
             <section className="im-hero" aria-labelledby="im-hero-h1">
               <div className="im-wrap">
-                <motion.div
-                  className="im-eyebrow"
-                  initial={prefersReduced ? false : { opacity: 0.9, transform: "translate3d(0, 6px, 0)" }}
-                  animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
-                  transition={{ duration: 0.38, ease: MOTION_EASE }}
-                >
-                  <span className="im-eyebrow-dot" aria-hidden="true" />
-                  <span className="en-only">{ED.eyebrow.en}</span>
-                  <span className="hi-only">{ED.eyebrow.hi}</span>
-                </motion.div>
-
                 <motion.h1
                   id="im-hero-h1"
                   className="im-h1"
@@ -853,7 +841,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               </div>
             </section>
 
-            {/* Statement Band + Factual 15 / 2 / 0 stat cards */}
+            {/* Statement Band */}
             <section className="im-statement" aria-label="Browser-first statement">
               <div className="im-wrap">
                 <p className="im-statement-text">
@@ -871,32 +859,6 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                     </motion.span>
                   ))}
                 </p>
-                <div className="im-stats-row">
-                  <HomeStatCounter
-                    target={TOOLS.length}
-                    labelEn={site.home.statToolsLabel.en}
-                    labelHi={site.home.statToolsLabel.hi}
-                    metaEn={site.home.statToolsMeta.en}
-                    metaHi={site.home.statToolsMeta.hi}
-                    delay={0}
-                  />
-                  <HomeStatCounter
-                    target={2}
-                    labelEn={site.home.statLangsLabel.en}
-                    labelHi={site.home.statLangsLabel.hi}
-                    metaEn={site.home.statLangsMeta.en}
-                    metaHi={site.home.statLangsMeta.hi}
-                    delay={0.08}
-                  />
-                  <HomeStatCounter
-                    target={0}
-                    labelEn={site.home.statUploadsLabel.en}
-                    labelHi={site.home.statUploadsLabel.hi}
-                    metaEn={site.home.statUploadsMeta.en}
-                    metaHi={site.home.statUploadsMeta.hi}
-                    delay={0.16}
-                  />
-                </div>
               </div>
             </section>
 

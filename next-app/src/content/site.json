@@ -469,6 +469,22 @@
     "totop": {
       "en": "Top",
       "hi": "ऊपर"
+    },
+    "quickMenuLabel": {
+      "en": "Tools menu",
+      "hi": "टूल मेनू"
+    },
+    "quickMenuAria": {
+      "en": "Open quick tools menu",
+      "hi": "त्वरित टूल मेनू खोलें"
+    },
+    "quickMenuTitle": {
+      "en": "Jump to any tool",
+      "hi": "किसी भी टूल पर जाएँ"
+    },
+    "quickMenuClose": {
+      "en": "Close menu",
+      "hi": "मेनू बंद करें"
     }
   }
 }

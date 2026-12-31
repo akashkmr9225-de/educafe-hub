@@ -917,6 +917,104 @@ html[lang="hi"] .home-page .home-group-title{line-height:1.35;letter-spacing:0}
   .home-page .home-faq-item:not(.is-open):hover{border-left-color:var(--saffron)}
 }
 
+/* ---------- Reel UI Animations addendum (flat, zero gradient/glass/glow/pill) ---------- */
+.home-page .home-header-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:767px){
+  .home-page .home-header-controls{width:100%;justify-content:space-between}
+  .home-page .home-header-controls .langbar{width:auto;flex:1 1 100%}
+}
+
+/* Toggle Squash (EN / Hindi switch — works on all pages) */
+.lang-squash-grp{position:relative}
+.lang-squash-btn{position:relative;overflow:hidden;touch-action:manipulation}
+.lang-squash-btn[aria-pressed="true"]{background:transparent !important;box-shadow:none !important}
+.lang-squash-plate{position:absolute;inset:0;z-index:0;background:var(--teal-bg);border:1px solid var(--line-strong)}
+.lang-squash-lbl{position:relative;z-index:1;display:inline-block;transform-origin:center center}
+.lang-squash-btn:active .lang-squash-lbl{transform:scale(1.06,0.92);transition:transform 0s}
+@media (prefers-reduced-motion: reduce){
+  .lang-squash-btn[aria-pressed="true"]{background:var(--teal-bg) !important}
+  .lang-squash-btn:active .lang-squash-lbl{transform:none !important}
+}
+
+/* Origin-Aware Quick Tools Menu */
+.home-page .home-quick-wrap{position:relative;z-index:40}
+.home-page .home-quick-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation;transition:border-color 140ms cubic-bezier(0.22,1,0.36,1),color 140ms cubic-bezier(0.22,1,0.36,1),background-color 140ms cubic-bezier(0.22,1,0.36,1),transform 80ms ease}
+.home-page .home-quick-btn:active{transform:translateY(1px)}
+.home-page .home-quick-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.home-page .home-quick-chevron{transition:transform 160ms cubic-bezier(0.22,1,0.36,1)}
+.home-page .home-quick-chevron.is-open{transform:rotate(180deg)}
+@media (hover: hover) and (pointer: fine){
+  .home-page .home-quick-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--surface3)}
+}
+.home-page .home-quick-panel{position:absolute;top:calc(100% + 8px);right:0;width:min(310px,calc(100vw - 32px));max-height:70vh;overflow-y:auto;background:var(--surface);border:1.5px solid var(--line-strong);border-bottom:3px solid var(--accent);border-radius:8px;padding:8px;z-index:60}
+.home-page .home-quick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.home-page .home-quick-title{font-size:13.5px;font-weight:700;color:var(--ink2)}
+.home-page .home-quick-close{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;border-radius:4px;background:transparent;color:var(--ink2);cursor:pointer}
+.home-page .home-quick-close:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
+.home-page .home-quick-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.home-page .home-quick-item{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 10px;border-radius:4px;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600;touch-action:manipulation;transition:background-color 120ms ease,color 120ms ease}
+.home-page .home-quick-item:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
+@media (hover: hover) and (pointer: fine){
+  .home-page .home-quick-item:hover,.home-page .home-quick-close:hover{background:var(--teal-bg);color:var(--accent)}
+}
+
+/* Magnetic Button wrapper inside entry cards */
+.home-page .home-btn-magnet{align-self:flex-start;margin-top:auto}
+@media (max-width:760px){
+  .home-page .home-btn-magnet{width:100%}
+  .home-page .home-btn-magnet .home-btn{width:100%}
+}
+
+/* Skeleton Handoff inside hero workbench (solid flat plates, zero gradient shimmer) */
+.home-page .home-mock-skel{position:absolute;inset:7px;z-index:4;display:flex;flex-direction:column;gap:5px;background:#ffffff;border-radius:4px;pointer-events:none}
+.home-page .home-mock-skel-box{display:block;width:100%;height:74px;background:#e6ede8;border-radius:4px}
+.home-page .home-mock-skel-line{display:block;width:72%;height:10px;background:#d3ddd5;border-radius:3px}
+.home-page .home-mock-skel-line.is-short{width:48%;height:8px;background:#e6ede8}
+
+/* Search Expand on focus (compositor-only frame scaleX + underline glide, no layout width jump) */
+.home-page .home-search-wrap{position:relative}
+.home-page .home-search-frame{position:absolute;inset:0;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--surface);pointer-events:none;transform-origin:right center;transition:transform 220ms cubic-bezier(0.22,1,0.36,1),border-color 180ms cubic-bezier(0.22,1,0.36,1),outline-color 140ms ease}
+.home-page .home-search-wrap:focus-within .home-search-frame{transform:scaleX(1.035);border-color:var(--accent);outline:3px solid var(--accent);outline-offset:2px}
+.home-page .home-search-input{position:relative;z-index:1;background:transparent;border-color:transparent}
+.home-page .home-search-input:focus{border-color:transparent;outline:none}
+.home-page .home-search-ic{z-index:2;transition:transform 220ms cubic-bezier(0.22,1,0.36,1)}
+.home-page .home-search-wrap:focus-within .home-search-ic{transform:translateX(-10px) scale(1.06)}
+.home-page .home-search-clear{z-index:2}
+.home-page .home-search-underline{position:absolute;left:-14px;right:0;bottom:0;height:3px;background:var(--accent);border-radius:0 0 4px 4px;transform-origin:left center;transform:scaleX(0);pointer-events:none;z-index:2;transition:transform 240ms cubic-bezier(0.22,1,0.36,1)}
+.home-page .home-search-wrap:focus-within .home-search-underline{transform:scaleX(1)}
+@media (max-width:640px){
+  .home-page .home-search-frame{transform-origin:center center}
+  .home-page .home-search-wrap:focus-within .home-search-frame{transform:scaleX(1.01)}
+  .home-page .home-search-wrap:focus-within .home-search-ic{transform:scale(1.06)}
+  .home-page .home-search-underline{left:0}
+}
+
+/* Tab glide bottom underline inside active filter band (NO pill) */
+.home-page .home-filter-glide-line{position:absolute;left:6px;right:6px;bottom:0;height:3px;background:var(--accent-deep)}
+@media (prefers-color-scheme: dark){
+  .home-page .home-filter-glide-line{background:#05231b}
+}
+
+/* Tool Card click -> Progress bar (transform scaleX only, keeps preserve-3d intact) */
+.home-page .home-tool{position:relative}
+.home-page .home-tool-progress-track{position:absolute;inset:0;overflow:hidden;border-radius:6px;pointer-events:none;z-index:3}
+.home-page .home-tool-progress{position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);transform-origin:left center}
+.home-page .home-tool.is-progress{border-color:var(--accent);background:var(--surface3)}
+
+/* School ERP Skeleton Handoff & Button-to-Progress (solid flat, zero gradient) */
+.erp-skel{display:flex;flex-direction:column;gap:10px;padding:6px 0}
+.erp-skel-bar{display:block;height:14px;width:100%;border-radius:4px;background:var(--surface2,#e6ede8);animation:erpSkelPulse 1.1s ease-in-out infinite}
+.erp-skel-bar.is-short{width:64%}
+@keyframes erpSkelPulse{0%,100%{opacity:1}50%{opacity:0.45}}
+.erp-btn-prog{position:relative;overflow:hidden}
+.erp-btn-prog-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#7fe0c3;transform-origin:left center;animation:erpBtnSweep 1.2s cubic-bezier(0.22,1,0.36,1) infinite}
+@keyframes erpBtnSweep{0%{transform:scaleX(0.1)}50%{transform:scaleX(0.85)}100%{transform:scaleX(0.1)}}
+@media (prefers-reduced-motion: reduce){
+  .home-page .home-search-frame,.home-page .home-search-ic,.home-page .home-search-underline,.home-page .home-quick-chevron,.erp-skel-bar,.erp-btn-prog-bar{transition:none !important;animation:none !important}
+  .home-page .home-search-wrap:focus-within .home-search-frame,.home-page .home-search-wrap:focus-within .home-search-ic,.home-page .home-search-wrap:focus-within .home-search-underline{transform:none !important}
+  .home-page .home-mock-skel{display:none !important}
+}
+
 /* Existing footer alignment & flat toast on homepage */
 .home-page footer{margin-top:28px;padding-top:24px;border-top:1.5px solid var(--line)}
 .home-page .toast{box-shadow:none;border:1.5px solid var(--line-strong);border-radius:6px}

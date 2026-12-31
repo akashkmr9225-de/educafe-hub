@@ -22,6 +22,7 @@ import { TOOLS } from "@/data/tool-registry";
 import { HomeHeroVisual } from "./HomeHeroVisual";
 import {
   HomeStatCounter,
+  MagneticButton,
   MOTION_EASE,
   SectionReveal3D,
   TiltSurface3D,
@@ -248,11 +249,13 @@ export function HomeHero() {
                     </motion.li>
                   ))}
                 </ul>
-                <span className="home-btn home-btn-teal">
-                  <span className="en-only">{site.home.schoolCta.en}</span>
-                  <span className="hi-only">{site.home.schoolCta.hi}</span>
-                  <ArrowRight className="home-btn-arrow" size={17} strokeWidth={2.2} aria-hidden="true" />
-                </span>
+                <MagneticButton className="home-btn-magnet" strength={6} baseZ={12}>
+                  <span className="home-btn home-btn-teal">
+                    <span className="en-only">{site.home.schoolCta.en}</span>
+                    <span className="hi-only">{site.home.schoolCta.hi}</span>
+                    <ArrowRight className="home-btn-arrow" size={17} strokeWidth={2.2} aria-hidden="true" />
+                  </span>
+                </MagneticButton>
               </div>
             </Link>
           </TiltSurface3D>
@@ -300,11 +303,13 @@ export function HomeHero() {
                     </motion.li>
                   ))}
                 </ul>
-                <span className="home-btn home-btn-saffron">
-                  <span className="en-only">{site.home.cafeCta.en}</span>
-                  <span className="hi-only">{site.home.cafeCta.hi}</span>
-                  <ArrowRight className="home-btn-arrow" size={17} strokeWidth={2.2} aria-hidden="true" />
-                </span>
+                <MagneticButton className="home-btn-magnet" strength={6} baseZ={12}>
+                  <span className="home-btn home-btn-saffron">
+                    <span className="en-only">{site.home.cafeCta.en}</span>
+                    <span className="hi-only">{site.home.cafeCta.hi}</span>
+                    <ArrowRight className="home-btn-arrow" size={17} strokeWidth={2.2} aria-hidden="true" />
+                  </span>
+                </MagneticButton>
               </div>
             </Link>
           </TiltSurface3D>

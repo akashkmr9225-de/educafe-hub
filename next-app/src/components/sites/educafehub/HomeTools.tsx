@@ -1,14 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-} from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUpRight,
   Calculator,
@@ -36,10 +30,8 @@ import { TOOLS, type Tool } from "@/data/tool-registry";
 import {
   MOTION_EASE,
   SectionReveal3D,
-  SNAP_SPRING,
-  TILT_SPRING,
-  useCanTilt,
   useHydratedReducedMotion,
+  useVelocityTilt,
 } from "./HomeMotion";
 
 type GroupKey = "photo" | "docs" | "pdf" | "office" | "other";
@@ -139,37 +131,9 @@ function ToolCard3D({
   note?: { en: string; hi: string };
 }) {
   const prefersReduced = useHydratedReducedMotion();
-  const canTilt = useCanTilt();
-  const cardRef = useRef<HTMLDivElement | null>(null);
-
-  const rawRx = useMotionValue(0);
-  const rawRy = useMotionValue(0);
-  const rawTz = useMotionValue(0);
-
-  const rx = useSpring(rawRx, TILT_SPRING);
-  const ry = useSpring(rawRy, TILT_SPRING);
-  const tz = useSpring(rawTz, SNAP_SPRING);
-
-  const tiltTransform = useMotionTemplate`translate3d(0, 0, ${tz}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-
-  const handleMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!canTilt || e.pointerType !== "mouse") return;
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    rawRy.set((px - 0.5) * 10);
-    rawRx.set((0.5 - py) * 9);
-    rawTz.set(3);
-  };
-
-  const handleLeave = () => {
-    rawRx.set(0);
-    rawRy.set(0);
-    rawTz.set(0);
-  };
+  const { ref: cardRef, canTilt, transform: tiltTransform, onPointerMove, onPointerLeave } =
+    useVelocityTilt({ maxRotate: 5, velocityBoost: 2.6, liftPx: 3 });
+  const [navigating, setNavigating] = useState(false);
 
   return (
     <motion.li
@@ -211,8 +175,8 @@ function ToolCard3D({
       <div
         ref={cardRef}
         className="home-tool-persp"
-        onPointerMove={canTilt ? handleMove : undefined}
-        onPointerLeave={canTilt ? handleLeave : undefined}
+        onPointerMove={canTilt ? onPointerMove : undefined}
+        onPointerLeave={canTilt ? onPointerLeave : undefined}
       >
         <motion.div
           className="home-tool-tilt"
@@ -223,11 +187,22 @@ function ToolCard3D({
           }}
         >
           <Link
-            className="home-tool"
+            className={`home-tool${navigating ? " is-progress" : ""}`}
             href={`/tools/${tool.slug}/`}
             prefetch={false}
             style={{ borderRadius: 6 }}
+            onClick={() => setNavigating(true)}
           >
+            {navigating && !prefersReduced ? (
+              <span className="home-tool-progress-track" aria-hidden="true">
+                <motion.span
+                  className="home-tool-progress"
+                  initial={{ transform: "scaleX(0)" }}
+                  animate={{ transform: "scaleX(0.88)" }}
+                  transition={{ duration: 0.55, ease: MOTION_EASE }}
+                />
+              </span>
+            ) : null}
             <span className="home-tool-ic" aria-hidden="true">
               <Icon size={21} strokeWidth={1.85} />
             </span>
@@ -362,6 +337,7 @@ export function HomeTools() {
               <span className="hi-only">{site.home.searchLabel.hi}</span>
             </label>
             <div className="home-search-wrap">
+              <span className="home-search-frame" aria-hidden="true" />
               <Search className="home-search-ic" size={18} strokeWidth={1.9} aria-hidden="true" />
               <input
                 ref={inputRef}
@@ -384,6 +360,7 @@ export function HomeTools() {
               >
                 <X size={16} strokeWidth={2} aria-hidden="true" />
               </button>
+              <span className="home-search-underline" aria-hidden="true" />
             </div>
           </div>
         </div>
@@ -411,7 +388,13 @@ export function HomeTools() {
                 style={{ borderRadius: 4 }}
                 transition={{ type: "spring", stiffness: 460, damping: 36 }}
                 aria-hidden="true"
-              />
+              >
+                <motion.span
+                  layoutId="home-filter-glide"
+                  className="home-filter-glide-line"
+                  transition={{ type: "spring", stiffness: 520, damping: 34 }}
+                />
+              </motion.span>
             ) : null}
             <span className="home-filter-inner">
               <span className="en-only">{site.home.filterAll.en}</span>
@@ -441,7 +424,13 @@ export function HomeTools() {
                     style={{ borderRadius: 4 }}
                     transition={{ type: "spring", stiffness: 460, damping: 36 }}
                     aria-hidden="true"
-                  />
+                  >
+                    <motion.span
+                      layoutId="home-filter-glide"
+                      className="home-filter-glide-line"
+                      transition={{ type: "spring", stiffness: 520, damping: 34 }}
+                    />
+                  </motion.span>
                 ) : null}
                 <span className="home-filter-inner">
                   <GIcon size={15} strokeWidth={2} aria-hidden="true" />

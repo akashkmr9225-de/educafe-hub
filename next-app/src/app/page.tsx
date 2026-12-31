@@ -9,6 +9,7 @@ import { HomeHero, HomeTrust, HomeFaq } from "@/components/sites/educafehub/Home
 import { HomeTools } from "@/components/sites/educafehub/HomeTools";
 import { HomeTicker } from "@/components/sites/educafehub/HomeTicker";
 import { HomeMotionRoot } from "@/components/sites/educafehub/HomeMotion";
+import { HomeQuickMenu } from "@/components/sites/educafehub/HomeQuickMenu";
 
 export const metadata: Metadata = {
   title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
@@ -89,7 +90,10 @@ export default function Home() {
             </svg>
             <span className="home-brand-name">EduCafe Hub</span>
           </Link>
-          <LanguageBar />
+          <div className="home-header-controls">
+            <HomeQuickMenu />
+            <LanguageBar />
+          </div>
         </header>
         <main id="main-content" className="home-main" tabIndex={-1}>
           <HomeMotionRoot>

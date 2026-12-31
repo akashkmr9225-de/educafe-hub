@@ -45,6 +45,27 @@ function ReadyTick({ delay, reduced }: { delay: number; reduced: boolean }) {
   );
 }
 
+/**
+ * Flat solid Skeleton Handoff plate (opacity only, zero gradient shimmer).
+ * Brief wireframe handoff that clears as each workbench card settles in 3D.
+ */
+function CardSkeletonHandoff({ delay, reduced }: { delay: number; reduced: boolean }) {
+  if (reduced) return null;
+  return (
+    <motion.div
+      className="home-mock-skel"
+      aria-hidden="true"
+      initial={{ opacity: 0.92 }}
+      animate={{ opacity: 0 }}
+      transition={{ duration: 0.34, delay, ease: MOTION_EASE }}
+    >
+      <span className="home-mock-skel-box" />
+      <span className="home-mock-skel-line" />
+      <span className="home-mock-skel-line is-short" />
+    </motion.div>
+  );
+}
+
 export function HomeHeroVisual() {
   const prefersReduced = useHydratedReducedMotion();
   const canTilt = useCanTilt();
@@ -184,6 +205,7 @@ export function HomeHeroVisual() {
             animate={mockCardAnimate}
             transition={{ duration: 0.56, delay: 0.08, ease: MOTION_EASE }}
           >
+            <CardSkeletonHandoff delay={0.34} reduced={prefersReduced} />
             <ReadyTick delay={0.5} reduced={prefersReduced} />
             <div className="home-mock-art" aria-hidden="true">
               <svg viewBox="0 0 120 74" width="120" height="74" role="presentation">
@@ -222,6 +244,7 @@ export function HomeHeroVisual() {
             animate={mockCardAnimate}
             transition={{ duration: 0.56, delay: 0.2, ease: MOTION_EASE }}
           >
+            <CardSkeletonHandoff delay={0.46} reduced={prefersReduced} />
             <ReadyTick delay={0.62} reduced={prefersReduced} />
             <div className="home-mock-art" aria-hidden="true">
               <svg viewBox="0 0 120 74" width="120" height="74" role="presentation">
@@ -268,6 +291,7 @@ export function HomeHeroVisual() {
             animate={mockCardAnimate}
             transition={{ duration: 0.56, delay: 0.32, ease: MOTION_EASE }}
           >
+            <CardSkeletonHandoff delay={0.58} reduced={prefersReduced} />
             <ReadyTick delay={0.74} reduced={prefersReduced} />
             <div className="home-mock-art" aria-hidden="true">
               <svg viewBox="0 0 120 74" width="120" height="74" role="presentation">
@@ -305,6 +329,7 @@ export function HomeHeroVisual() {
             animate={mockCardAnimate}
             transition={{ duration: 0.56, delay: 0.44, ease: MOTION_EASE }}
           >
+            <CardSkeletonHandoff delay={0.7} reduced={prefersReduced} />
             <ReadyTick delay={0.86} reduced={prefersReduced} />
             <div className="home-mock-art" aria-hidden="true">
               <svg viewBox="0 0 120 74" width="120" height="74" role="presentation">

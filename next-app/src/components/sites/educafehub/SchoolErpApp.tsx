@@ -176,6 +176,7 @@ export function SchoolErpApp() {
   const [pbState, setPbState] = useState<"checking" | "up" | "down" | "unconfigured">("checking");
   const [checkNonce, setCheckNonce] = useState(0);
   const [loginError, setLoginError] = useState("");
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [login, setLogin] = useState<Rec>({});
   const [banner, setBanner] = useState("");
   const who = auth?.email || "";
@@ -550,7 +551,9 @@ const filteredStudents = useMemo(() =>
   };
 
   const doLogin = async () => {
+    if (isLoggingIn) return;
     setLoginError("");
+    setIsLoggingIn(true);
     try {
       const res = await pbApi(pbUrl, "/api/collections/users/auth-with-password", "", {
         method: "POST",
@@ -562,6 +565,8 @@ const filteredStudents = useMemo(() =>
       setAuth({ email: res.record.email || "", role: res.record.role || "office", mode: "remote" });
     } catch (e) {
       setLoginError("Login failed — check the email and password. " + (e instanceof Error ? e.message : ""));
+    } finally {
+      setIsLoggingIn(false);
     }
   };
   const enterLocalMode = () => {
@@ -629,10 +634,14 @@ const filteredStudents = useMemo(() =>
           </div>
         )}
         {pbState === "checking" && (
-          <p style={{ textAlign: "center" }}>
-            <span className="en-only">Connecting…</span>
-            <span className="hi-only">कनेक्ट हो रहा है…</span>
-          </p>
+          <div className="erp-skel" aria-live="polite" aria-busy="true">
+            <span className="erp-skel-bar" />
+            <span className="erp-skel-bar is-short" />
+            <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: 14, opacity: 0.8 }}>
+              <span className="en-only">Checking backend…</span>
+              <span className="hi-only">बैकएंड की जाँच हो रही है…</span>
+            </p>
+          </div>
         )}
         {pbState === "up" && (
           <form onSubmit={(e) => { e.preventDefault(); void doLogin(); }}>
@@ -642,9 +651,10 @@ const filteredStudents = useMemo(() =>
             <input style={S.input} type="password" placeholder="Password" value={login.password || ""}
               onChange={(e) => setLogin({ ...login, password: e.target.value })} />
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <button className="btn" type="submit" style={{ width: "100%" }}>
-                <span className="en-only">Sign in</span>
-                <span className="hi-only">साइन इन</span>
+              <button className={`btn erp-btn-prog${isLoggingIn ? " is-busy" : ""}`} type="submit" disabled={isLoggingIn} style={{ width: "100%" }}>
+                {isLoggingIn ? <span className="erp-btn-prog-bar" aria-hidden="true" /> : null}
+                <span className="en-only">{isLoggingIn ? "Signing in…" : "Sign in"}</span>
+                <span className="hi-only">{isLoggingIn ? "साइन इन हो रहा है…" : "साइन इन"}</span>
               </button>
               <button className="btn ghost" type="button" style={{ width: "100%" }} onClick={enterLocalMode}>
                 <span className="en-only">Use Local Browser Mode</span>

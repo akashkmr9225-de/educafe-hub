@@ -158,35 +158,37 @@ export function HomeHero() {
     <section className="home-hero" aria-labelledby="home-hero-heading">
       <div className="home-hero-grid">
         <div className="home-hero-copy">
-          <motion.div
-            className="home-eyebrow"
-            initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 8px, 0)" }}
-            animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
-            transition={{ duration: 0.45, ease: MOTION_EASE }}
-          >
-            <Layers size={16} strokeWidth={2} aria-hidden="true" />
-            <span className="en-only">{site.home.eyebrow.en}</span>
-            <span className="hi-only">{site.home.eyebrow.hi}</span>
-          </motion.div>
-          <motion.h1
-            id="home-hero-heading"
-            className="home-h1"
-            initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 12px, 0)" }}
-            animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
-            transition={{ duration: 0.56, delay: 0.05, ease: MOTION_EASE }}
-          >
-            <span className="en-only">{site.home.heroTitle.en}</span>
-            <span className="hi-only">{site.home.heroTitle.hi}</span>
-          </motion.h1>
-          <motion.p
-            className="home-lead"
-            initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 10px, 0)" }}
-            animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
-            transition={{ duration: 0.56, delay: 0.12, ease: MOTION_EASE }}
-          >
-            <span className="en-only">{site.home.heroLead.en}</span>
-            <span className="hi-only">{site.home.heroLead.hi}</span>
-          </motion.p>
+          <div className="home-hero-copy-main">
+            <motion.div
+              className="home-eyebrow"
+              initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 8px, 0)" }}
+              animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
+              transition={{ duration: 0.45, ease: MOTION_EASE }}
+            >
+              <Layers size={16} strokeWidth={2} aria-hidden="true" />
+              <span className="en-only">{site.home.eyebrow.en}</span>
+              <span className="hi-only">{site.home.eyebrow.hi}</span>
+            </motion.div>
+            <motion.h1
+              id="home-hero-heading"
+              className="home-h1"
+              initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 12px, 0)" }}
+              animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
+              transition={{ duration: 0.56, delay: 0.05, ease: MOTION_EASE }}
+            >
+              <span className="en-only">{site.home.heroTitle.en}</span>
+              <span className="hi-only">{site.home.heroTitle.hi}</span>
+            </motion.h1>
+            <motion.p
+              className="home-lead"
+              initial={prefersReduced ? false : { opacity: 0, transform: "translate3d(0, 10px, 0)" }}
+              animate={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
+              transition={{ duration: 0.56, delay: 0.12, ease: MOTION_EASE }}
+            >
+              <span className="en-only">{site.home.heroLead.en}</span>
+              <span className="hi-only">{site.home.heroLead.hi}</span>
+            </motion.p>
+          </div>
           <ul className="home-hero-checks">
             {site.home.heroChecks.map((item, idx) => (
               <motion.li

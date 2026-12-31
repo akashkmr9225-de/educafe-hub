@@ -93,10 +93,11 @@ export function HomeHeroVisual() {
     if (!rect.width || !rect.height) return;
     const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    rawRy.set((px - 0.5) * 16);
-    rawRx.set((0.5 - py) * 14);
-    rawShiftX.set((px - 0.5) * 8);
-    rawShiftY.set((py - 0.5) * 6);
+    // Gentle wide-strip angles so all 4 horizontal cards stay crisp and legible
+    rawRy.set((px - 0.5) * 6);
+    rawRx.set((0.5 - py) * 7);
+    rawShiftX.set((px - 0.5) * 9);
+    rawShiftY.set((py - 0.5) * 5);
   };
 
   const handlePointerLeave = () => {
@@ -161,33 +162,34 @@ export function HomeHeroVisual() {
         ))}
 
         <div className="home-visual-head">
-          <span className="home-visual-head-title" id="home-visual-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-              <rect x="14" y="14" width="7" height="7" />
-            </svg>
-            <span className="en-only">{site.home.previewHeader.en}</span>
-            <span className="hi-only">{site.home.previewHeader.hi}</span>
-          </span>
+          <div className="home-visual-head-left">
+            <span className="home-visual-head-title" id="home-visual-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+              </svg>
+              <span className="en-only">{site.home.previewHeader.en}</span>
+              <span className="hi-only">{site.home.previewHeader.hi}</span>
+            </span>
+            <div className="home-visual-status" aria-hidden="true">
+              <motion.span
+                className="home-visual-typed"
+                initial={prefersReduced ? false : { clipPath: "inset(0 100% 0 0)" }}
+                animate={prefersReduced ? undefined : { clipPath: "inset(0 0% 0 0)" }}
+                transition={{ duration: 1.05, delay: 0.25, ease: MOTION_EASE }}
+              >
+                <span className="en-only">{site.home.previewStatusLine.en}</span>
+                <span className="hi-only">{site.home.previewStatusLine.hi}</span>
+              </motion.span>
+              <span className="home-visual-caret" />
+            </div>
+          </div>
           <span className="home-visual-spec">
             <span className="en-only">{site.home.previewBadge.en}</span>
             <span className="hi-only">{site.home.previewBadge.hi}</span>
           </span>
-        </div>
-
-        <div className="home-visual-status" aria-hidden="true">
-          <motion.span
-            className="home-visual-typed"
-            initial={prefersReduced ? false : { clipPath: "inset(0 100% 0 0)" }}
-            animate={prefersReduced ? undefined : { clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 1.05, delay: 0.25, ease: MOTION_EASE }}
-          >
-            <span className="en-only">{site.home.previewStatusLine.en}</span>
-            <span className="hi-only">{site.home.previewStatusLine.hi}</span>
-          </motion.span>
-          <span className="home-visual-caret" />
         </div>
 
         <motion.div

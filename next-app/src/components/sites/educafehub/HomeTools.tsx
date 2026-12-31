@@ -33,6 +33,7 @@ import {
   useHydratedReducedMotion,
   useVelocityTilt,
 } from "./HomeMotion";
+import { HomeReelControls } from "./HomeReelControls";
 
 type GroupKey = "photo" | "docs" | "pdf" | "office" | "other";
 
@@ -373,9 +374,9 @@ export function HomeTools() {
         >
           <button
             type="button"
-            className="home-filter-btn"
+            className="home-filter-btn home-filter-pill"
             aria-pressed={activeGroup === "all"}
-            style={{ borderRadius: 6 }}
+            style={{ borderRadius: 9999 }}
             onClick={() => {
               setHadQuery(true);
               setActiveGroup("all");
@@ -385,7 +386,7 @@ export function HomeTools() {
               <motion.span
                 layoutId="home-filter-active"
                 className="home-filter-active-plate"
-                style={{ borderRadius: 4 }}
+                style={{ borderRadius: 9999 }}
                 transition={{ type: "spring", stiffness: 460, damping: 36 }}
                 aria-hidden="true"
               >
@@ -409,9 +410,9 @@ export function HomeTools() {
               <button
                 key={group.key}
                 type="button"
-                className="home-filter-btn"
+                className="home-filter-btn home-filter-pill"
                 aria-pressed={isActive}
-                style={{ borderRadius: 6 }}
+                style={{ borderRadius: 9999 }}
                 onClick={() => {
                   setHadQuery(true);
                   setActiveGroup(group.key);
@@ -421,7 +422,7 @@ export function HomeTools() {
                   <motion.span
                     layoutId="home-filter-active"
                     className="home-filter-active-plate"
-                    style={{ borderRadius: 4 }}
+                    style={{ borderRadius: 9999 }}
                     transition={{ type: "spring", stiffness: 460, damping: 36 }}
                     aria-hidden="true"
                   >
@@ -442,6 +443,13 @@ export function HomeTools() {
             );
           })}
         </div>
+
+        <HomeReelControls
+          onReset={() => {
+            setQuery("");
+            setActiveGroup("all");
+          }}
+        />
       </SectionReveal3D>
 
       <div aria-live="polite" className="home-sr-only">

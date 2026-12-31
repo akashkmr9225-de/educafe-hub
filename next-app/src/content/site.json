@@ -485,6 +485,46 @@
     "quickMenuClose": {
       "en": "Close menu",
       "hi": "मेनू बंद करें"
+    },
+    "favSave": {
+      "en": "Save hub",
+      "hi": "सेव करें"
+    },
+    "favSaved": {
+      "en": "Saved here",
+      "hi": "सेव किया गया"
+    },
+    "favAria": {
+      "en": "Save EduCafe Hub in this browser",
+      "hi": "EduCafe Hub को इस ब्राउज़र में सेव करें"
+    },
+    "holdReset": {
+      "en": "Hold to reset",
+      "hi": "रीसेट के लिए दबाए रखें"
+    },
+    "holdResetting": {
+      "en": "Keep holding…",
+      "hi": "दबाए रखें…"
+    },
+    "holdResetDone": {
+      "en": "Reset done",
+      "hi": "रीसेट हो गया"
+    },
+    "holdAria": {
+      "en": "Hold to reset search, filter and saved mark",
+      "hi": "खोज, फ़िल्टर और सेव चिह्न रीसेट करने के लिए दबाए रखें"
+    },
+    "copyLink": {
+      "en": "Copy site link",
+      "hi": "साइट लिंक कॉपी करें"
+    },
+    "copyLinkBusy": {
+      "en": "Copying…",
+      "hi": "कॉपी हो रहा है…"
+    },
+    "copyLinkDone": {
+      "en": "Link copied",
+      "hi": "लिंक कॉपी हुआ"
     }
   }
 }

@@ -293,24 +293,39 @@ export function CopySiteProgressButton() {
     if (phase !== "idle") return;
     setPhase("busy");
     const url = "https://educafehub.pages.dev/";
+    let copied = false;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
+        copied = true;
       } else {
         const ta = document.createElement("textarea");
         ta.value = url;
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand("copy");
+        copied = document.execCommand("copy");
         ta.remove();
       }
     } catch {
-      /* fallback copy still completes visual feedback safely */
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        ta.remove();
+      } catch {
+        copied = false;
+      }
     }
     const waitMs = prefersReduced ? 80 : 520;
     timerRef.current = setTimeout(() => {
-      setPhase("done");
-      timerRef.current = setTimeout(() => setPhase("idle"), 1900);
+      if (copied) {
+        setPhase("done");
+        timerRef.current = setTimeout(() => setPhase("idle"), 1900);
+      } else {
+        setPhase("idle");
+      }
     }, waitMs);
   };
 

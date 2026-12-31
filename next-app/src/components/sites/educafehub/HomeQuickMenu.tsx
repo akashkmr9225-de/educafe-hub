@@ -26,6 +26,25 @@ export function HomeQuickMenu() {
       if (e.key === "Escape") {
         setOpen(false);
         triggerRef.current?.focus();
+        return;
+      }
+      const items = Array.from(
+        rootRef.current?.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]') ?? [],
+      );
+      if (!items.length) return;
+      const idx = items.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        items[(idx + 1) % items.length]?.focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        items[(idx <= 0 ? items.length : idx) - 1]?.focus();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        items[0]?.focus();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        items[items.length - 1]?.focus();
       }
     };
     document.addEventListener("mousedown", onPointerDown);

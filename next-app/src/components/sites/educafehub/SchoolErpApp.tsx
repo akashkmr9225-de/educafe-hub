@@ -223,10 +223,11 @@ export function SchoolErpApp() {
       if (!token) return;
       try {
         const me = await pbApi(resolved, "/api/collections/users/auth-refresh", token, { method: "POST", body: "{}" });
+        if (cancelled) return;
         localStorage.setItem("pb_token", me.token);
-        if (!cancelled) setAuth({ email: me.record.email, role: me.record.role || "office", mode: "remote" });
+        setAuth({ email: me.record.email, role: me.record.role || "office", mode: "remote" });
       } catch {
-        localStorage.removeItem("pb_token"); // expired session — sign in again
+        if (!cancelled) localStorage.removeItem("pb_token"); // expired session — sign in again
       }
     })();
     return () => {

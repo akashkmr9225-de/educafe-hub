@@ -1063,6 +1063,244 @@ html[lang="hi"] .home-page .home-group-title{line-height:1.35;letter-spacing:0}
   .home-page .home-mock-skel{display:none !important}
 }
 
+/* ---------- Open Editorial Reshape (removes boxy cards-in-boxes on .home-page) ----------
+   Full-bleed solid tonal bands (zero gradients, zero blur, zero overflow),
+   open hairline dividers, borderless editorial tool rows, open trust band,
+   open FAQ accordion rules. All 10 reel animations + 3D motion preserved. */
+
+/* 1. Lighter open header */
+.home-page .home-header{border-bottom:1px solid var(--line);padding:16px 0}
+.home-page .home-quick-btn{border:0;border-bottom:1.5px solid transparent;border-radius:4px;background:transparent;padding:8px 10px}
+.home-page .home-quick-btn[aria-expanded="true"]{background:var(--teal-bg);color:var(--accent)}
+@media (hover: hover) and (pointer: fine){
+  .home-page .home-quick-btn:hover{border-color:transparent;background:var(--surface2);color:var(--accent)}
+}
+
+/* 2. Seamless full-bleed hero horizontal outputs band (zero boxed island) */
+.home-page .home-hero{border-bottom:0;padding:24px 0 36px;gap:24px}
+.home-page .home-visual-stage{
+  background:var(--teal-bg);
+  border-top:1px solid var(--line-strong);
+  border-bottom:1px solid var(--line-strong);
+  box-shadow:0 0 0 100vmax var(--teal-bg);
+  clip-path:inset(0 -100vmax);
+  padding:20px 0 22px;
+  margin-top:4px;
+}
+.home-page .home-visual{background:transparent;border:0;padding:12px 0 10px}
+.home-page .home-visual-gridlines{opacity:0.55}
+.home-page .home-visual-head{border-bottom:1px solid var(--line-strong);padding:0 0 10px;margin-bottom:14px}
+.home-page .home-visual-status{background:transparent;border:0;padding:0;color:var(--ink2)}
+.home-page .home-visual-spec{border-radius:4px;background:transparent;color:var(--accent-deep);padding:0;font-weight:700}
+.home-page .home-visual-grid{gap:0}
+.home-page .home-mock{
+  background:transparent;
+  border:0;
+  border-right:1px solid var(--line-strong);
+  border-radius:0;
+  padding:4px 18px 8px;
+}
+.home-page .home-mock:first-of-type{padding-left:0}
+.home-page .home-mock:last-of-type{border-right:0;padding-right:0}
+.home-page .home-mock-art{background:transparent;border-radius:4px}
+.home-page .home-mock-art svg rect:first-child{stroke:transparent;fill:#ffffff}
+.home-page .home-mock-ready{top:6px;right:20px;border:0;border-radius:4px}
+.home-page .home-mock:last-of-type .home-mock-ready{right:4px}
+.home-page .home-float-chip{border:0;background:transparent;width:22px;height:22px}
+.home-page .home-chip-tl{top:-12px;left:0}
+.home-page .home-chip-tr{top:-12px;right:0;background:transparent;color:var(--saffron-deep)}
+.home-page .home-chip-bl{bottom:-14px;left:22%;background:transparent}
+.home-page .home-chip-br{bottom:-14px;right:22%;background:transparent}
+@media (max-width:960px){
+  .home-page .home-mock{padding:10px 14px;border-right:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong)}
+  .home-page .home-mock:nth-child(2n){border-right:0;padding-right:0}
+  .home-page .home-mock:nth-child(2n+1){padding-left:0}
+  .home-page .home-mock:nth-last-child(-n+2){border-bottom:0}
+  .home-page .home-mock-ready{right:16px}
+  .home-page .home-mock:nth-child(2n) .home-mock-ready{right:4px}
+}
+@media (max-width:760px){
+  .home-page .home-visual-stage{padding:10px 0 12px;clip-path:inset(0 -100vmax)}
+  .home-page .home-visual{padding:4px 0}
+}
+@media (max-width:360px){
+  .home-page .home-mock{border-right:0;padding:10px 0;border-bottom:1px solid var(--line-strong)}
+  .home-page .home-mock:last-of-type{border-bottom:0}
+}
+
+/* 3. Open 2-column entry pathways (top accent bar + single vertical hairline, zero boxes) */
+.home-page .home-entries{gap:0;border-top:0;margin-top:4px}
+.home-page .home-entries .home-persp:first-child{border-right:1px solid var(--line-strong);padding-right:32px}
+.home-page .home-entries .home-persp:last-child{padding-left:32px}
+.home-page .home-entries .home-entry{
+  background:transparent;
+  border:0;
+  border-top:3px solid var(--accent);
+  border-radius:0;
+  padding-top:18px;
+}
+.home-page .home-entries .home-entry-cafe{border-top-color:var(--saffron)}
+.home-page .home-entries .home-entry-band{
+  background:transparent !important;
+  border:0;
+  border-radius:0;
+  padding:4px 0 10px;
+}
+.home-page .home-entry-ic{width:40px;height:40px;border-radius:6px;background:var(--teal-bg) !important;color:var(--accent) !important}
+.home-page .home-entry-cafe .home-entry-ic{background:var(--saffron-bg) !important;color:var(--saffron-deep) !important}
+.home-page .home-entry-body{padding:6px 0 12px;gap:12px}
+.home-page .home-entry-list{gap:6px}
+@media (hover: hover) and (pointer: fine){
+  .home-page .home-entries .home-entry:hover{background:transparent;border-color:transparent;border-top-color:var(--accent-deep)}
+  .home-page .home-entries .home-entry-cafe:hover{border-top-color:var(--saffron-deep)}
+}
+@media (max-width:760px){
+  .home-page .home-entries{gap:24px}
+  .home-page .home-entries .home-persp:first-child{border-right:0;padding-right:0;padding-bottom:8px}
+  .home-page .home-entries .home-persp:last-child{padding-left:0}
+}
+
+/* 4. Full-bleed marquee ticker strip */
+.home-page .home-ticker{
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 0 0 100vmax var(--surface);
+  clip-path:inset(0 -100vmax);
+  padding:8px 0;
+}
+
+/* 5. Open editorial All Tools directory (hairline rows, zero 15-box grid) */
+.home-page .home-section{padding:56px 0;border-bottom:0}
+.home-page .home-section-ic{background:transparent;width:auto;height:auto;padding:0;color:var(--accent)}
+.home-page .home-tools-top{margin-bottom:24px}
+.home-page .home-search-frame{
+  border:0;
+  border-bottom:2px solid var(--line-strong);
+  border-radius:0;
+  background:transparent;
+}
+.home-page .home-search-wrap:focus-within .home-search-frame{
+  transform:scaleX(1.03);
+  border-color:var(--accent);
+  outline:0;
+}
+.home-page .home-search-underline{border-radius:0;height:2.5px}
+.home-page .home-reel-bar{gap:18px;margin-bottom:32px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.home-page .home-reel-btn{
+  border:0;
+  border-bottom:1.5px solid var(--line-strong);
+  border-radius:0;
+  background:transparent;
+  padding:8px 4px;
+}
+.home-page .home-heart-btn.is-saved{background:transparent;border-bottom-color:#c23333;color:#a82424}
+.home-page .home-hold-btn.is-holding{border-bottom-color:var(--saffron)}
+.home-page .home-hold-btn.is-done,.home-page .home-copy-btn.is-done{background:transparent;border-bottom-color:var(--good)}
+.home-page .home-hold-fill,.home-page .home-copy-bar{border-radius:2px 2px 0 0}
+@media (hover: hover) and (pointer: fine){
+  .home-page .home-reel-btn:hover{background:transparent;border-bottom-color:var(--accent);color:var(--accent)}
+}
+.home-page .home-groups{gap:38px}
+.home-page .home-group-head{border-bottom:1.5px solid var(--ink);padding-bottom:10px;margin-bottom:6px}
+.home-page .home-group-count{background:transparent;padding:0;color:var(--ink2);font-size:14px}
+.home-page .home-tool-list,.home-page .home-tool-list[data-cols="2"]{gap:0 28px}
+.home-page .home-tool{
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0 !important;
+  padding:16px 8px 16px 2px;
+  min-height:76px;
+}
+.home-page .home-tool-ic{border:0;background:var(--teal-bg);width:40px;height:40px;border-radius:6px}
+.home-page .home-tool-progress-track{border-radius:0}
+@media (hover: hover) and (pointer: fine){
+  .home-page .home-tool:hover{background:var(--surface);border-color:transparent;border-bottom-color:var(--accent);padding-left:8px}
+  .home-page .home-tool:hover .home-tool-ic{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+}
+.home-page .home-empty{background:transparent;border:0;border-left:3px solid var(--accent);border-radius:0;padding:12px 18px}
+
+/* 6. Full-bleed deep-teal Trust band (open giant metrics, zero inner boxes) */
+.home-page .home-trust{
+  background:var(--hero-a);
+  box-shadow:0 0 0 100vmax var(--hero-a);
+  clip-path:inset(0 -100vmax);
+  padding:60px 0;
+  border-bottom:0;
+}
+.home-page .home-trust-panel{
+  background:transparent;
+  border:0;
+  border-radius:0;
+  padding:0;
+}
+.home-page .home-trust-badge-ic{background:transparent;color:#7fe0c3;width:auto;height:auto}
+.home-page .home-stats-row{
+  background:transparent;
+  border:0;
+  border-top:1px solid rgba(255,255,255,0.22);
+  border-bottom:1px solid rgba(255,255,255,0.22);
+  border-radius:0;
+  padding:28px 0;
+  margin-top:28px;
+  gap:24px;
+}
+.home-page .home-stat-value{font-size:clamp(36px,5vw,54px)}
+.home-page .home-trust-grid{margin-top:32px;gap:32px}
+.home-page .home-trust-item{border-top:0;padding-top:0}
+.home-page .home-trust-ic{background:transparent;border:0;width:auto;height:auto;margin-bottom:10px}
+.home-page .home-trust-note{background:transparent;border-left:2px solid #7fe0c3;padding:4px 0 4px 16px;margin-top:32px;border-radius:0}
+
+/* 7. Open editorial FAQ list (single hairline dividers, zero boxes) */
+.home-page .home-faq{padding:60px 0 24px}
+.home-page .home-faq-head-ic{background:transparent;width:auto;height:auto;margin-top:4px}
+.home-page .home-faq-list{gap:0;max-width:860px;margin-top:24px;border-top:1px solid var(--line)}
+.home-page .home-faq-item{
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-left:3px solid transparent;
+  border-radius:0;
+}
+.home-page .home-faq-item.is-open{
+  border-color:transparent;
+  border-bottom-color:var(--line-strong);
+  border-left-color:var(--saffron);
+}
+.home-page .home-faq-summary{padding:18px 10px 18px 12px;min-height:60px;border-radius:0}
+.home-page .home-faq-answer{padding:0 16px 20px 40px}
+@media (hover: hover) and (pointer: fine){
+  .home-page .home-faq-summary:hover{background:transparent}
+  .home-page .home-faq-item:not(.is-open):hover{border-left-color:var(--saffron)}
+}
+
+/* 8. Open Back-to-top link */
+.home-page .home-totop-row{padding-top:20px}
+.home-page .home-totop{border:0;border-bottom:1.5px solid var(--line-strong);border-radius:0;background:transparent;padding:8px 2px}
+@media (hover: hover) and (pointer: fine){
+  .home-page .home-totop:hover{border-bottom-color:var(--accent);color:var(--accent)}
+}
+
+/* Dark mode tweaks for de-boxed bands */
+@media (prefers-color-scheme: dark){
+  .home-page .home-visual-stage{
+    background:#122922;
+    box-shadow:0 0 0 100vmax #122922;
+    border-top-color:#264c42;
+    border-bottom-color:#264c42;
+  }
+  .home-page .home-visual{background:transparent;border:0}
+  .home-page .home-visual-spec{background:transparent;color:#7fe0c3}
+  .home-page .home-mock{border-color:#264c42}
+  .home-page .home-mock-art svg rect:first-child{fill:#ffffff}
+  .home-page .home-float-chip,.home-page .home-chip-tr,.home-page .home-chip-bl{background:transparent;border:0}
+  .home-page .home-stats-row{background:transparent;border-color:rgba(255,255,255,0.2)}
+  .home-page .home-group-head{border-bottom-color:#5a7064}
+  .home-page .home-heart-btn.is-saved{background:transparent;border-bottom-color:#ef7b7b;color:#ffd0d0}
+  .home-page .home-tool:hover{background:#18211c}
+}
+
 /* Existing footer alignment & flat toast on homepage */
 .home-page footer{margin-top:28px;padding-top:24px;border-top:1.5px solid var(--line)}
 .home-page .toast{box-shadow:none;border:1.5px solid var(--line-strong);border-radius:6px}
@@ -1075,15 +1313,9 @@ html[lang="hi"] .home-page .home-group-title{line-height:1.35;letter-spacing:0}
   .home-page .home-visual-caret{display:none}
 }
 @media (prefers-color-scheme: dark){
-  .home-page .home-visual{background:#122922;border-top-color:#264c42;border-bottom-color:#35c39e}
   .home-page .home-visual-gridlines{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M28 0H0V28' fill='none' stroke='%237fe0c3' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E")}
   .home-page .home-visual-head-title{color:#7fe0c3}
-  .home-page .home-visual-spec{color:#05231b;background:#35c39e}
   .home-page .home-filter-btn[aria-pressed="true"]{color:#05231b}
-  .home-page .home-float-chip{background:#1a221e;color:#7fe0c3;border-color:#35c39e}
-  .home-page .home-chip-tr{background:#3a2417;color:#ffc08a;border-color:#ffa25e}
-  .home-page .home-chip-bl{background:#173a30;color:#7fe0c3;border-color:#35c39e}
   .home-page .home-mock-ready{background:#35c39e;color:#05231b;border-color:#173a30}
-  .home-page .home-stats-row{background:#062820;border-color:#264c42}
 }
 

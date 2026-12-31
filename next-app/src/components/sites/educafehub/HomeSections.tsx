@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ChevronDown, Globe, GraduationCap, HardDrive, Monitor, Wallet } from "lucide-react";
 import site from "@/content/site.json";
 
 // Homepage sections added 2026-11-16 under Sir's approved landing-page brief
@@ -116,6 +118,134 @@ export function FinalCta() {
       <a className="btn" href="#tools" data-i18n="heroCta">
         See all 12 tools
       </a>
+    </section>
+  );
+}
+
+const TRUST_ICONS = {
+  free: Wallet,
+  browser: Globe,
+  device: HardDrive,
+} as const;
+
+export function HomeHero() {
+  return (
+    <section className="home-hero" aria-labelledby="home-hero-heading">
+      <div className="home-hero-copy">
+        <h1 id="home-hero-heading" className="home-h1">
+          <span className="en-only">{site.home.heroTitle.en}</span>
+          <span className="hi-only">{site.home.heroTitle.hi}</span>
+        </h1>
+        <p className="home-lead">
+          <span className="en-only">{site.home.heroLead.en}</span>
+          <span className="hi-only">{site.home.heroLead.hi}</span>
+        </p>
+      </div>
+
+      <div className="home-entries">
+        <Link className="home-entry home-entry-school" href="/school-erp/" prefetch={false}>
+          <div className="home-entry-top">
+            <span className="home-entry-ic home-tone-teal" aria-hidden="true">
+              <GraduationCap size={24} strokeWidth={1.8} />
+            </span>
+            <h2>
+              <span className="en-only">{site.home.schoolTitle.en}</span>
+              <span className="hi-only">{site.home.schoolTitle.hi}</span>
+            </h2>
+          </div>
+          <p>
+            <span className="en-only">{site.home.schoolDesc.en}</span>
+            <span className="hi-only">{site.home.schoolDesc.hi}</span>
+          </p>
+          <span className="home-btn home-btn-teal">
+            <span className="en-only">{site.home.schoolCta.en}</span>
+            <span className="hi-only">{site.home.schoolCta.hi}</span>
+          </span>
+        </Link>
+
+        <Link className="home-entry home-entry-cafe" href="/cyber-cafe/" prefetch={false}>
+          <div className="home-entry-top">
+            <span className="home-entry-ic home-tone-saffron" aria-hidden="true">
+              <Monitor size={24} strokeWidth={1.8} />
+            </span>
+            <h2>
+              <span className="en-only">{site.home.cafeTitle.en}</span>
+              <span className="hi-only">{site.home.cafeTitle.hi}</span>
+            </h2>
+          </div>
+          <p>
+            <span className="en-only">{site.home.cafeDesc.en}</span>
+            <span className="hi-only">{site.home.cafeDesc.hi}</span>
+          </p>
+          <span className="home-btn home-btn-saffron">
+            <span className="en-only">{site.home.cafeCta.en}</span>
+            <span className="hi-only">{site.home.cafeCta.hi}</span>
+          </span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+export function HomeTrust() {
+  return (
+    <section className="home-section home-trust" aria-labelledby="home-trust-heading">
+      <h2 id="home-trust-heading" className="home-h2">
+        <span className="en-only">{site.home.trustTitle.en}</span>
+        <span className="hi-only">{site.home.trustTitle.hi}</span>
+      </h2>
+      <div className="home-trust-grid">
+        {site.home.trustItems.map((item) => {
+          const Icon = TRUST_ICONS[item.id as keyof typeof TRUST_ICONS] ?? HardDrive;
+          return (
+            <div className="home-trust-item" key={item.id}>
+              <span className="home-trust-ic" aria-hidden="true">
+                <Icon size={20} strokeWidth={1.8} />
+              </span>
+              <h3>
+                <span className="en-only">{item.title.en}</span>
+                <span className="hi-only">{item.title.hi}</span>
+              </h3>
+              <p>
+                <span className="en-only">{item.desc.en}</span>
+                <span className="hi-only">{item.desc.hi}</span>
+              </p>
+            </div>
+          );
+        })}
+      </div>
+      <p className="home-trust-note">
+        <span className="en-only">{site.home.trustNote.en}</span>
+        <span className="hi-only">{site.home.trustNote.hi}</span>
+      </p>
+    </section>
+  );
+}
+
+export function HomeFaq() {
+  return (
+    <section className="home-section home-faq" aria-labelledby="home-faq-heading">
+      <h2 id="home-faq-heading" className="home-h2">
+        <span className="en-only">{site.faq.title.en}</span>
+        <span className="hi-only">{site.faq.title.hi}</span>
+      </h2>
+      <div className="home-faq-list">
+        {site.faq.items.map((it, i) => (
+          <details className="home-faq-item" key={i}>
+            <summary className="home-faq-summary">
+              <span>
+                <span className="en-only">{it.q.en}</span>
+                <span className="hi-only">{it.q.hi}</span>
+              </span>
+              <ChevronDown className="home-faq-chevron" size={18} strokeWidth={2} aria-hidden="true" />
+            </summary>
+            <p className="home-faq-answer">
+              <span className="en-only">{it.a.en}</span>
+              <span className="hi-only">{it.a.hi}</span>
+            </p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

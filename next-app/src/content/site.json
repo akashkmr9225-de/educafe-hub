@@ -134,5 +134,214 @@
         }
       }
     ]
+  },
+  "home": {
+    "skipLink": {
+      "en": "Skip to main content",
+      "hi": "मुख्य सामग्री पर जाएँ"
+    },
+    "brandAria": {
+      "en": "EduCafe Hub home",
+      "hi": "EduCafe Hub होम"
+    },
+    "heroTitle": {
+      "en": "Free browser tools for schools and cyber cafes",
+      "hi": "स्कूल और साइबर कैफ़े के लिए मुफ़्त ब्राउज़र टूल"
+    },
+    "heroLead": {
+      "en": "Resize photos to exact KB, make passport sheets, clean signatures, scan documents, and build PDFs in your browser.",
+      "hi": "ब्राउज़र में फ़ोटो ठीक KB में बदलें, पासपोर्ट शीट बनाएँ, हस्ताक्षर साफ़ करें, दस्तावेज़ स्कैन करें और PDF बनाएँ।"
+    },
+    "schoolTitle": {
+      "en": "School",
+      "hi": "स्कूल"
+    },
+    "schoolDesc": {
+      "en": "Open School ERP for students, admissions, attendance, fees, exams, certificates and reports, with all tools below it.",
+      "hi": "छात्र, प्रवेश, उपस्थिति, फ़ीस, परीक्षा, प्रमाणपत्र और रिपोर्ट के लिए स्कूल ERP खोलें, साथ में नीचे सभी टूल।"
+    },
+    "schoolCta": {
+      "en": "Open School",
+      "hi": "स्कूल खोलें"
+    },
+    "cafeTitle": {
+      "en": "Cyber Cafe",
+      "hi": "साइबर कैफ़े"
+    },
+    "cafeDesc": {
+      "en": "Go straight to the counter tools: passport sheets, exact-KB resize, signatures, document scans, PDFs, receipts and calculators.",
+      "hi": "सीधे काउंटर टूल खोलें: पासपोर्ट शीट, ठीक KB रीसाइज़, हस्ताक्षर, दस्तावेज़ स्कैन, PDF, रसीद और कैलकुलेटर।"
+    },
+    "cafeCta": {
+      "en": "Open Cyber Cafe",
+      "hi": "साइबर कैफ़े खोलें"
+    },
+    "toolsTitle": {
+      "en": "All tools",
+      "hi": "सभी टूल"
+    },
+    "toolsSub": {
+      "en": "Pick the job you need. Each tool opens on its own page.",
+      "hi": "अपना काम चुनें। हर टूल अपने अलग पेज पर खुलता है।"
+    },
+    "searchLabel": {
+      "en": "Find a tool",
+      "hi": "टूल खोजें"
+    },
+    "searchPlaceholder": {
+      "en": "Search passport, 50 KB, PDF...",
+      "hi": "पासपोर्ट, 50 KB, PDF खोजें..."
+    },
+    "searchClear": {
+      "en": "Clear",
+      "hi": "साफ़ करें"
+    },
+    "matchOne": {
+      "en": "1 tool found",
+      "hi": "1 टूल मिला"
+    },
+    "matchMany": {
+      "en": "{n} tools found",
+      "hi": "{n} टूल मिले"
+    },
+    "matchReset": {
+      "en": "Showing all tools",
+      "hi": "सभी टूल दिखाए जा रहे हैं"
+    },
+    "noMatch": {
+      "en": "No tool matches that search. Try words like photo, PDF, scan, signature or marks.",
+      "hi": "इस खोज से कोई टूल नहीं मिला। फ़ोटो, PDF, स्कैन, हस्ताक्षर या अंक जैसे शब्द लिखकर देखें।"
+    },
+    "groups": {
+      "photo": {
+        "en": "Photo and signature",
+        "hi": "फ़ोटो और हस्ताक्षर"
+      },
+      "docs": {
+        "en": "Document scan and text",
+        "hi": "दस्तावेज़ स्कैन और टेक्स्ट"
+      },
+      "pdf": {
+        "en": "PDF and file tools",
+        "hi": "PDF और फ़ाइल टूल"
+      },
+      "office": {
+        "en": "Receipts and marks",
+        "hi": "रसीद और अंक"
+      },
+      "other": {
+        "en": "More tools",
+        "hi": "अन्य टूल"
+      }
+    },
+    "toolNotes": {
+      "passport-photo": {
+        "en": "35×45 mm sheet at 300 DPI, single or bulk class mode",
+        "hi": "300 DPI पर 35×45 mm शीट, एक फ़ोटो या पूरी कक्षा"
+      },
+      "exact-kb-photo": {
+        "en": "Fit 20 KB, 50 KB, 100 KB or custom size for online forms",
+        "hi": "ऑनलाइन फ़ॉर्म के लिए 20 KB, 50 KB, 100 KB या तय साइज़"
+      },
+      "signature-maker": {
+        "en": "Clean paper background and resize to 300×120 or 400×160",
+        "hi": "कागज़ की पृष्ठभूमि साफ़ करें और 300×120 या 400×160 में बनाएँ"
+      },
+      "photo-signature-joiner": {
+        "en": "Combine photo and signature into one file with KB limit",
+        "hi": "फ़ोटो और हस्ताक्षर को KB सीमा के साथ एक फ़ाइल में जोड़ें"
+      },
+      "image-compressor": {
+        "en": "Lower photo size for WhatsApp or email with live slider",
+        "hi": "लाइव स्लाइडर से WhatsApp या ईमेल के लिए फ़ोटो छोटी करें"
+      },
+      "document-scan-text-size": {
+        "en": "Auto crop, read text, and export exact size and KB",
+        "hi": "ऑटो क्रॉप, टेक्स्ट पढ़ें और तय साइज़ व KB में डाउनलोड करें"
+      },
+      "document-scanner": {
+        "en": "Turn a document photo into B&W, grey or colour scan",
+        "hi": "दस्तावेज़ की फ़ोटो को B&W, ग्रे या रंगीन स्कैन बनाएँ"
+      },
+      "document-auto-crop": {
+        "en": "Straighten Aadhaar, marksheet or certificate corners",
+        "hi": "आधार, अंकपत्र या प्रमाणपत्र के कोने सीधे करें"
+      },
+      "photo-to-text": {
+        "en": "Extract printed English and Hindi text from a photo",
+        "hi": "फ़ोटो से छपा अंग्रेज़ी और हिंदी टेक्स्ट निकालें"
+      },
+      "image-to-pdf": {
+        "en": "Combine multiple photos into one ordered PDF",
+        "hi": "कई फ़ोटो को सही क्रम में एक PDF में बदलें"
+      },
+      "pdf-compress": {
+        "en": "Shrink scanned PDFs to fit portal upload limits",
+        "hi": "पोर्टल सीमा में फिट करने के लिए स्कैन PDF छोटी करें"
+      },
+      "file-converter": {
+        "en": "Convert images between JPG, PNG and WebP",
+        "hi": "इमेज को JPG, PNG और WebP के बीच बदलें"
+      },
+      "file-tools": {
+        "en": "Split or merge PDFs, resize images and clean text",
+        "hi": "PDF बाँटें या जोड़ें, इमेज रीसाइज़ और टेक्स्ट सुधारें"
+      },
+      "receipt-bill-maker": {
+        "en": "Generate a fee receipt or cafe bill image to print",
+        "hi": "प्रिंट करने के लिए फ़ीस रसीद या कैफ़े बिल इमेज बनाएँ"
+      },
+      "marks-percentage-calculator": {
+        "en": "Total, percentage, division, grade and CGPA conversion",
+        "hi": "कुल अंक, प्रतिशत, श्रेणी, ग्रेड और CGPA रूपांतरण"
+      }
+    },
+    "trustTitle": {
+      "en": "Why use EduCafe Hub",
+      "hi": "EduCafe Hub क्यों इस्तेमाल करें"
+    },
+    "trustItems": [
+      {
+        "id": "free",
+        "title": {
+          "en": "Free, no watermark",
+          "hi": "मुफ़्त, बिना वॉटरमार्क"
+        },
+        "desc": {
+          "en": "Every tool is free to use without an account and adds no watermark to downloads.",
+          "hi": "हर टूल बिना अकाउंट बनाए मुफ़्त चलता है और डाउनलोड पर कोई वॉटरमार्क नहीं लगता।"
+        }
+      },
+      {
+        "id": "browser",
+        "title": {
+          "en": "Runs in your browser",
+          "hi": "आपके ब्राउज़र में चलता है"
+        },
+        "desc": {
+          "en": "Open a tool, drop your photo or PDF, adjust settings and download directly on the same page.",
+          "hi": "टूल खोलें, फ़ोटो या PDF डालें, सेटिंग चुनें और उसी पेज से तुरंत डाउनलोड करें।"
+        }
+      },
+      {
+        "id": "device",
+        "title": {
+          "en": "Tool files stay on your device",
+          "hi": "टूल फ़ाइलें आपके डिवाइस पर रहती हैं"
+        },
+        "desc": {
+          "en": "Photos, signatures and PDFs used in the tools stay on your device and are never uploaded to a server.",
+          "hi": "टूल्स में उपयोग की जाने वाली फ़ोटो, हस्ताक्षर और PDF आपके डिवाइस पर रहती हैं और किसी सर्वर पर अपलोड नहीं होतीं।"
+        }
+      }
+    ],
+    "trustNote": {
+      "en": "Some tools load free code libraries from public networks (such as jsDelivr, Cloudflare CDN or unpkg) when first used; your files are never sent to them. On a shared cyber cafe computer, delete downloaded files from the Downloads folder after finishing.",
+      "hi": "कुछ टूल पहली बार खुलने पर सार्वजनिक नेटवर्क (जैसे jsDelivr, Cloudflare CDN या unpkg) से मुफ़्त कोड लाइब्रेरी लोड करते हैं; आपकी फ़ाइलें उन्हें कभी नहीं भेजी जातीं। साझा साइबर कैफ़े कंप्यूटर पर काम पूरा होने के बाद डाउनलोड फ़ोल्डर से फ़ाइलें हटा दें।"
+    },
+    "totop": {
+      "en": "Top",
+      "hi": "ऊपर"
+    }
   }
 }

@@ -548,3 +548,162 @@ html[lang="en"] .hi-only { display: none !important; }
   .privacy-strip{background:var(--teal-bg);border:1px solid var(--good);border-radius:12px;padding:16px 20px;margin:24px 0;text-align:center}
   .how-step{background:var(--surface2);padding:14px;border-radius:8px}
 
+/* ---------- Homepage redesign (scoped to .home-page) ----------
+   Flat counter-board aesthetic: solid colors, hairline rules, zero gradients,
+   zero glassmorphism, zero glow/shadows, zero pill shapes, zero emoji icons. */
+.home-page{padding-bottom:48px}
+.home-page .home-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.home-page .home-skip{position:absolute;left:-9999px;top:8px;z-index:120;background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:6px;font-weight:700;text-decoration:none}
+.home-page .home-skip:focus{left:16px;outline:3px solid var(--ink);outline-offset:2px}
+.home-page .home-noscript{background:var(--saffron-bg);color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:14px 16px;margin-top:16px;font-weight:600}
+
+/* Top bar */
+.home-page .home-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.home-page .home-brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink);flex:none}
+.home-page .home-brand-mark{width:38px;height:38px;flex:none;display:block}
+.home-page .home-brand-name{font-family:var(--font-bricolage),"Bricolage Grotesque",var(--font-public-sans),"Public Sans",var(--font-devanagari),"Noto Sans Devanagari",sans-serif;font-weight:800;font-size:21px;letter-spacing:-0.02em;line-height:1.1;white-space:nowrap}
+.home-page .langbar{margin:0;padding:0;justify-content:flex-end}
+.home-page .langbar .grp{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px;gap:2px}
+.home-page .langbar .grp.topbar-actions{background:transparent;border:0;padding:0}
+.home-page .langbtn{min-height:44px;padding:8px 14px;border-radius:4px;font-size:14.5px;box-shadow:none;transform:none;touch-action:manipulation;transition:background-color 140ms ease,color 140ms ease,opacity 140ms ease}
+.home-page .langbtn:hover,.home-page .langbtn:active{transform:none}
+.home-page .langbtn[aria-pressed="true"]{background:var(--teal-bg);color:var(--accent);box-shadow:none}
+.home-page .topbar-actions .langbtn{background:var(--surface);color:var(--ink);box-shadow:none;border-radius:6px}
+.home-page .topbar-actions button.langbtn{background:var(--accent);color:var(--accent-ink);box-shadow:none;border:1px solid transparent;border-radius:6px;padding:8px 16px}
+.home-page .topbar-actions button.langbtn.signedin{background:var(--teal-bg);color:var(--accent);border-color:var(--line);box-shadow:none}
+@media (max-width:767px){
+  .home-page .home-header{flex-wrap:wrap;gap:8px;padding:10px 0}
+  .home-page .langbar{width:100%}
+  .home-page .langbar-right{width:100%;justify-content:space-between}
+  .home-page .langbtn{min-height:44px;padding:8px 12px}
+}
+
+/* Main flow: override global section margin cleanly */
+.home-page .home-main{display:block;outline:none}
+.home-page .home-hero{margin-top:0;padding:34px 0 38px;border-bottom:1px solid var(--line)}
+.home-page .home-hero-copy{max-width:70ch}
+.home-page .home-h1{font-size:clamp(28px,4.4vw,46px);font-weight:800;line-height:1.12;letter-spacing:-0.025em;color:var(--ink);margin:0;text-wrap:balance}
+.home-page .home-lead{margin:12px 0 0;font-size:clamp(15.5px,1.9vw,18px);line-height:1.52;color:var(--ink2);max-width:62ch}
+html[lang="hi"] .home-page .home-h1{line-height:1.34;letter-spacing:0}
+html[lang="hi"] .home-page .home-h2{line-height:1.32;letter-spacing:0}
+html[lang="hi"] .home-page .home-group-title{line-height:1.35;letter-spacing:0}
+
+/* Two primary entry slabs: School and Cyber Cafe (flat ::before bar prevents curved corner tapers) */
+.home-page .home-entries{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+.home-page .home-entry{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:26px 24px 22px;background:var(--surface);border:1px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);box-shadow:none;touch-action:manipulation;transition:border-color 140ms ease,background-color 140ms ease}
+.home-page .home-entry::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent)}
+.home-page .home-entry-cafe::before{background:var(--saffron)}
+.home-page .home-entry:hover{background:var(--surface3)}
+.home-page .home-entry-school:hover,.home-page .home-entry-school:focus-visible{border-color:var(--accent)}
+.home-page .home-entry-cafe:hover,.home-page .home-entry-cafe:focus-visible{border-color:var(--saffron)}
+.home-page .home-entry-cafe:focus-visible{outline-color:var(--saffron)}
+.home-page .home-entry-top{display:flex;align-items:center;gap:12px}
+.home-page .home-entry-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;flex:none}
+.home-page .home-tone-teal{background:var(--teal-bg);color:var(--accent)}
+.home-page .home-tone-saffron{background:var(--saffron-bg);color:var(--saffron-deep)}
+.home-page .home-entry h2{font-size:clamp(21px,2.4vw,25px);font-weight:800;letter-spacing:-0.015em;line-height:1.2;margin:0}
+.home-page .home-entry p{margin:0;color:var(--ink2);font-size:15.5px;line-height:1.48;max-width:52ch}
+.home-page .home-btn{align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border-radius:6px;border:1px solid transparent;font-weight:700;font-size:15.5px;line-height:1.2;cursor:pointer;box-shadow:none;text-decoration:none;touch-action:manipulation;transition:background-color 140ms ease,border-color 140ms ease}
+.home-page .home-btn-teal{background:var(--accent);color:var(--accent-ink)}
+.home-page .home-entry-school:hover .home-btn-teal{background:var(--accent-deep)}
+.home-page .home-btn-saffron{background:var(--saffron);color:#ffffff}
+.home-page .home-entry-cafe:hover .home-btn-saffron{background:var(--saffron-deep)}
+.home-page .home-btn-outline{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
+.home-page .home-btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+@media (prefers-color-scheme: dark){
+  .home-page .home-btn-teal{color:#05231b}
+  .home-page .home-entry-school:hover .home-btn-teal{background:#7fe0c3;color:#05231b}
+  .home-page .home-btn-saffron{background:var(--saffron);color:#1d0d04}
+  .home-page .home-entry-cafe:hover .home-btn-saffron{background:#ffc08a;color:#1d0d04}
+}
+@media (max-width:760px){
+  .home-page .home-hero{padding:18px 0 22px}
+  .home-page .home-h1{font-size:26px}
+  .home-page .home-lead{margin-top:8px;font-size:15px;line-height:1.45}
+  .home-page .home-entries{grid-template-columns:1fr;gap:12px;margin-top:16px}
+  .home-page .home-entry{padding:16px 16px 14px;gap:8px}
+  .home-page .home-entry-ic{width:38px;height:38px}
+  .home-page .home-entry h2{font-size:20px}
+  .home-page .home-entry p{font-size:14.5px;line-height:1.42}
+  .home-page .home-btn{width:100%;min-height:44px;padding:9px 16px}
+}
+
+/* Shared section rhythm */
+.home-page .home-section{margin-top:0;padding:42px 0;border-bottom:1px solid var(--line)}
+.home-page .home-h2{font-size:clamp(24px,3vw,30px);font-weight:800;letter-spacing:-0.015em;line-height:1.18;color:var(--ink);margin:0}
+.home-page .home-sub{margin:8px 0 0;color:var(--ink2);font-size:16px;line-height:1.5;max-width:65ch}
+
+/* Grouped tools & search */
+.home-page .home-tools-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.home-page .home-search{flex:1 1 300px;max-width:400px}
+.home-page .home-search-label{display:block;font-weight:700;font-size:14px;color:var(--ink);margin-bottom:6px}
+.home-page .home-search-wrap{position:relative;display:flex;align-items:center}
+.home-page .home-search-ic{position:absolute;left:12px;color:var(--ink2);pointer-events:none}
+.home-page .home-search-input{width:100%;min-height:48px;padding:10px 48px 10px 40px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;box-shadow:none;transition:border-color 140ms ease}
+.home-page .home-search-input::-webkit-search-cancel-button,.home-page .home-search-input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.home-page .home-search-input::placeholder{color:var(--ink2)}
+.home-page .home-search-input:hover{border-color:var(--accent)}
+.home-page .home-search-input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.home-page .home-search-clear{position:absolute;right:2px;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--ink2);cursor:pointer}
+.home-page .home-search-clear[hidden]{display:none}
+.home-page .home-search-clear:hover{background:var(--surface2);color:var(--ink)}
+.home-page .home-groups{display:flex;flex-direction:column;gap:30px}
+.home-page .home-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:14px;border-bottom:1.5px solid var(--line-strong)}
+.home-page .home-group-title{font-family:var(--font-bricolage),"Bricolage Grotesque",var(--font-public-sans),"Public Sans",var(--font-devanagari),"Noto Sans Devanagari",sans-serif;font-size:19px;font-weight:700;letter-spacing:-0.01em;margin:0;color:var(--ink)}
+.home-page .home-group-count{font-size:13.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.home-page .home-tool-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-page .home-tool-list[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-page .home-tool{display:flex;align-items:flex-start;gap:12px;height:100%;min-height:74px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);box-shadow:none;touch-action:manipulation;transition:border-color 140ms ease,background-color 140ms ease}
+.home-page .home-tool:hover{border-color:var(--accent);background:var(--surface3)}
+.home-page .home-tool:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.home-page .home-tool-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:6px;flex:none;margin-top:2px}
+.home-page .home-tool-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.home-page .home-tool-name{font-weight:700;font-size:16px;line-height:1.3;color:var(--ink)}
+.home-page .home-tool-desc{font-size:14px;line-height:1.42;color:var(--ink2)}
+.home-page .home-empty{padding:24px;border:1px solid var(--line);border-radius:6px;background:var(--surface);display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.home-page .home-empty p{margin:0;color:var(--ink2);font-size:16px}
+@media (max-width:1023px){
+  .home-page .home-tool-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .home-page .home-section{padding:30px 0}
+  .home-page .home-search{max-width:none;width:100%}
+  .home-page .home-tool-list,.home-page .home-tool-list[data-cols="2"]{grid-template-columns:1fr;gap:10px}
+  .home-page .home-tool{padding:14px}
+}
+
+/* Trust / Why section: open ruled columns, no stacked card boxes */
+.home-page .home-trust-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:22px}
+.home-page .home-trust-item{padding-top:16px;border-top:2px solid var(--line-strong)}
+.home-page .home-trust-ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:6px;background:var(--teal-bg);color:var(--accent);margin-bottom:12px}
+.home-page .home-trust-item h3{font-size:18px;font-weight:700;margin:0 0 6px;color:var(--ink)}
+.home-page .home-trust-item p{margin:0;font-size:15px;line-height:1.55;color:var(--ink2);max-width:44ch}
+.home-page .home-trust-note{margin:24px 0 0;padding:12px 16px;border-left:3px solid var(--accent);background:var(--surface3);color:var(--ink2);font-size:14px;line-height:1.5;max-width:78ch}
+@media (max-width:760px){
+  .home-page .home-trust-grid{grid-template-columns:1fr;gap:18px}
+}
+
+/* FAQ accordion */
+.home-page .home-faq{border-bottom:0;padding-bottom:16px}
+.home-page .home-faq-list{display:flex;flex-direction:column;gap:8px;margin-top:20px;max-width:860px}
+.home-page .home-faq-item{background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.home-page .home-faq-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:12px 16px;font-weight:700;font-size:16px;line-height:1.4;color:var(--ink);cursor:pointer;list-style:none}
+.home-page .home-faq-summary::-webkit-details-marker{display:none}
+.home-page .home-faq-summary:hover{background:var(--surface3)}
+.home-page .home-faq-chevron{flex:none;color:var(--ink2);transition:transform 150ms ease}
+.home-page .home-faq-item[open] .home-faq-chevron{transform:rotate(180deg);color:var(--accent)}
+.home-page .home-faq-answer{margin:0;padding:0 16px 16px;color:var(--ink2);font-size:15px;line-height:1.6;max-width:70ch}
+
+/* Inline back-to-top link (never overlaps content or focus) */
+.home-page .home-totop-row{display:flex;justify-content:flex-start;padding-top:16px}
+.home-page .home-totop{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;touch-action:manipulation;transition:border-color 140ms ease,color 140ms ease}
+.home-page .home-totop:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Existing footer alignment & flat toast on homepage */
+.home-page footer{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.home-page .toast{box-shadow:none;border:1px solid var(--line-strong);border-radius:6px}
+.home-page .toast .tick{border-radius:4px}
+@media (prefers-reduced-motion: reduce){
+  .home-page *,.home-page *::before,.home-page *::after{transition:none !important;animation:none !important}
+}
+

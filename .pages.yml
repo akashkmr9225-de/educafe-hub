@@ -199,3 +199,285 @@ content:
                   - name: hi
                     label: Hi
                     type: text
+      - name: home
+        label: Homepage
+        type: object
+        fields:
+          - name: skipLink
+            label: Skip Link
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: brandAria
+            label: Brand Label
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: heroTitle
+            label: Hero Title
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: heroLead
+            label: Hero Lead
+            type: object
+            fields:
+              - { name: en, label: En, type: text }
+              - { name: hi, label: Hi, type: text }
+          - name: schoolTitle
+            label: School Title
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: schoolDesc
+            label: School Description
+            type: object
+            fields:
+              - { name: en, label: En, type: text }
+              - { name: hi, label: Hi, type: text }
+          - name: schoolCta
+            label: School Button
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: cafeTitle
+            label: Cyber Cafe Title
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: cafeDesc
+            label: Cyber Cafe Description
+            type: object
+            fields:
+              - { name: en, label: En, type: text }
+              - { name: hi, label: Hi, type: text }
+          - name: cafeCta
+            label: Cyber Cafe Button
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: toolsTitle
+            label: Tools Heading
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: toolsSub
+            label: Tools Subtitle
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: searchLabel
+            label: Search Label
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: searchPlaceholder
+            label: Search Placeholder
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: searchClear
+            label: Search Clear Button
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: matchOne
+            label: Match One Announcement
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: matchMany
+            label: Match Many Announcement
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: matchReset
+            label: Match Reset Announcement
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: noMatch
+            label: No Match Message
+            type: object
+            fields:
+              - { name: en, label: En, type: text }
+              - { name: hi, label: Hi, type: text }
+          - name: groups
+            label: Tool Groups
+            type: object
+            fields:
+              - name: photo
+                label: Photo and Signature
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: docs
+                label: Document Scan and Text
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: pdf
+                label: PDF and File Tools
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: office
+                label: Receipts and Marks
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: other
+                label: More Tools
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+          - name: toolNotes
+            label: Tool One-Line Descriptions
+            type: object
+            fields:
+              - name: passport-photo
+                label: Passport Photo
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: exact-kb-photo
+                label: Exact KB Photo
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: signature-maker
+                label: Signature Maker
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: photo-signature-joiner
+                label: Photo + Signature Joiner
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: image-compressor
+                label: Image Compressor
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: document-scan-text-size
+                label: Document Scan, Text and Size
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: document-scanner
+                label: Document Scanner
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: document-auto-crop
+                label: Document Auto Crop
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: photo-to-text
+                label: Photo to Text
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: image-to-pdf
+                label: Image to PDF
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: pdf-compress
+                label: PDF Compress
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: file-converter
+                label: File Converter
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: file-tools
+                label: File Tools
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: receipt-bill-maker
+                label: Receipt / Bill Maker
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: marks-percentage-calculator
+                label: Marks and Percentage Calculator
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+          - name: trustTitle
+            label: Trust Section Title
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: trustItems
+            label: Trust Items
+            type: object
+            list: true
+            fields:
+              - { name: id, label: ID, type: string }
+              - name: title
+                label: Title
+                type: object
+                fields:
+                  - { name: en, label: En, type: string }
+                  - { name: hi, label: Hi, type: string }
+              - name: desc
+                label: Description
+                type: object
+                fields:
+                  - { name: en, label: En, type: text }
+                  - { name: hi, label: Hi, type: text }
+          - name: trustNote
+            label: Trust Note
+            type: object
+            fields:
+              - { name: en, label: En, type: text }
+              - { name: hi, label: Hi, type: text }
+          - name: totop
+            label: Back to Top Label
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }

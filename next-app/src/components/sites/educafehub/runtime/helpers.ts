@@ -101,15 +101,19 @@ export async function padJpeg(blob: Blob, targetBytes: number): Promise<Blob> {
   let need = targetBytes - buf.length;
   const parts: BlobPart[] = [buf.slice(0, 2)];
   const rest = buf.slice(2);
-  while (need > 0) {
-    const segLen = Math.min(need, 65533);
-    const seg = new Uint8Array(2 + segLen);
+  // Each JPEG COM segment is 2 marker bytes (FF FE) + 2 length bytes + payload.
+  // The length field counts itself (2..65535), so total segment size is 4..65537.
+  while (need >= 4) {
+    const segTotal =
+      need > 65537 && need - 65537 < 4 ? need - 4 : Math.min(need, 65537);
+    const segLen = segTotal - 2;
+    const seg = new Uint8Array(segTotal);
     seg[0] = 0xff;
     seg[1] = 0xfe;
     seg[2] = (segLen >> 8) & 255;
     seg[3] = segLen & 255;
     parts.push(seg);
-    need -= 2 + segLen;
+    need -= segTotal;
   }
   parts.push(rest);
   return new Blob(parts, { type: "image/jpeg" });
@@ -363,14 +367,18 @@ export function loadScriptOnce(src: string): Promise<void> {
     const s = document.createElement("script");
     s.src = src;
     s.onload = () => res();
-    s.onerror = () => rej(new Error("load failed"));
+    s.onerror = () => {
+      delete loaded[src];
+      s.remove();
+      rej(new Error("load failed"));
+    };
     document.head.appendChild(s);
   });
   return loaded[src];
 }
 
 export function ensureCoreLibs(): Promise<unknown[]> {
-  return Promise.all([
+  return Promise.allSettled([
     window.jspdf
       ? Promise.resolve()
       : loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"),
@@ -383,7 +391,7 @@ export function ensureCoreLibs(): Promise<unknown[]> {
     window.heic2any
       ? Promise.resolve()
       : loadScriptOnce("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"),
-  ]).catch(() => []);
+  ]).then(() => []);
 }
 
 export function setMsg(id: string, text: string, cls = ""): void {

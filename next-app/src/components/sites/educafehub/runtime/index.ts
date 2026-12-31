@@ -45,21 +45,24 @@ export function initEduCafe(): Promise<void> {
       ensureCoreLibs(),
       new Promise((resolve) => setTimeout(resolve, 8000)),
     ]);
-    run("passport", initPassport);
-    run("doc-crop", initDocCrop);
-    run("photo-ocr", initOcr);
-    run("doc-scan-text-size", initDocScanTextSize);
-    run("kb", initKb);
-    run("signature", initSignature);
-    run("joiner", initJoiner);
-    run("document-scanner", initDocScan);
-    run("image-to-pdf", initImageToPdf);
-    run("pdf-compress", initPdfCompress);
-    run("compressor", initCompressor);
-    run("marks", initMarks);
-    run("file-tools", initFileTools);
-    run("converter", initConverter);
-    run("receipt", initReceipt);
+    const runIf = (id: string, name: string, fn: () => void): void => {
+      if (document.getElementById(id)) run(name, fn);
+    };
+    runIf("passport", "passport", initPassport);
+    runIf("doc-crop", "doc-crop", initDocCrop);
+    runIf("photo-ocr", "photo-ocr", initOcr);
+    runIf("doc-scan-text-size", "doc-scan-text-size", initDocScanTextSize);
+    runIf("kb", "kb", initKb);
+    runIf("signature", "signature", initSignature);
+    runIf("joiner", "joiner", initJoiner);
+    runIf("doc-scan", "document-scanner", initDocScan);
+    runIf("pdf", "image-to-pdf", initImageToPdf);
+    runIf("pdfcompress", "pdf-compress", initPdfCompress);
+    runIf("compress", "compressor", initCompressor);
+    runIf("marks", "marks", initMarks);
+    runIf("filetools", "file-tools", initFileTools);
+    runIf("converter", "converter", initConverter);
+    runIf("receipt", "receipt", initReceipt);
     run("app-shell", initAppShell);
   })();
 

@@ -1,5 +1,6 @@
 import {
   $,
+  chipGroup,
   ctx2d,
   downloadBlob,
   fmtSize,
@@ -38,6 +39,7 @@ const PAPER_LABELS: Record<string, string> = {
 };
 
 export function initDocScan(): void {
+  if (!document.getElementById("doc-scan")) return;
   const ds: DocScanState = {
     img: null,
     file: null,
@@ -48,12 +50,13 @@ export function initDocScan(): void {
     outCanvas: null,
   };
 
-  const modeSel = input("dsMode");
-  ds.mode = (modeSel.value as DocScanState["mode"]) || "bw";
-  modeSel.addEventListener("change", () => {
-    ds.mode = modeSel.value as DocScanState["mode"];
+  ds.mode = (chipGroup("dsMode", (v) => {
+    ds.mode = (v as DocScanState["mode"]) || "bw";
+    $("dsMode")
+      .querySelectorAll<HTMLElement>(".chip")
+      .forEach((ch) => ch.classList.toggle("saf", ch.getAttribute("data-v") === ds.mode));
     renderOut();
-  });
+  }) as DocScanState["mode"]) || "bw";
 
   const paperSel = input("dsPaper");
   ds.paper = paperSel.value || "a4";
@@ -76,6 +79,7 @@ export function initDocScan(): void {
     }
     loadImg(f)
       .then((r) => {
+        if (ds.objectUrl) URL.revokeObjectURL(ds.objectUrl);
         ds.img = r.img;
         ds.file = f;
         ds.objectUrl = r.url;
@@ -198,13 +202,6 @@ export function initDocScan(): void {
     const pw = Math.round(paper.w * MM);
     const ph = Math.round(paper.h * MM);
 
-    const pageCv = document.createElement("canvas");
-    pageCv.width = pw;
-    pageCv.height = ph;
-    const pctx = ctx2d(pageCv);
-    pctx.fillStyle = "#ffffff";
-    pctx.fillRect(0, 0, pw, ph);
-
     const margin = 8 * MM;
     const aw = pw - 2 * margin;
     const ah = ph - 2 * margin;
@@ -214,18 +211,22 @@ export function initDocScan(): void {
     const dx = (pw - dw) / 2;
     const dy = (ph - dh) / 2;
 
-    pctx.drawImage(cv, dx, dy, dw, dh);
-
-    ($("dsPageOut") as HTMLCanvasElement).width = pw;
-    ($("dsPageOut") as HTMLCanvasElement).height = ph;
-    const pageCtx = ctx2d($("dsPageOut") as HTMLCanvasElement);
+    const pageOut = $("dsPageOut") as HTMLCanvasElement;
+    pageOut.width = pw;
+    pageOut.height = ph;
+    const pageCtx = ctx2d(pageOut);
     pageCtx.fillStyle = "#ffffff";
     pageCtx.fillRect(0, 0, pw, ph);
     pageCtx.drawImage(cv, dx, dy, dw, dh);
 
+    const pageTitle = document.getElementById("dsPageTitle");
+    if (pageTitle) pageTitle.textContent = `Page preview at ${DPI} DPI`;
+
+    const modeKey =
+      ds.mode === "color" ? "dsModeColour" : ds.mode === "grey" ? "dsModeGrey" : "dsModeBw";
     setHTML(
       "dsStat",
-      `<span>${T("dsScanDone")}</span><span class='good'>${PAPER_LABELS[ds.paper]}</span><span>${DPI} DPI · ${pw}×${ph} px</span><span>${T("dsMode" + ds.mode.charAt(0).toUpperCase() + ds.mode.slice(1))}</span>`
+      `<span>${T("dsScanDone")}</span><span class='good'>${PAPER_LABELS[ds.paper]}</span><span>${DPI} DPI · ${pw}×${ph} px</span><span>${T(modeKey)}</span>`
     );
   }
 
@@ -303,10 +304,6 @@ export function initDocScan(): void {
       return;
     }
     const paper = PAPER_SIZES_MM[ds.paper] || PAPER_SIZES_MM.a4;
-    const DPI = ds.quality;
-    const MM = DPI / 25.4;
-    const pw = Math.round(paper.w * MM);
-    const ph = Math.round(paper.h * MM);
     printWin.document.write(`
       <!DOCTYPE html>
       <html>

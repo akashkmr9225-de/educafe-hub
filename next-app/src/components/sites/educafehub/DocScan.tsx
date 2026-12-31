@@ -84,7 +84,7 @@ export function DocScanTool() {
                 height={800}
                 style={{ maxHeight: 400, width: "auto", maxWidth: "100%" }}
               />
-              <h3 style={{ marginTop: 16 }}>Page preview at 300 DPI</h3>
+              <h3 id="dsPageTitle" style={{ marginTop: 16 }}>Page preview at 300 DPI</h3>
               <canvas
                 id="dsPageOut"
                 width={2480}
@@ -110,6 +110,3 @@ export function DocScanTool() {
     </section>
   );
 }
-
-// Helper to get paper label for preview title (will be updated by runtime)
-const dsPaperLabel = "A4";

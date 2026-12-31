@@ -229,9 +229,12 @@ export function initPassport(): void {
   input("ppZoom").addEventListener("input", renderPP);
   input("ppY").addEventListener("input", renderPP);
 
+  let ppDropUrl = "";
   wireDrop("ppDrop", "ppFile", (f) => {
     loadImg(f)
       .then(async (r) => {
+        if (ppDropUrl) URL.revokeObjectURL(ppDropUrl);
+        ppDropUrl = r.url;
         pp.img = r.img;
         pp.file = f;
         pp.bgRemoved = false;
@@ -370,20 +373,18 @@ export function initPassport(): void {
       "ppStat",
       `<span>${T("ppSheetWord").replace("{paper}", paperLabel)}</span><span class='good'>${T("bkPhotosN").replace("{n}", String(copies))}</span><span>${pp.wmm}×${pp.hmm} mm · ${DPI} DPI · ${W}×${H} px</span><span>${typeLabel}</span>${pp.quality > DPI ? `<span>${T("ppQualityCapped")}</span>` : ""}${pp.copies > L.cap ? `<span>${T("ppMaxFit").replace("{cap}", String(L.cap)).replace("{paper}", paperLabel)}</span>` : ""}`,
     );
+    const copiesInputEl = input("ppCopiesInput");
+    copiesInputEl.max = String(L.cap);
+    const note = $("ppCopiesNote");
+    note.textContent = T("ppMaxFit").replace("{cap}", String(L.cap)).replace("{paper}", paperLabel);
     if (pp.copies > L.cap) {
-      const copiesInput = input("ppCopiesInput");
-      copiesInput.max = String(L.cap);
       setMsg(
         "ppMsg",
         T("ppCapNote").replace("{cap}", String(L.cap)).replace("{paper}", paperLabel).replace("{cap}", String(L.cap)),
         "warn",
       );
-      const note = $("ppCopiesNote");
-      note.textContent = T("ppMaxFit").replace("{cap}", String(L.cap)).replace("{paper}", paperLabel);
     } else if (pp.img) {
       $("ppMsg").textContent = "";
-      const note = $("ppCopiesNote");
-      note.textContent = T("ppMaxFit").replace("{cap}", String(L.cap)).replace("{paper}", paperLabel);
     }
   }
 
@@ -494,6 +495,7 @@ export function initPassport(): void {
       ctx.fillStyle = fill;
       ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.drawImage(r.img, 0, 0);
+      URL.revokeObjectURL(r.url);
       const flat = await kbEncode(cv, "image/png", 1);
       const r2 = await loadImg(flat);
       pp.img = r2.img;
@@ -548,9 +550,12 @@ interface BulkState {
   xlMap: Map<string, string>;
 }
 
+const ppBulkInited = new WeakSet<HTMLElement>();
+
 export function initPassportBulk(): void {
-  if ((window as any).ppBulkInited) return;
-  (window as any).ppBulkInited = true;
+  const bulkPanelEl = document.getElementById("ppBulkPanel");
+  if (!bulkPanelEl || ppBulkInited.has(bulkPanelEl)) return;
+  ppBulkInited.add(bulkPanelEl);
 
   const pb: BulkState = {
     items: [],
@@ -721,11 +726,17 @@ export function initPassportBulk(): void {
   }
 
   function showPage(pageIdx: number): void {
-    if (pb.sheets.length === 0) return;
-    pb.currentPage = Math.max(0, Math.min(pageIdx, pb.sheets.length - 1));
-    const cv = pb.sheets[pb.currentPage];
     const targetCv = canvas("ppBulkCanvas");
     const targetCtx = ctx2d(targetCv);
+    if (pb.sheets.length === 0) {
+      pb.currentPage = 0;
+      targetCtx.clearRect(0, 0, targetCv.width, targetCv.height);
+      $("ppBulkStat").textContent = "";
+      $("ppBulkPageInfo").textContent = "";
+      return;
+    }
+    pb.currentPage = Math.max(0, Math.min(pageIdx, pb.sheets.length - 1));
+    const cv = pb.sheets[pb.currentPage];
     targetCv.width = cv.width;
     targetCv.height = cv.height;
     targetCtx.drawImage(cv, 0, 0);
@@ -1019,11 +1030,12 @@ export function initPassportBulk(): void {
       pb.xlMap.clear();
       const entries: { file: string; name: string; used: boolean }[] = [];
       rows.slice(1).forEach((r) => {
-        const file = String(r[0] ?? "").trim();
+        const rawFile = String(r[0] ?? "").trim();
+        const fileKey = rawFile.replace(/\.[^.]+$/, "").toLowerCase();
         const name = String(r[1] ?? "").trim();
         if (name) {
-          entries.push({ file, name, used: false });
-          if (file) pb.xlMap.set(file.toLowerCase(), name);
+          entries.push({ file: fileKey, name, used: false });
+          if (fileKey) pb.xlMap.set(fileKey, name);
         }
       });
       let matched = 0;
@@ -1032,7 +1044,7 @@ export function initPassportBulk(): void {
         if (hit) {
           it.name = hit;
           matched++;
-          const e = entries.find((x) => !x.used && x.file.toLowerCase() === it.origName.toLowerCase());
+          const e = entries.find((x) => !x.used && x.file === it.origName.toLowerCase());
           if (e) e.used = true;
         }
       });
@@ -1143,21 +1155,19 @@ async function kbFitToTargetKB(
 ): Promise<{ blob: Blob; fittedByDims: boolean }> {
   if (format === "png") {
     const target = targetKB * 1024;
-    let cur = cv;
-    let best = await kbEncode(cur, "image/png", 1);
+    let best = await kbEncode(cv, "image/png", 1);
     if (best.size <= target) return { blob: best, fittedByDims: false };
     let fittedByDims = false;
     let scale = 0.9;
     while (scale >= 0.1) {
       const c2 = document.createElement("canvas");
-      c2.width = Math.max(1, Math.round(cur.width * scale));
-      c2.height = Math.max(1, Math.round(cur.height * scale));
-      ctx2d(c2).drawImage(cur, 0, 0, c2.width, c2.height);
+      c2.width = Math.max(1, Math.round(cv.width * scale));
+      c2.height = Math.max(1, Math.round(cv.height * scale));
+      ctx2d(c2).drawImage(cv, 0, 0, c2.width, c2.height);
       best = await kbEncode(c2, "image/png", 1);
-      cur = c2;
       fittedByDims = true;
       if (best.size <= target) break;
-      scale -= 0.1;
+      scale = Math.round((scale - 0.1) * 10) / 10;
     }
     return { blob: best, fittedByDims };
   }
@@ -1259,6 +1269,7 @@ async function kbMakeZip(files: { name: string; blob: Blob }[]): Promise<Blob> {
 export function initKb(): void {
   const kb: KbState = { img: null, file: null, target: 50, mode: "exact", format: "jpg" };
   let kbTimer: ReturnType<typeof setTimeout> | null = null;
+  let kbPrevUrl = "";
 
   function kbTargetKB(): number {
     const unit = input("kbTargetUnit").value;
@@ -1359,7 +1370,9 @@ export function initKb(): void {
       fittedByDims = r.fittedByDims;
       ok = blob.size <= target * 1024;
     }
+    if (kbPrevUrl) URL.revokeObjectURL(kbPrevUrl);
     const url = URL.createObjectURL(blob);
+    kbPrevUrl = url;
     ($("kbImg") as HTMLImageElement).src = url;
     $("kbPreview").classList.add("show");
     setHTML(
@@ -1636,6 +1649,7 @@ export function initSignature(): void {
     return `(${v < 160 ? T("sgLevelLight") : v < 215 ? T("sgLevelMedium") : T("sgLevelStrong")} · ${v})`;
   }
   let sgTimer: ReturnType<typeof setTimeout> | null = null;
+  let sgPrevUrl = "";
   function scheduleSgRender(): void {
     if (!sg.img) return;
     if (sgTimer) clearTimeout(sgTimer);
@@ -1687,7 +1701,9 @@ export function initSignature(): void {
       ctx.drawImage(cleaned, (tw - dw) / 2, (thh - dh) / 2, dw, dh);
     }
     const blob = await c2b(out, 0.92);
+    if (sgPrevUrl) URL.revokeObjectURL(sgPrevUrl);
     const url = URL.createObjectURL(blob);
+    sgPrevUrl = url;
     ($("sgImg") as HTMLImageElement).src = url;
     $("sgPreview").classList.add("show");
     setHTML("sgStat", `<span class='good'>${fmtKB(blob.size)}</span><span>${out.width}×${out.height} px</span>`);
@@ -1818,6 +1834,7 @@ export function initJoiner(): void {
         setMsg("jnMsg", T("fileNotImage"), "warn");
       });
   });
+  let jnPrevUrl = "";
   input("jnGo").addEventListener("click", async () => {
     if (!jn.photo || !jn.sign) return;
     const signC = cleanSignatureLocal(jn.sign, parseInt(input("jnTh").value, 10) || 205);
@@ -1856,7 +1873,9 @@ export function initJoiner(): void {
     }
     const kbLim = parseInt(input("jnKb").value, 10);
     const blob = kbLim > 0 ? await toTargetKB(out, kbLim) : await c2b(out, 0.92);
+    if (jnPrevUrl) URL.revokeObjectURL(jnPrevUrl);
     const url = URL.createObjectURL(blob);
+    jnPrevUrl = url;
     ($("jnImg") as HTMLImageElement).src = url;
     $("jnPreview").classList.add("show");
     setHTML("jnStat", `<span class='good'>${fmtKB(blob.size)}</span><span>${out.width}×${out.height} px</span>`);
@@ -1893,6 +1912,7 @@ export function initCompressor(): void {
     cpRender();
   });
   let cpTimer: ReturnType<typeof setTimeout> | null = null;
+  let cpPrevUrl = "";
   function cpRender(): void {
     if (!cp.img) return;
     if (cpTimer) clearTimeout(cpTimer);
@@ -1904,17 +1924,18 @@ export function initCompressor(): void {
       const cv = document.createElement("canvas");
       cv.width = Math.round(img.naturalWidth * sc);
       cv.height = Math.round(img.naturalHeight * sc);
-      ctx2d(cv).drawImage(img, 0, 0, cv.width, cv.height);
       const q = parseInt(input("cpQ").value, 10) / 100;
       const fmt = input("cpFormat") ? input("cpFormat").value : "jpg";
-      const cx = cv.getContext("2d") as CanvasRenderingContext2D;
+      const cx = ctx2d(cv);
       if (fmt === "jpg") {
         cx.fillStyle = "#ffffff";
         cx.fillRect(0, 0, cv.width, cv.height);
-        cx.drawImage(img, 0, 0, cv.width, cv.height);
       }
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
       const blob = fmt === "png" ? await kbEncode(cv, "image/png", 1) : await c2b(cv, q);
+      if (cpPrevUrl) URL.revokeObjectURL(cpPrevUrl);
       const url = URL.createObjectURL(blob);
+      cpPrevUrl = url;
       ($("cpImg") as HTMLImageElement).src = url;
       $("cpPreview").classList.add("show");
       const saved = cp.file ? Math.round((1 - blob.size / cp.file.size) * 100) : 0;

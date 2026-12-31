@@ -25,7 +25,10 @@ export function initImageToPdf(): void {
   selGroup("pdfSize", (v) => {
     pdf.size = v;
   });
+  let thumbUrls: string[] = [];
   function renderPdfThumbs(): void {
+    thumbUrls.forEach((u) => URL.revokeObjectURL(u));
+    thumbUrls = [];
     $("pdfName").textContent = pdf.files.length
       ? T("pdfSelPhotos").replace("{n}", String(pdf.files.length))
       : "";
@@ -38,7 +41,9 @@ export function initImageToPdf(): void {
       const wrap = document.createElement("div");
       wrap.style.cssText = "position:relative;width:74px;height:74px;flex:none";
       const im = document.createElement("img");
-      im.src = URL.createObjectURL(f);
+      const thumbUrl = URL.createObjectURL(f);
+      thumbUrls.push(thumbUrl);
+      im.src = thumbUrl;
       im.alt = f.name;
       im.title = f.name;
       im.style.cssText =
@@ -127,8 +132,7 @@ export function initImageToPdf(): void {
             : pdf.size === "4x6"
               ? [101.6, 152.4]
               : "a4";
-        const orient =
-          pdf.size !== "fit" && img.naturalWidth > img.naturalHeight ? "landscape" : "portrait";
+        const orient = img.naturalWidth > img.naturalHeight ? "landscape" : "portrait";
         if (!doc) doc = new JsPDF({ unit: "mm", format: fmt, orientation: orient });
         else doc.addPage(fmt, orient);
         const pw = doc.internal.pageSize.getWidth();
@@ -183,6 +187,7 @@ interface PdfCompressState {
 }
 
 export function initPdfCompress(): void {
+  let pcPrevUrl = "";
   const pc: PdfCompressState = { file: null, level: "med" };
   function pcShowStat(): void {
     if (!pc.file) return;
@@ -254,7 +259,9 @@ export function initPdfCompress(): void {
       }
       if (!out) throw new Error("PDF init failed");
       const blob = out.output("blob");
+      if (pcPrevUrl) URL.revokeObjectURL(pcPrevUrl);
       const url = URL.createObjectURL(blob);
+      pcPrevUrl = url;
       const dl = $("pcDownload") as HTMLAnchorElement;
       dl.href = url;
       dl.setAttribute("download", pc.file.name.replace(/\.pdf$/i, "") + "-compressed-" + Date.now().toString(36) + ".pdf");
@@ -383,19 +390,26 @@ export function initFileTools(): void {
   selGroup("fiFmt", (v) => {
     fi.fmt = v;
   });
+  let fiPrevUrl = "";
   wireDrop("fiDrop", "fiFile", (f) => {
     fi.file = f;
-    loadImg(f).then((r) => {
-      fi.img = r.img;
-      fi.rot = 0;
-      fi.flipH = 1;
-      fi.flipV = 1;
-      $("fiName").textContent = `✔ ${f.name} · ${fmtKB(f.size)}`;
-      input("fiW").value = String(r.img.naturalWidth);
-      input("fiH").value = String(r.img.naturalHeight);
-      (input("fiGo") as HTMLButtonElement).disabled = false;
-      fiRender();
-    });
+    loadImg(f)
+      .then((r) => {
+        fi.img = r.img;
+        fi.rot = 0;
+        fi.flipH = 1;
+        fi.flipV = 1;
+        $("fiName").textContent = `✔ ${f.name} · ${fmtKB(f.size)}`;
+        input("fiW").value = String(r.img.naturalWidth);
+        input("fiH").value = String(r.img.naturalHeight);
+        (input("fiGo") as HTMLButtonElement).disabled = false;
+        $("fiMsg").textContent = "";
+        fiRender();
+      })
+      .catch(() => {
+        fi.img = null;
+        setMsg("fiMsg", T("fileNotImage"), "warn");
+      });
   });
   $("fiRotL").addEventListener("click", () => {
     fi.rot = (fi.rot + 270) % 360;
@@ -442,7 +456,9 @@ export function initFileTools(): void {
     ctx.drawImage(fi.img, -w / 2, -h / 2, w, h);
     const blob = await new Promise<Blob | null>((res) => cv.toBlob(res, fi.fmt, 0.92));
     if (!blob) return;
+    if (fiPrevUrl) URL.revokeObjectURL(fiPrevUrl);
     const url = URL.createObjectURL(blob);
+    fiPrevUrl = url;
     ($("fiImg") as HTMLImageElement).src = url;
     $("fiPreview").classList.add("show");
     setHTML(
@@ -482,11 +498,11 @@ export function initFileTools(): void {
     ftUpdate();
   });
   $("ftDedup").addEventListener("click", () => {
-    const seen: Record<string, number> = {};
+    const seen = new Set<string>();
     const out: string[] = [];
     ftTa.value.split(/\n/).forEach((l) => {
-      if (!seen[l]) {
-        seen[l] = 1;
+      if (!seen.has(l)) {
+        seen.add(l);
         out.push(l);
       }
     });
@@ -495,11 +511,14 @@ export function initFileTools(): void {
     $("ftMsg").textContent = T("ftDup");
   });
   $("ftCopy").addEventListener("click", () => {
-    ftTa.select();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      void navigator.clipboard.writeText(ftTa.value);
-    } else {
+    const fallback = () => {
+      ftTa.select();
       document.execCommand("copy");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      void navigator.clipboard.writeText(ftTa.value).catch(fallback);
+    } else {
+      fallback();
     }
     $("ftMsg").textContent = T("ftCopyDone");
   });
@@ -512,6 +531,7 @@ interface ConverterState {
 }
 
 export function initConverter(): void {
+  let fcPrevUrl = "";
   const fc: ConverterState = { img: null, file: null, fmt: "image/jpeg" };
   selGroup("fcFmt", (v) => {
     fc.fmt = v;
@@ -543,7 +563,9 @@ export function initConverter(): void {
     cv.toBlob(
       (blob) => {
         if (!blob) return;
+        if (fcPrevUrl) URL.revokeObjectURL(fcPrevUrl);
         const url = URL.createObjectURL(blob);
+        fcPrevUrl = url;
         const ext = fc.fmt === "image/png" ? "png" : fc.fmt === "image/webp" ? "webp" : "jpg";
         ($("fcImg") as HTMLImageElement).src = url;
         $("fcPreview").classList.add("show");

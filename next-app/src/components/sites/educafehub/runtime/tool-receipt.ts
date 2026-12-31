@@ -104,7 +104,7 @@ export function initReceipt(): void {
       ta.remove();
     }
     msg.textContent = ok ? T("rcCopied") : "";
-    msg.className = "msg good";
+    msg.className = ok ? "msg good" : "msg warn";
     if (ok) pulse(this);
   });
 
@@ -128,10 +128,10 @@ export function initReceipt(): void {
     cx.fillStyle = "#152420";
     cx.textAlign = "center";
     cx.font = "800 31px 'Bricolage Grotesque','Public Sans',sans-serif";
-    cx.fillText(input("rcShop").value || "EduCafe Hub", W / 2, 56);
+    cx.fillText(input("rcShop").value || "EduCafe Hub", W / 2, 56, W - 2 * pad);
     cx.font = "500 15px 'Public Sans',sans-serif";
     cx.fillStyle = "#50625a";
-    cx.fillText("EduCafe Hub · educafehub.com", W / 2, 84);
+    cx.fillText("EduCafe Hub · educafehub.pages.dev", W / 2, 84);
     cx.strokeStyle = "#d3ddd5";
     cx.lineWidth = 2;
     cx.beginPath();
@@ -147,7 +147,7 @@ export function initReceipt(): void {
     cx.textAlign = "left";
     let y = 162;
     if (input("rcCust").value.trim()) {
-      cx.fillText(`${T("rcFor")}: ${input("rcCust").value.trim()}`, pad, y);
+      cx.fillText(`${T("rcFor")}: ${input("rcCust").value.trim()}`, pad, y, W - 2 * pad);
       y += 30;
     }
     cx.beginPath();
@@ -156,9 +156,10 @@ export function initReceipt(): void {
     cx.stroke();
     cx.font = "500 17px 'Public Sans',sans-serif";
     items.forEach((i) => {
-      cx.fillText(i.n, pad, y + 12);
+      const amtText = `₹${i.a}`;
+      cx.fillText(i.n, pad, y + 12, W - 2 * pad - cx.measureText(amtText).width - 16);
       cx.textAlign = "right";
-      cx.fillText(`₹${i.a}`, W - pad, y + 12);
+      cx.fillText(amtText, W - pad, y + 12);
       cx.textAlign = "left";
       y += 36;
     });

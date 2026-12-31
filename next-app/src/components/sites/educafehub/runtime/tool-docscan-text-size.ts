@@ -81,7 +81,7 @@ function applyGrey(cv: HTMLCanvasElement): void {
 }
 
 export function initDocScanTextSize(): void {
-  if (!document.getElementById("dsDrop")) return;
+  if (!document.getElementById("doc-scan-text-size")) return;
 
   let pages: Page[] = [emptyPage()];
   let active = 0; // 0 = front side, 1 = back side

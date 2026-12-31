@@ -37,6 +37,7 @@ declare global {
 export function initOcr(): void {
   if (!document.getElementById("ocrDrop")) return;
   let file: File | null = null;
+  let dropUrl = "";
   let lang = "eng";
   let busy = false;
 
@@ -66,6 +67,8 @@ export function initOcr(): void {
     setHTML("ocrName", "📄 " + f.name);
     loadImg(f)
       .then((r) => {
+        if (dropUrl) URL.revokeObjectURL(dropUrl);
+        dropUrl = r.url;
         ($("ocrDropImg") as HTMLImageElement).src = r.url;
         $("ocrDrop").classList.add("hasimg");
       })

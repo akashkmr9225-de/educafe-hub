@@ -50,27 +50,38 @@ export function initMarks(): void {
     $("mkResult").style.display = "block";
   });
   onLangChange(() => {
-    if ($("mkResult").style.display !== "none") ($("mkGo") as HTMLButtonElement).click();
+    const res = document.getElementById("mkResult");
+    if (res && res.style.display !== "none") ($("mkGo") as HTMLButtonElement).click();
   });
 
   let cgLock = false;
   input("cgpaIn").addEventListener("input", function (this: HTMLInputElement) {
     if (cgLock) return;
     cgLock = true;
-    const v = parseFloat(this.value);
-    if (!isNaN(v) && v >= 0 && v <= 10) {
-      input("pctIn").value = (v * 9.5).toFixed(1);
-      $("cgpaOut").textContent = `CGPA ${v} = ${(v * 9.5).toFixed(1)}%`;
+    if (this.value.trim() === "") {
+      input("pctIn").value = "";
+      $("cgpaOut").textContent = T("cgpaHint");
+    } else {
+      const v = parseFloat(this.value);
+      if (!isNaN(v) && v >= 0 && v <= 10) {
+        input("pctIn").value = (v * 9.5).toFixed(1);
+        $("cgpaOut").textContent = `CGPA ${v} = ${(v * 9.5).toFixed(1)}%`;
+      }
     }
     cgLock = false;
   });
   input("pctIn").addEventListener("input", function (this: HTMLInputElement) {
     if (cgLock) return;
     cgLock = true;
-    const v = parseFloat(this.value);
-    if (!isNaN(v) && v >= 0 && v <= 100) {
-      input("cgpaIn").value = (v / 9.5).toFixed(2);
-      $("cgpaOut").textContent = `${v}% = CGPA ${(v / 9.5).toFixed(2)}`;
+    if (this.value.trim() === "") {
+      input("cgpaIn").value = "";
+      $("cgpaOut").textContent = T("cgpaHint");
+    } else {
+      const v = parseFloat(this.value);
+      if (!isNaN(v) && v >= 0 && v <= 100) {
+        input("cgpaIn").value = (v / 9.5).toFixed(2);
+        $("cgpaOut").textContent = `${v}% = CGPA ${(v / 9.5).toFixed(2)}`;
+      }
     }
     cgLock = false;
   });

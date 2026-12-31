@@ -817,7 +817,18 @@
     "dsFaq3Q": "Front and back in one file?",
     "dsFaq3A": "Yes — Add back side, then Download PDF: two pages, or both on one A4 sheet for printing.",
     "dsFaq4Q": "Hindi text reading?",
-    "dsFaq4A": "Yes, English + Hindi together. Printed text only — always check numbers before using them."
+    "dsFaq4A": "Yes, English + Hindi together. Printed text only — always check numbers before using them.",
+    "dsModeBw": "B&W Scan",
+    "dsBadType": "Please choose a JPG or PNG photo.",
+    "dsScanDone": "✔ Scan ready",
+    "dsJpgDone": "✔ Scanned JPG downloaded ({size}).",
+    "dsPdfDone": "✔ Scanned PDF downloaded ({size}).",
+    "dsPrintNeedScan": "Upload a photo first to print the scan.",
+    "dsPrintBlocked": "Pop-up was blocked — allow pop-ups for this site and click Print again.",
+    "dsPrintTitle": "Document Scan Print",
+    "dsPrintAlt": "Scanned document",
+    "dsPrintHint": "Choose Actual size / 100% in printer settings.",
+    "dsPrintSent": "✔ Opened print preview."
   },
   "hi": {
     "navCapacity": "🛡️ क्षमता और स्थिति",
@@ -1637,6 +1648,17 @@
     "dsFaq3Q": "आगे-पीछे दोनों एक फ़ाइल में?",
     "dsFaq3A": "हाँ — पिछला हिस्सा जोड़ें, फिर PDF डाउनलोड करें: दो पेज, या प्रिंट के लिए दोनों एक A4 शीट पर।",
     "dsFaq4Q": "हिंदी टेक्स्ट पढ़ेगा?",
-    "dsFaq4A": "हाँ, अंग्रेज़ी + हिंदी साथ में। सिर्फ़ छपा टेक्स्ट — इस्तेमाल से पहले नंबर हमेशा जाँच लें।"
+    "dsFaq4A": "हाँ, अंग्रेज़ी + हिंदी साथ में। सिर्फ़ छपा टेक्स्ट — इस्तेमाल से पहले नंबर हमेशा जाँच लें।",
+    "dsModeBw": "ब्लैक-व्हाइट स्कैन",
+    "dsBadType": "कृपया JPG या PNG फ़ोटो चुनें।",
+    "dsScanDone": "✔ स्कैन तैयार",
+    "dsJpgDone": "✔ स्कैन की गई JPG डाउनलोड हो गई ({size})।",
+    "dsPdfDone": "✔ स्कैन की गई PDF डाउनलोड हो गई ({size})।",
+    "dsPrintNeedScan": "प्रिंट करने के लिए पहले फ़ोटो अपलोड करें।",
+    "dsPrintBlocked": "पॉप-अप ब्लॉक हो गया — इस साइट के लिए पॉप-अप चालू करके फिर प्रिंट दबाएँ।",
+    "dsPrintTitle": "दस्तावेज़ स्कैन प्रिंट",
+    "dsPrintAlt": "स्कैन किया दस्तावेज़",
+    "dsPrintHint": "प्रिंटर सेटिंग में Actual size / 100% चुनें।",
+    "dsPrintSent": "✔ प्रिंट प्रीव्यू खुल गया।"
   }
 }

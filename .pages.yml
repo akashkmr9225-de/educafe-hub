@@ -215,6 +215,12 @@ content:
             fields:
               - { name: en, label: En, type: string }
               - { name: hi, label: Hi, type: string }
+          - name: eyebrow
+            label: Hero Eyebrow
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
           - name: heroTitle
             label: Hero Title
             type: object
@@ -227,6 +233,74 @@ content:
             fields:
               - { name: en, label: En, type: text }
               - { name: hi, label: Hi, type: text }
+          - name: heroChecks
+            label: Hero Check Items
+            type: object
+            list: true
+            fields:
+              - { name: id, label: ID, type: string }
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: previewHeader
+            label: Preview Header
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: previewPassportTitle
+            label: Preview Passport Title
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: previewPassportMeta
+            label: Preview Passport Spec
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: previewKbTitle
+            label: Preview Exact KB Title
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: previewKbMeta
+            label: Preview Exact KB Spec
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: previewSignTitle
+            label: Preview Signature Title
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: previewSignMeta
+            label: Preview Signature Spec
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: previewPdfTitle
+            label: Preview PDF Title
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: previewPdfMeta
+            label: Preview PDF Spec
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: schoolTag
+            label: School Tag
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
           - name: schoolTitle
             label: School Title
             type: object
@@ -239,8 +313,22 @@ content:
             fields:
               - { name: en, label: En, type: text }
               - { name: hi, label: Hi, type: text }
+          - name: schoolPoints
+            label: School Points
+            type: object
+            list: true
+            fields:
+              - { name: id, label: ID, type: string }
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
           - name: schoolCta
             label: School Button
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: cafeTag
+            label: Cyber Cafe Tag
             type: object
             fields:
               - { name: en, label: En, type: string }
@@ -257,8 +345,34 @@ content:
             fields:
               - { name: en, label: En, type: text }
               - { name: hi, label: Hi, type: text }
+          - name: cafePoints
+            label: Cyber Cafe Points
+            type: object
+            list: true
+            fields:
+              - { name: id, label: ID, type: string }
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
           - name: cafeCta
             label: Cyber Cafe Button
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: filterAll
+            label: Filter All Label
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: filterAria
+            label: Filter Aria Label
+            type: object
+            fields:
+              - { name: en, label: En, type: string }
+              - { name: hi, label: Hi, type: string }
+          - name: faqSubtitle
+            label: FAQ Subtitle
             type: object
             fields:
               - { name: en, label: En, type: string }

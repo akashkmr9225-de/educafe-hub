@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUpRight,
   Calculator,
   Camera,
   Crop,
@@ -19,6 +20,7 @@ import {
   ScanLine,
   ScanText,
   Search,
+  Wrench,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -27,10 +29,9 @@ import { TOOLS, type Tool } from "@/data/tool-registry";
 
 type GroupKey = "photo" | "docs" | "pdf" | "office" | "other";
 
-const TOOL_GROUPS: { key: GroupKey; tone: "teal" | "saffron"; cols: 2 | 3; slugs: string[] }[] = [
+const TOOL_GROUPS: { key: GroupKey; cols: 2 | 3; slugs: string[] }[] = [
   {
     key: "photo",
-    tone: "teal",
     cols: 3,
     slugs: [
       "passport-photo",
@@ -42,7 +43,6 @@ const TOOL_GROUPS: { key: GroupKey; tone: "teal" | "saffron"; cols: 2 | 3; slugs
   },
   {
     key: "docs",
-    tone: "saffron",
     cols: 2,
     slugs: [
       "document-scan-text-size",
@@ -53,13 +53,11 @@ const TOOL_GROUPS: { key: GroupKey; tone: "teal" | "saffron"; cols: 2 | 3; slugs
   },
   {
     key: "pdf",
-    tone: "teal",
     cols: 2,
     slugs: ["image-to-pdf", "pdf-compress", "file-converter", "file-tools"],
   },
   {
     key: "office",
-    tone: "saffron",
     cols: 2,
     slugs: ["receipt-bill-maker", "marks-percentage-calculator"],
   },
@@ -81,6 +79,14 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   "file-tools": FolderCog,
   "receipt-bill-maker": Receipt,
   "marks-percentage-calculator": Calculator,
+};
+
+const GROUP_ICONS: Record<GroupKey, LucideIcon> = {
+  photo: Camera,
+  docs: ScanLine,
+  pdf: FileImage,
+  office: Receipt,
+  other: Wrench,
 };
 
 const SEARCH_ALIASES: Record<string, string> = {
@@ -108,6 +114,7 @@ const TOOL_NOTES = site.home.toolNotes as Partial<Record<string, { en: string; h
 
 export function HomeTools() {
   const [query, setQuery] = useState("");
+  const [activeGroup, setActiveGroup] = useState<"all" | GroupKey>("all");
   const [hadQuery, setHadQuery] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -120,41 +127,46 @@ export function HomeTools() {
       ...TOOL_GROUPS,
       {
         key: "other" as const,
-        tone: "teal" as const,
         cols: 2 as const,
         slugs: UNGROUPED_TOOLS.map((t) => t.slug),
       },
     ];
   }, []);
 
-  const filteredGroups = useMemo(() => {
-    return groupsWithFallback
-      .map((group) => {
-        const items = group.slugs
-          .map((slug) => TOOL_MAP.get(slug))
-          .filter((tool): tool is Tool => Boolean(tool))
-          .filter((tool) => {
-            if (!tokens.length) return true;
-            const note = TOOL_NOTES[tool.slug];
-            const haystack = [
-              tool.nameEn,
-              tool.nameHi,
-              tool.titleEn,
-              tool.titleHi,
-              tool.descriptionEn,
-              tool.descriptionHi,
-              note?.en ?? "",
-              note?.hi ?? "",
-              SEARCH_ALIASES[tool.slug] ?? "",
-            ]
-              .join(" ")
-              .toLowerCase();
-            return tokens.every((tok) => haystack.includes(tok));
-          });
-        return { ...group, items };
-      })
-      .filter((group) => group.items.length > 0);
+  const searchMatchedGroups = useMemo(() => {
+    return groupsWithFallback.map((group) => {
+      const items = group.slugs
+        .map((slug) => TOOL_MAP.get(slug))
+        .filter((tool): tool is Tool => Boolean(tool))
+        .filter((tool) => {
+          if (!tokens.length) return true;
+          const note = TOOL_NOTES[tool.slug];
+          const haystack = [
+            tool.nameEn,
+            tool.nameHi,
+            tool.titleEn,
+            tool.titleHi,
+            tool.descriptionEn,
+            tool.descriptionHi,
+            note?.en ?? "",
+            note?.hi ?? "",
+            SEARCH_ALIASES[tool.slug] ?? "",
+          ]
+            .join(" ")
+            .toLowerCase();
+          return tokens.every((tok) => haystack.includes(tok));
+        });
+      return { ...group, items };
+    });
   }, [tokens, groupsWithFallback]);
+
+  const totalSearchMatches = searchMatchedGroups.reduce((sum, g) => sum + g.items.length, 0);
+
+  const filteredGroups = useMemo(() => {
+    return searchMatchedGroups.filter(
+      (group) => (activeGroup === "all" || group.key === activeGroup) && group.items.length > 0,
+    );
+  }, [searchMatchedGroups, activeGroup]);
 
   const matchCount = filteredGroups.reduce((sum, g) => sum + g.items.length, 0);
 
@@ -163,23 +175,36 @@ export function HomeTools() {
     setQuery(val);
   };
 
-  const handleClear = () => {
+  const handleClearQuery = () => {
     setQuery("");
     inputRef.current?.focus();
   };
+
+  const handleResetAll = () => {
+    setQuery("");
+    setActiveGroup("all");
+    inputRef.current?.focus();
+  };
+
+  const hasFilter = Boolean(q) || activeGroup !== "all";
 
   return (
     <section id="tools" className="home-section home-tools" aria-labelledby="home-tools-heading">
       <div className="home-tools-top">
         <div>
-          <h2 id="home-tools-heading" className="home-h2">
-            <span className="en-only">
-              {site.home.toolsTitle.en} ({TOOLS.length})
+          <div className="home-section-head">
+            <span className="home-section-ic" aria-hidden="true">
+              <Wrench size={20} strokeWidth={1.9} />
             </span>
-            <span className="hi-only">
-              {site.home.toolsTitle.hi} ({TOOLS.length})
-            </span>
-          </h2>
+            <h2 id="home-tools-heading" className="home-h2">
+              <span className="en-only">
+                {site.home.toolsTitle.en} ({TOOLS.length})
+              </span>
+              <span className="hi-only">
+                {site.home.toolsTitle.hi} ({TOOLS.length})
+              </span>
+            </h2>
+          </div>
           <p className="home-sub">
             <span className="en-only">{site.home.toolsSub.en}</span>
             <span className="hi-only">{site.home.toolsSub.hi}</span>
@@ -207,7 +232,7 @@ export function HomeTools() {
             <button
               type="button"
               className="home-search-clear"
-              onClick={handleClear}
+              onClick={handleClearQuery}
               hidden={!query}
               aria-label={site.home.searchClear.en}
               data-i18n-aria="home.searchClear"
@@ -218,8 +243,49 @@ export function HomeTools() {
         </div>
       </div>
 
+      <div
+        className="home-filters"
+        role="group"
+        aria-label={site.home.filterAria.en}
+        data-i18n-aria="home.filterAria"
+      >
+        <button
+          type="button"
+          className="home-filter-btn"
+          aria-pressed={activeGroup === "all"}
+          onClick={() => {
+            setHadQuery(true);
+            setActiveGroup("all");
+          }}
+        >
+          <span className="en-only">{site.home.filterAll.en}</span>
+          <span className="hi-only">{site.home.filterAll.hi}</span>
+          <span className="home-filter-n">{totalSearchMatches}</span>
+        </button>
+        {searchMatchedGroups.map((group) => {
+          const GIcon = GROUP_ICONS[group.key];
+          return (
+            <button
+              key={group.key}
+              type="button"
+              className="home-filter-btn"
+              aria-pressed={activeGroup === group.key}
+              onClick={() => {
+                setHadQuery(true);
+                setActiveGroup(group.key);
+              }}
+            >
+              <GIcon size={15} strokeWidth={2} aria-hidden="true" />
+              <span className="en-only">{site.home.groups[group.key].en}</span>
+              <span className="hi-only">{site.home.groups[group.key].hi}</span>
+              <span className="home-filter-n">{group.items.length}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div aria-live="polite" className="home-sr-only">
-        {q ? (
+        {hasFilter ? (
           matchCount === 1 ? (
             <>
               <span className="en-only">{site.home.matchOne.en}</span>
@@ -227,8 +293,12 @@ export function HomeTools() {
             </>
           ) : (
             <>
-              <span className="en-only">{site.home.matchMany.en.replace("{n}", String(matchCount))}</span>
-              <span className="hi-only">{site.home.matchMany.hi.replace("{n}", String(matchCount))}</span>
+              <span className="en-only">
+                {site.home.matchMany.en.replace("{n}", String(matchCount))}
+              </span>
+              <span className="hi-only">
+                {site.home.matchMany.hi.replace("{n}", String(matchCount))}
+              </span>
             </>
           )
         ) : hadQuery ? (
@@ -245,54 +315,60 @@ export function HomeTools() {
             <span className="en-only">{site.home.noMatch.en}</span>
             <span className="hi-only">{site.home.noMatch.hi}</span>
           </p>
-          <button type="button" className="home-btn home-btn-outline" onClick={handleClear}>
+          <button type="button" className="home-btn home-btn-outline" onClick={handleResetAll}>
             <span className="en-only">{site.home.searchClear.en}</span>
             <span className="hi-only">{site.home.searchClear.hi}</span>
           </button>
         </div>
       ) : (
         <div className="home-groups">
-          {filteredGroups.map((group) => (
-            <div className="home-group" key={group.key}>
-              <div className="home-group-head">
-                <h3 className="home-group-title">
-                  <span className="en-only">{site.home.groups[group.key].en}</span>
-                  <span className="hi-only">{site.home.groups[group.key].hi}</span>
-                </h3>
-                <span className="home-group-count">{group.items.length}</span>
-              </div>
-              <ul className="home-tool-list" data-cols={group.cols}>
-                {group.items.map((tool) => {
-                  const Icon = TOOL_ICONS[tool.slug] ?? FolderCog;
-                  const note = TOOL_NOTES[tool.slug];
-                  return (
-                    <li key={tool.slug}>
-                      <Link className="home-tool" href={`/tools/${tool.slug}/`} prefetch={false}>
-                        <span
-                          className={`home-tool-ic home-tone-${group.tone}`}
-                          aria-hidden="true"
-                        >
-                          <Icon size={20} strokeWidth={1.85} />
-                        </span>
-                        <span className="home-tool-body">
-                          <span className="home-tool-name">
-                            <span className="en-only">{tool.nameEn}</span>
-                            <span className="hi-only">{tool.nameHi}</span>
+          {filteredGroups.map((group) => {
+            const GIcon = GROUP_ICONS[group.key];
+            return (
+              <div className="home-group" key={group.key}>
+                <div className="home-group-head">
+                  <div className="home-group-label">
+                    <GIcon size={18} strokeWidth={2} aria-hidden="true" />
+                    <h3 className="home-group-title">
+                      <span className="en-only">{site.home.groups[group.key].en}</span>
+                      <span className="hi-only">{site.home.groups[group.key].hi}</span>
+                    </h3>
+                  </div>
+                  <span className="home-group-count">{group.items.length}</span>
+                </div>
+                <ul className="home-tool-list" data-cols={group.cols}>
+                  {group.items.map((tool) => {
+                    const Icon = TOOL_ICONS[tool.slug] ?? FolderCog;
+                    const note = TOOL_NOTES[tool.slug];
+                    return (
+                      <li key={tool.slug}>
+                        <Link className="home-tool" href={`/tools/${tool.slug}/`} prefetch={false}>
+                          <span className="home-tool-ic" aria-hidden="true">
+                            <Icon size={21} strokeWidth={1.85} />
                           </span>
-                          {note ? (
-                            <span className="home-tool-desc">
-                              <span className="en-only">{note.en}</span>
-                              <span className="hi-only">{note.hi}</span>
+                          <span className="home-tool-body">
+                            <span className="home-tool-top">
+                              <span className="home-tool-name">
+                                <span className="en-only">{tool.nameEn}</span>
+                                <span className="hi-only">{tool.nameHi}</span>
+                              </span>
+                              <ArrowUpRight className="home-tool-arrow" size={16} strokeWidth={2} aria-hidden="true" />
                             </span>
-                          ) : null}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+                            {note ? (
+                              <span className="home-tool-desc">
+                                <span className="en-only">{note.en}</span>
+                                <span className="hi-only">{note.hi}</span>
+                              </span>
+                            ) : null}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       )}
     </section>

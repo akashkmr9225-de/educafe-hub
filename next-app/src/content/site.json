@@ -144,6 +144,10 @@
       "en": "EduCafe Hub home",
       "hi": "EduCafe Hub होम"
     },
+    "eyebrow": {
+      "en": "15 tools in one place",
+      "hi": "एक जगह 15 टूल"
+    },
     "heroTitle": {
       "en": "Free browser tools for schools and cyber cafes",
       "hi": "स्कूल और साइबर कैफ़े के लिए मुफ़्त ब्राउज़र टूल"
@@ -152,29 +156,112 @@
       "en": "Resize photos to exact KB, make passport sheets, clean signatures, scan documents, and build PDFs in your browser.",
       "hi": "ब्राउज़र में फ़ोटो ठीक KB में बदलें, पासपोर्ट शीट बनाएँ, हस्ताक्षर साफ़ करें, दस्तावेज़ स्कैन करें और PDF बनाएँ।"
     },
+    "heroChecks": [
+      {
+        "id": "free",
+        "en": "Free to use",
+        "hi": "मुफ़्त उपयोग"
+      },
+      {
+        "id": "local",
+        "en": "Files stay on device",
+        "hi": "फ़ाइलें डिवाइस पर रहती हैं"
+      },
+      {
+        "id": "lang",
+        "en": "English and Hindi",
+        "hi": "अंग्रेज़ी और हिंदी"
+      }
+    ],
+    "previewHeader": {
+      "en": "Ready outputs",
+      "hi": "तैयार आउटपुट"
+    },
+    "previewPassportTitle": {
+      "en": "Passport Sheet",
+      "hi": "पासपोर्ट शीट"
+    },
+    "previewPassportMeta": {
+      "en": "35×45 mm, 300 DPI",
+      "hi": "35×45 मिमी, 300 DPI"
+    },
+    "previewKbTitle": {
+      "en": "Exact KB Photo",
+      "hi": "ठीक KB फ़ोटो"
+    },
+    "previewKbMeta": {
+      "en": "20, 50, 100 KB JPG",
+      "hi": "20, 50, 100 KB JPG"
+    },
+    "previewSignTitle": {
+      "en": "Signature",
+      "hi": "हस्ताक्षर"
+    },
+    "previewSignMeta": {
+      "en": "300×120 clean JPG",
+      "hi": "300×120 साफ़ JPG"
+    },
+    "previewPdfTitle": {
+      "en": "Document PDF",
+      "hi": "दस्तावेज़ PDF"
+    },
+    "previewPdfMeta": {
+      "en": "A4 scan and merge",
+      "hi": "A4 स्कैन और जोड़"
+    },
+    "schoolTag": {
+      "en": "School office",
+      "hi": "स्कूल ऑफ़िस"
+    },
     "schoolTitle": {
       "en": "School",
       "hi": "स्कूल"
     },
     "schoolDesc": {
-      "en": "Open School ERP for students, admissions, attendance, fees, exams, certificates and reports, with all tools below it.",
-      "hi": "छात्र, प्रवेश, उपस्थिति, फ़ीस, परीक्षा, प्रमाणपत्र और रिपोर्ट के लिए स्कूल ERP खोलें, साथ में नीचे सभी टूल।"
+      "en": "Open School ERP first, with every utility tool ready below it.",
+      "hi": "पहले स्कूल ERP खोलें, साथ में नीचे सभी उपयोगी टूल।"
     },
+    "schoolPoints": [
+      { "id": "s1", "en": "Students, admissions and attendance", "hi": "छात्र, प्रवेश और उपस्थिति" },
+      { "id": "s2", "en": "Fees, exams and certificates", "hi": "फ़ीस, परीक्षा और प्रमाणपत्र" },
+      { "id": "s3", "en": "Reports and all school tools below", "hi": "रिपोर्ट और नीचे सभी स्कूल टूल" }
+    ],
     "schoolCta": {
       "en": "Open School",
       "hi": "स्कूल खोलें"
+    },
+    "cafeTag": {
+      "en": "Counter jobs",
+      "hi": "काउंटर काम"
     },
     "cafeTitle": {
       "en": "Cyber Cafe",
       "hi": "साइबर कैफ़े"
     },
     "cafeDesc": {
-      "en": "Go straight to the counter tools: passport sheets, exact-KB resize, signatures, document scans, PDFs, receipts and calculators.",
-      "hi": "सीधे काउंटर टूल खोलें: पासपोर्ट शीट, ठीक KB रीसाइज़, हस्ताक्षर, दस्तावेज़ स्कैन, PDF, रसीद और कैलकुलेटर।"
+      "en": "Go straight to fast daily counter tools in one clean list.",
+      "hi": "सीधे रोज़ के तेज़ काउंटर टूल एक साफ़ सूची में खोलें।"
     },
+    "cafePoints": [
+      { "id": "c1", "en": "Passport sheets and exact-KB photo", "hi": "पासपोर्ट शीट और ठीक KB फ़ोटो" },
+      { "id": "c2", "en": "Signature cleaning and document scan", "hi": "हस्ताक्षर सफ़ाई और दस्तावेज़ स्कैन" },
+      { "id": "c3", "en": "PDF tools, bill maker and marks", "hi": "PDF टूल, बिल मेकर और अंक" }
+    ],
     "cafeCta": {
       "en": "Open Cyber Cafe",
       "hi": "साइबर कैफ़े खोलें"
+    },
+    "filterAll": {
+      "en": "All",
+      "hi": "सभी"
+    },
+    "filterAria": {
+      "en": "Filter tools by category",
+      "hi": "श्रेणी के अनुसार टूल चुनें"
+    },
+    "faqSubtitle": {
+      "en": "Plain answers about privacy, pricing and printing.",
+      "hi": "गोपनीयता, शुल्क और प्रिंटिंग से जुड़े सीधे जवाब।"
     },
     "toolsTitle": {
       "en": "All tools",

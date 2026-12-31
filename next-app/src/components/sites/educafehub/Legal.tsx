@@ -332,6 +332,12 @@ export function Footer() {
             <li>
               <a href="/tools/photo-to-text/">Photo to Text</a>
             </li>
+            <li>
+              <a href="/tools/document-scanner/">Document Scanner</a>
+            </li>
+            <li>
+              <a href="/tools/document-scan-text-size/">Document Scan, Text & Size</a>
+            </li>
           </ul>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { LanguageBar, AuthProvider } from "@/components/sites/educafehub/Hero";
 import { LegalDoc, Footer } from "@/components/sites/educafehub/Legal";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | EduCafe Hub",
+  title: "Privacy Policy",
   description:
     "How EduCafe Hub handles your data: every tool runs in your browser, your files are never uploaded, no cookies and no analytics. 2026.",
   openGraph: {

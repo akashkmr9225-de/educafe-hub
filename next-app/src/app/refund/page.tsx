@@ -4,7 +4,7 @@ import { LanguageBar, AuthProvider } from "@/components/sites/educafehub/Hero";
 import { LegalDoc, Footer } from "@/components/sites/educafehub/Legal";
 
 export const metadata: Metadata = {
-  title: "Refund Policy | EduCafe Hub",
+  title: "Refund Policy",
   description:
     "Everything on EduCafe Hub is free and no payments are taken on this website — the refund policy in plain words. 2026.",
   openGraph: {

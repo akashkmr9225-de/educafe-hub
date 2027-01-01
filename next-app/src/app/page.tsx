@@ -3,7 +3,7 @@ import { SampleImagioPage } from "@/components/sites/educafehub/sample/SampleIma
 import "./sample-imagio/sample-imagio.css";
 
 export const metadata: Metadata = {
-  title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
+  title: { absolute: "EduCafe Hub | Free Tools for Schools and Cyber Cafes" },
   description:
     "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
   alternates: { canonical: "https://educafehub.pages.dev/" },
@@ -16,9 +16,9 @@ export const metadata: Metadata = {
       "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
     images: [
       {
-        url: "https://educafehub.pages.dev/og-image.png",
-        width: 1200,
-        height: 630,
+        url: "https://educafehub.pages.dev/logo.jpg",
+        width: 1536,
+        height: 1536,
         alt: "EduCafe Hub free browser tools for schools and cyber cafes",
       },
     ],
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
     description:
       "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
-    images: ["https://educafehub.pages.dev/og-image.png"],
+    images: ["https://educafehub.pages.dev/logo.jpg"],
   },
 };
 
@@ -40,15 +40,23 @@ export default function Home() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "EduCafe Hub",
-            alternateName: "EduCafeHub",
-            url: "https://educafehub.pages.dev/",
-            logo: "https://educafehub.pages.dev/logo.jpg",
-            image: "https://educafehub.pages.dev/og-image.png",
-            inLanguage: ["en", "hi"],
-            description:
-              "Free browser tools for schools and cyber cafes, including passport photo sheets, exact-KB photo resize, signature maker, document scans, PDFs, receipts and marks calculator.",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                name: "EduCafe Hub",
+                alternateName: "EduCafeHub",
+                url: "https://educafehub.pages.dev/",
+                inLanguage: ["en", "hi"],
+                description:
+                  "Free browser tools for schools and cyber cafes, including passport photo sheets, exact-KB photo resize, signature maker, document scans, PDFs, receipts and marks calculator.",
+              },
+              {
+                "@type": "Organization",
+                name: "EduCafe Hub",
+                url: "https://educafehub.pages.dev/",
+                logo: "https://educafehub.pages.dev/logo.jpg",
+              },
+            ],
           }),
         }}
       />

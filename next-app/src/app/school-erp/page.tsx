@@ -6,7 +6,7 @@ import { ToolGrid } from "@/components/sites/educafehub/ToolGrid";
 import { SchoolErpApp } from "@/components/sites/educafehub/SchoolErpApp";
 
 export const metadata: Metadata = {
-  title: "School ERP | EduCafe Hub",
+  title: "School ERP",
   description:
     "EduCafe School ERP, inside the website: students, admissions, attendance, fees, staff and payroll, exams, certificates, timetable, library, transport, accounts and government reports for UDISE+, APAAR and RTE, in English and Hindi. Data is saved in your browser on your device. 2026.",
   openGraph: {

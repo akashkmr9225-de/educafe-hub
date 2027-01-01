@@ -5,7 +5,10 @@ import "./educafe.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://educafehub.pages.dev"),
   applicationName: "EduCafe Hub",
-  title: "EduCafe Hub — School & Cyber Cafe",
+  title: {
+    default: "EduCafe Hub — School & Cyber Cafe",
+    template: "%s | EduCafe Hub",
+  },
   description:
     "Free in-browser tools for schools and cyber cafes — passport photo sheets, exact-KB photo & signature resize, image to PDF, PDF compress, QR code maker, age & marks calculators, plus 31 official daily links. Optional sign in stays on your device; files are never uploaded. 2026.",
   icons: {
@@ -14,6 +17,9 @@ export const metadata: Metadata = {
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
@@ -27,9 +33,9 @@ export const metadata: Metadata = {
       "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 31 official daily links. 2026.",
     images: [
       {
-        url: "https://educafehub.pages.dev/og-image.png",
-        width: 1200,
-        height: 630,
+        url: "https://educafehub.pages.dev/logo.jpg",
+        width: 1536,
+        height: 1536,
         alt: "EduCafe Hub — free tools for schools and cyber cafes",
       },
     ],
@@ -39,7 +45,7 @@ export const metadata: Metadata = {
     title: "EduCafe Hub — School & Cyber Cafe",
     description:
       "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 31 official daily links. 2026.",
-    images: ["https://educafehub.pages.dev/og-image.png"],
+    images: ["https://educafehub.pages.dev/logo.jpg"],
   },
 };
 

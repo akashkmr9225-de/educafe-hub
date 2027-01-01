@@ -4,7 +4,7 @@ import { LanguageBar, AuthProvider } from "@/components/sites/educafehub/Hero";
 import { LegalSection, Footer } from "@/components/sites/educafehub/Legal";
 
 export const metadata: Metadata = {
-  title: "Legal & Contact | EduCafe Hub",
+  title: "Legal & Contact",
   description:
     "Privacy policy, terms of use, disclaimer, about and contact details for EduCafe Hub — free tools for schools and cyber cafes. 2026.",
   openGraph: {

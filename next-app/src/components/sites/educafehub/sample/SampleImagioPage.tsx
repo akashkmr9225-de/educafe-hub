@@ -51,6 +51,7 @@ import { HomeTicker } from "@/components/sites/educafehub/HomeTicker";
 import { getLang, onLangChange, setLang } from "@/components/sites/educafehub/runtime/state";
 import { HomeOutputArt, type OutputKind } from "@/components/sites/educafehub/HomeOutputArt";
 import { InstallAppButton } from "@/components/sites/educafehub/InstallAppButton";
+import CircularCarousel, { type CircularCarouselItem } from "@/components/sites/educafehub/CircularCarousel";
 
 const ED = site.home.editorial;
 
@@ -578,9 +579,45 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [isNarrowPhone, setIsNarrowPhone] = useState(false);
   const searchBoxRef = useRef<HTMLFormElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const listboxId = useId();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 640px)");
+    const sync = () => setIsNarrowPhone(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const readyCarouselItems = useMemo<CircularCarouselItem[]>(
+    () =>
+      READY_ITEMS.map((item) => ({
+        slug: item.slug,
+        title: activeLang === "hi" ? item.t.hi : item.t.en,
+        subtitle: activeLang === "hi" ? item.m.hi : item.m.en,
+        alt: activeLang === "hi" ? item.t.hi : item.t.en,
+        node: (
+          <div className="im-cc-card" data-ready-card={item.kind}>
+            <span className="im-cc-pill" aria-hidden="true">
+              <Check size={10} strokeWidth={2.6} />
+              <span>{activeLang === "hi" ? site.home.previewReady.hi : site.home.previewReady.en}</span>
+            </span>
+            <div className="im-cc-art">
+              <HomeOutputArt kind={item.kind} />
+            </div>
+            <div className="im-cc-copy">
+              <strong>{activeLang === "hi" ? item.t.hi : item.t.en}</strong>
+              <span>{activeLang === "hi" ? item.m.hi : item.m.en}</span>
+            </div>
+          </div>
+        ),
+      })),
+    [activeLang],
+  );
 
   const searchResults = useMemo(() => searchToolsByIntent(query, 6), [query]);
   const hasQuery = query.trim().length > 0;
@@ -870,9 +907,10 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               </div>
             </section>
 
-            {/* Horizontal Ready outputs — 4 crisp visible cards + Skeleton Handoff */}
+            {/* Ready outputs — React Bits CircularCarousel (cylinder/rise, 15 local SVG items); static grid fallback for phone/reduced-motion */}
             <section
               ref={readyRef}
+              id="ready-outputs"
               className={`im-ready-band${readyVisible && !prefersReduced ? " is-running" : ""}`}
               aria-label={site.home.previewHeader.en}
             >
@@ -887,50 +925,66 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                     <span className="hi-only">{site.home.previewBadge.hi}</span>
                   </span>
                 </div>
-                <div className="im-ready-grid" data-ready-grid="true">
-                  <div className="im-ready-scan" aria-hidden="true" />
-                  {READY_ITEMS.map((item, idx) => (
-                    <Link
-                      href={`/tools/${item.slug}/`}
-                      prefetch={false}
-                      className="im-ready-card"
-                      data-ready-card={item.kind}
-                      key={item.kind}
-                    >
-                      {!prefersReduced ? (
-                        <motion.div
-                          className="im-skel"
-                          aria-hidden="true"
-                          initial={{ opacity: 0.9 }}
-                          animate={{ opacity: 0 }}
-                          transition={{ duration: 0.34, delay: 0.16 + (idx % 5) * 0.06, ease: MOTION_EASE }}
-                        >
-                          <span className="im-skel-box" />
-                          <span className="im-skel-line" />
-                          <span className="im-skel-line is-short" />
-                        </motion.div>
-                      ) : null}
-                      <span className="im-ready-pill" aria-hidden="true">
-                        <Check size={11} strokeWidth={2.6} />
-                        <span className="en-only">{site.home.previewReady.en}</span>
-                        <span className="hi-only">{site.home.previewReady.hi}</span>
-                      </span>
-                      <div className="im-ready-art">
-                        <HomeOutputArt kind={item.kind} />
-                      </div>
-                      <div className="im-ready-copy">
-                        <strong>
-                          <span className="en-only">{item.t.en}</span>
-                          <span className="hi-only">{item.t.hi}</span>
-                        </strong>
-                        <span>
-                          <span className="en-only">{item.m.en}</span>
-                          <span className="hi-only">{item.m.hi}</span>
+
+                {!prefersReduced && !isNarrowPhone ? (
+                  <div className="im-cc-wrap" data-ready-carousel="circular-carousel">
+                    <CircularCarousel
+                      items={readyCarouselItems}
+                      preset="cylinder"
+                      intro="rise"
+                      cardWidth={240}
+                      aspectRatio={1.08}
+                      gap={22}
+                      curve={0}
+                      tilt={-6}
+                      autoplay="drift"
+                      speed={10}
+                      draggable
+                      pauseOnHover
+                      focusOnClick={false}
+                      depthFade={0.28}
+                      fadeColor="var(--im-soft)"
+                      innerShade={0.25}
+                      cornerRadius={18}
+                      captions
+                      ariaLabel={activeLang === "hi" ? "तैयार आउटपुट कैरोसेल" : "Ready outputs carousel"}
+                      onItemClick={(item) => {
+                        if (item.slug) router.push(`/tools/${item.slug}/`);
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div className="im-ready-grid" data-ready-grid="true">
+                    {READY_ITEMS.map((item) => (
+                      <Link
+                        href={`/tools/${item.slug}/`}
+                        prefetch={false}
+                        className="im-ready-card"
+                        data-ready-card={item.kind}
+                        key={item.kind}
+                      >
+                        <span className="im-ready-pill" aria-hidden="true">
+                          <Check size={11} strokeWidth={2.6} />
+                          <span className="en-only">{site.home.previewReady.en}</span>
+                          <span className="hi-only">{site.home.previewReady.hi}</span>
                         </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+                        <div className="im-ready-art">
+                          <HomeOutputArt kind={item.kind} />
+                        </div>
+                        <div className="im-ready-copy">
+                          <strong>
+                            <span className="en-only">{item.t.en}</span>
+                            <span className="hi-only">{item.t.hi}</span>
+                          </strong>
+                          <span>
+                            <span className="en-only">{item.m.en}</span>
+                            <span className="hi-only">{item.m.hi}</span>
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
             </section>
 

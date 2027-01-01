@@ -3,6 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/hooks/useLang";
 import { getAuthState, setAuthState, clearAuthState, watchAuthState } from "./runtime/auth-helpers";
+import {
+  isGoogleAuthConfigured,
+  getGoogleSession,
+  clearGoogleSession,
+  startGoogleSignIn,
+  completeGoogleSignInFromHash,
+  type GoogleSession,
+} from "./runtime/supabase-auth";
 import { T } from "./runtime/state";
 
 interface AuthModalProps {
@@ -14,6 +22,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
   const [kind, setKind] = useState<"school" | "cafe">("school");
   const [err, setErr] = useState("");
   const [auth, setAuth] = useState(getAuthState());
+  const [googleUser, setGoogleUser] = useState<GoogleSession | null>(null);
+  const googleReady = isGoogleAuthConfigured();
   const modalRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -33,6 +43,10 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
   }, [open]);
 
   useEffect(() => {
+    setGoogleUser(getGoogleSession());
+    void completeGoogleSignInFromHash().then((session) => {
+      if (session) setGoogleUser(session);
+    });
     const unsub = watchAuthState((newAuth) => {
       setAuth(newAuth);
     });
@@ -88,6 +102,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
 
   const handleSignOut = () => {
     clearAuthState();
+    clearGoogleSession();
+    setGoogleUser(null);
     setAuth(getAuthState());
   };
 
@@ -115,7 +131,16 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
         >
           ×
         </button>
-        {auth.profile ? (
+        {googleUser ? (
+          <div className="auth-profile">
+            <p data-i18n="authHello">Signed in with Google as</p>
+            <h3 id="authTitle">{googleUser.name}</h3>
+            <p className="auth-meta">{googleUser.email}</p>
+            <button className="btn ghost small" onClick={handleSignOut}>
+              {T("authOut")}
+            </button>
+          </div>
+        ) : auth.profile ? (
           <div className="auth-profile">
             <p data-i18n="authHello">Signed in as</p>
             <h3 id="authTitle">{auth.profile.name}</h3>
@@ -126,7 +151,34 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           </div>
         ) : (
           <form ref={formRef} id="authForm" onSubmit={handleFormSubmit}>
-            <h2 id="authTitle" data-i18n="authTitle">Sign in — a small profile on this device</h2>
+            <h2 id="authTitle" data-i18n="authTitle">Sign in — optional profile on this device</h2>
+            <div
+              data-google-signin-state={googleReady ? "ready" : "pending"}
+              style={{
+                margin: "10px 0 14px",
+                padding: "10px 12px",
+                borderRadius: 12,
+                border: "1px solid var(--line)",
+                background: "var(--surface2)",
+                fontSize: 13.5,
+              }}
+            >
+              {googleReady ? (
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  onClick={() => startGoogleSignIn()}
+                >
+                  {lang === "hi" ? "Google से साइन इन करें (वैकल्पिक)" : "Continue with Google (optional)"}
+                </button>
+              ) : (
+                <p style={{ margin: 0, color: "var(--ink2)" }}>
+                  {lang === "hi"
+                    ? "Google साइन-इन अभी सेटअप प्रतीक्षित है (मुफ़्त Supabase कुंजी अभी नहीं जोड़ी गई)। सभी 15 टूल बिना साइन-इन के पूरी तरह मुफ़्त और खुले हैं।"
+                    : "Google sign-in setup is pending (free Supabase keys not yet added). All 15 tools remain free and open without signing in."}
+                </p>
+              )}
+            </div>
             <p className="sec-sub" data-i18n="authDesc">One small profile, saved only in this browser on this device. No password, and nothing is sent to any server. Every tool stays free and open to everyone — signed in or not. Pick School or Cyber Cafe — it is only a label on your profile.</p>
             <div className="field">
               <label className="fl" htmlFor="authName" data-i18n="authNameL">

@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: tool.titleEn,
     description: tool.descriptionEn,
+    alternates: { canonical: `https://educafehub.pages.dev/tools/${tool.slug}/` },
     openGraph: {
       title: `${tool.titleEn} | EduCafe Hub`,
       description: tool.descriptionEn,
@@ -32,10 +33,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: `https://educafehub.pages.dev/tools/${tool.slug}/`,
       images: [
         {
-          url: "https://educafehub.pages.dev/logo.jpg",
-          width: 1536,
-          height: 1536,
-          alt: "EduCafe Hub — free tools for schools and cyber cafes",
+          url: "https://educafehub.pages.dev/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: `${tool.nameEn} — EduCafe Hub`,
         },
       ],
     },
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: "summary_large_image",
       title: `${tool.titleEn} | EduCafe Hub`,
       description: tool.descriptionEn,
-      images: ["https://educafehub.pages.dev/logo.jpg"],
+      images: ["https://educafehub.pages.dev/og-image.png"],
     },
   };
 }

@@ -38,7 +38,7 @@ import site from "@/content/site.json";
 import { TOOLS } from "@/data/tool-registry";
 import { searchToolsByIntent } from "@/data/tool-search";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
-import { AuthProvider } from "@/components/sites/educafehub/Hero";
+import { AuthProvider, useAuth } from "@/components/sites/educafehub/Hero";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import {
   HomeMotionRoot,
@@ -524,6 +524,35 @@ function ThemeSwitcher({ activeLang }: { activeLang: "en" | "hi" }) {
           })}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function FooterSignInTrigger({ activeLang }: { activeLang: "en" | "hi" }) {
+  const auth = useAuth();
+  return (
+    <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+      <button
+        type="button"
+        data-optional-signin="true"
+        onClick={() => auth?.openAuth()}
+        style={{
+          minHeight: 44,
+          padding: "6px 14px",
+          borderRadius: 999,
+          border: "1px solid rgba(255,253,248,0.28)",
+          background: "transparent",
+          color: "#FFFDF8",
+          font: "inherit",
+          fontSize: 13.5,
+          fontWeight: 600,
+          cursor: "pointer",
+        }}
+      >
+        {activeLang === "hi"
+          ? "साइन इन (वैकल्पिक — Google सेटअप प्रतीक्षित)"
+          : "Sign in (optional)"}
+      </button>
     </div>
   );
 }
@@ -1029,6 +1058,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
 
         <div className="im-footer-shell">
           <div className="im-wrap">
+            <FooterSignInTrigger activeLang={activeLang} />
             <Footer />
           </div>
         </div>

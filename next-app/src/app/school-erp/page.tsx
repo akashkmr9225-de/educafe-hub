@@ -8,14 +8,15 @@ import { SchoolErpApp } from "@/components/sites/educafehub/SchoolErpApp";
 export const metadata: Metadata = {
   title: "School ERP",
   description:
-    "EduCafe School ERP, inside the website: students, admissions, attendance, fees, staff and payroll, exams, certificates, timetable, library, transport, accounts and government reports for UDISE+, APAAR and RTE, in English and Hindi. Data is saved in your browser on your device. 2026.",
+    "EduCafe School ERP inside the browser: students, admissions, attendance, fees, staff, exams, certificates, timetable, library, transport and UDISE+/APAAR/RTE reports in English and Hindi.",
+  alternates: { canonical: "https://educafehub.pages.dev/school-erp/" },
   openGraph: {
     type: "website",
     siteName: "EduCafe Hub",
     url: "https://educafehub.pages.dev/school-erp/",
     title: "EduCafe School ERP | EduCafe Hub",
     description:
-      "The real School ERP inside EduCafe Hub: students, attendance, fees, exams, certificates and government reports, in English and Hindi. 2026.",
+      "Browser-based School ERP inside EduCafe Hub: students, attendance, fees, exams, certificates and government reports in English and Hindi.",
     images: [
       {
         url: "https://educafehub.pages.dev/og-image.png",
@@ -24,6 +25,13 @@ export const metadata: Metadata = {
         alt: "EduCafe School ERP",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "EduCafe School ERP | EduCafe Hub",
+    description:
+      "Browser-based School ERP inside EduCafe Hub: students, attendance, fees, exams, certificates and government reports in English and Hindi.",
+    images: ["https://educafehub.pages.dev/og-image.png"],
   },
 };
 

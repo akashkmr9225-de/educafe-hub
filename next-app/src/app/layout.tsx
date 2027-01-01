@@ -12,7 +12,11 @@ export const metadata: Metadata = {
     template: "%s | EduCafe Hub",
   },
   description:
-    "Free in-browser tools for schools and cyber cafes — passport photo sheets, exact-KB photo & signature resize, image to PDF, PDF compress, QR code maker, age & marks calculators, plus 15 free tools. Optional sign in stays on your device; files are never uploaded.",
+    "15 free in-browser tools for schools and cyber cafes — passport photo sheets, exact-KB photo & signature resize, document scans, OCR, image to PDF, PDF compress, receipts and marks calculator. Files are never uploaded.",
+  robots: {
+    index: true,
+    follow: true,
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -35,24 +39,24 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "EduCafe Hub",
     url: "https://educafehub.pages.dev/",
-    title: "EduCafe Hub — School & Cyber Cafe",
+    title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
     description:
-      "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 15 free tools.",
+      "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, OCR, PDFs, receipts and marks calculator.",
     images: [
       {
-        url: "https://educafehub.pages.dev/logo.jpg",
-        width: 1536,
-        height: 1536,
+        url: "https://educafehub.pages.dev/og-image.png",
+        width: 1200,
+        height: 630,
         alt: "EduCafe Hub — free tools for schools and cyber cafes",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "EduCafe Hub — School & Cyber Cafe",
+    title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
     description:
-      "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 15 free tools.",
-    images: ["https://educafehub.pages.dev/logo.jpg"],
+      "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, OCR, PDFs, receipts and marks calculator.",
+    images: ["https://educafehub.pages.dev/og-image.png"],
   },
 };
 
@@ -72,6 +76,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cfBeaconToken = process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN?.trim() || "";
   return (
     <html lang="en" data-theme="light-saffron" suppressHydrationWarning>
       <head>
@@ -97,6 +102,15 @@ export default function RootLayout({
         <Script id="sw-register" strategy="afterInteractive">
           {`if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); }); }`}
         </Script>
+        {cfBeaconToken ? (
+          <Script
+            id="cf-web-analytics"
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+            strategy="afterInteractive"
+          />
+        ) : null}
       </body>
     </html>
   );

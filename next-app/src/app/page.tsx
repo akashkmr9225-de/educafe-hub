@@ -16,9 +16,9 @@ export const metadata: Metadata = {
       "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
     images: [
       {
-        url: "https://educafehub.pages.dev/logo.jpg",
-        width: 1536,
-        height: 1536,
+        url: "https://educafehub.pages.dev/og-image.png",
+        width: 1200,
+        height: 630,
         alt: "EduCafe Hub free browser tools for schools and cyber cafes",
       },
     ],
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
     description:
       "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
-    images: ["https://educafehub.pages.dev/logo.jpg"],
+    images: ["https://educafehub.pages.dev/og-image.png"],
   },
 };
 

@@ -17,7 +17,7 @@ export function LegalSection() {
       </div>
       <p className="sec-sub" data-i18n="legalDesc">
         The plain-language pages every real website needs — and the ones Google AdSense asks for.
-        Last updated: 16 November 2026.
+        Last updated: 1 January 2027.
       </p>
       <div className="card">
         <div className="tablist" role="tablist" data-i18n-aria="ariaLegal" aria-label="Legal pages">
@@ -42,7 +42,8 @@ export function LegalSection() {
           <h3 data-i18n="privT">Privacy Policy — your files stay with you</h3>
           <ul>
             <li data-i18n="priv1">Every tool runs in your browser on this device. Photos, signatures and PDFs you open are processed here only — they are never uploaded to us or to anyone else, and we cannot see them. This includes children's photos used for school forms.</li>
-            <li data-i18n="priv2">You may optionally save a small profile on this device (your name, a mobile number or email, and a School / Cyber Cafe label) It is stored only in this browser on this device — it is never sent to us or to anyone else, and signing out or clearing browser data removes it. This page sets no cookies and runs no analytics or advertising trackers.</li>
+            <li data-i18n="priv2">You may optionally save a small local profile on this device (name, mobile or email, School / Cyber Cafe label) stored only in this browser. Optional Google sign-in via Supabase is supported only once configured by the site owner; if enabled, it stores only your consented name and email and you can sign out anytime. Every tool stays free and never requires login.</li>
+            <li data-i18n="privAnalytics">Analytics: when enabled by the site owner, EduCafe Hub uses privacy-friendly, cookie-free Cloudflare Web Analytics to count aggregate visitors, page views, country, device type, and referrer — never your personal identity or files. Currently inactive until a token is configured.</li>
             <li data-i18n="priv3">
               If advertising (such as Google AdSense) is added later, after we move to our own
               domain, ad providers like Google may use cookies to show and measure ads. This policy
@@ -354,13 +355,13 @@ export function Footer() {
         <span aria-hidden="true">·</span>
         <a href="/legal/#contact" data-i18n="footContactLink">Contact</a>
       </p>
-      <p className="fcopy">© 2026 EduCafe Hub</p>
+      <p className="fcopy">© 2027 EduCafe Hub</p>
       <p data-i18n="footer.copyrightLine">
         All tools are completely free and work without any login. Always confirm a form's exact
         size/KB requirement in the form's own instructions once — every portal has different rules.
       </p>
       <p className="fupdated" data-i18n="footer.updatedLine">
-        Updated November 2026
+        Updated January 2027
       </p>
     </footer>
   );

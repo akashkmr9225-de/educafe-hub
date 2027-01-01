@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 import "./educafe.css";
 import SplashCursor from "@/components/sites/educafehub/SplashCursor";
@@ -81,6 +82,9 @@ export default function RootLayout({
         />
         <SplashCursor />
         {children}
+        <Script id="sw-register" strategy="afterInteractive">
+          {`if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); }); }`}
+        </Script>
       </body>
     </html>
   );

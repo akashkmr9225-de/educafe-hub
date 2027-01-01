@@ -2202,9 +2202,88 @@ html[lang="hi"] .im-statement-text {
 .foot-tools-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .foot-tools-details summary h3{margin:0}
 
-/* React Bits TargetCursor (MIT + Commons Clause) — desktop mouse only */
-.target-cursor{position:fixed;inset:0;z-index:2147483647;pointer-events:none}
-.target-cursor__corner{position:absolute;top:0;left:0;box-sizing:border-box;border-style:solid;border-color:var(--target-cursor-color,#0B4F4A);transform-origin:0 0;will-change:transform}
-.target-cursor__dot{position:absolute;top:0;left:0;border-radius:50%;background:var(--target-cursor-color,#0B4F4A);will-change:transform}
-.target-cursor__label{position:absolute;top:0;left:0;color:#000;background:#FFFDF8;border:1px solid #0F766E;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;opacity:0;will-change:transform,opacity}
-@media (hover:none),(pointer:coarse){.target-cursor{display:none}}
+/* Expensive Aurora teal wash + subtle DotGrid (lag-free, pointer-events: none, reduced-motion safe) */
+.im-page {
+  position: relative;
+}
+
+.im-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 18% 12%, rgba(15, 118, 110, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse 65% 40% at 84% 22%, rgba(11, 79, 74, 0.06) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 32% at 50% 96%, rgba(242, 140, 40, 0.03) 0%, transparent 55%);
+}
+
+.im-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+.im-page > .im-nav-outer {
+  position: fixed;
+  z-index: 50;
+}
+
+.im-hero {
+  position: relative;
+}
+
+.im-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 90% 58% at 50% 24%, rgba(15, 118, 110, 0.05) 0%, transparent 60%),
+    radial-gradient(circle, rgba(11, 79, 74, 0.09) 1px, transparent 1.25px);
+  background-size: 100% 100%, 26px 26px;
+}
+
+.im-hero > .im-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.im-fan-arc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(15, 118, 110, 0.06) 1px, transparent 1.2px);
+  background-size: 28px 28px;
+}
+
+.v8-card a {
+  background: #FFFDF8;
+}
+
+@media (prefers-color-scheme: dark) {
+  .im-page::before {
+    background-image:
+      radial-gradient(ellipse 75% 45% at 18% 12%, rgba(45, 212, 191, 0.06) 0%, transparent 55%),
+      radial-gradient(ellipse 65% 40% at 84% 22%, rgba(15, 118, 110, 0.06) 0%, transparent 55%),
+      radial-gradient(ellipse 55% 32% at 50% 96%, rgba(242, 140, 40, 0.025) 0%, transparent 55%);
+  }
+  .im-hero::before {
+    background-image:
+      radial-gradient(ellipse 90% 58% at 50% 24%, rgba(45, 212, 191, 0.04) 0%, transparent 60%),
+      radial-gradient(circle, rgba(250, 246, 239, 0.06) 1px, transparent 1.25px);
+    background-size: 100% 100%, 26px 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .im-page::before,
+  .im-hero::before,
+  .im-fan-arc::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

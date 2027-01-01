@@ -50,7 +50,6 @@ import {
 import { HomeTicker } from "@/components/sites/educafehub/HomeTicker";
 import { getLang, onLangChange, setLang } from "@/components/sites/educafehub/runtime/state";
 import { HomeOutputArt, type OutputKind } from "@/components/sites/educafehub/HomeOutputArt";
-import TargetCursor from "@/components/sites/educafehub/TargetCursor";
 
 const ED = site.home.editorial;
 
@@ -91,7 +90,7 @@ const ARC_TOOL_ICONS: Record<string, string> = {
   "file-converter": "🔄",
   "file-tools": "🗂\uFE0F",
   "receipt-bill-maker": "🧾",
-  "marks-percentage-calculator": "%️⃣",
+  "marks-percentage-calculator": "🧮",
   "document-auto-crop": "✂️",
   "photo-to-text": "🔤",
   "document-scanner": "📠",
@@ -398,7 +397,6 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
 
   return (
     <AuthProvider>
-      <TargetCursor />
       <div className="im-page" id="top">
         <a className="im-skip" href="#im-main">
           <span className="en-only">{site.home.skipLink.en}</span>

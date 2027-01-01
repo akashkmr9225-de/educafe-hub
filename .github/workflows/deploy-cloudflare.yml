@@ -33,6 +33,39 @@ jobs:
           NEXT_BASE_PATH: ''
           NEXT_PUBLIC_PB_URL: ${{ vars.NEXT_PUBLIC_PB_URL || '' }}
 
+      - name: Deploy guard (verify next-app/out before deploy)
+        working-directory: next-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f out/index.html || { echo "GUARD FAIL: out/index.html missing"; exit 1; }
+          SIZE=$(wc -c < out/index.html)
+          echo "out/index.html size: $SIZE bytes"
+          if [ "$SIZE" -gt 204800 ]; then
+            echo "GUARD FAIL: out/index.html is ${SIZE} bytes (>200KB, looks like legacy single-file HTML)"
+            exit 1
+          fi
+          if grep -q "My Tasks" out/index.html; then
+            echo "GUARD FAIL: out/index.html contains legacy 'My Tasks'"
+            exit 1
+          fi
+          if grep -q "16 free" out/index.html; then
+            echo "GUARD FAIL: out/index.html contains stale '16 free'"
+            exit 1
+          fi
+          grep -q "Document Auto Crop" out/index.html || { echo "GUARD FAIL: out/index.html missing 'Document Auto Crop'"; exit 1; }
+          grep -q "15 free" out/index.html || { echo "GUARD FAIL: out/index.html missing '15 free'"; exit 1; }
+          for f in out/sw.js out/sitemap.xml out/robots.txt; do
+            test -s "$f" || { echo "GUARD FAIL: $f missing or empty"; exit 1; }
+            if grep -qiE "<!doctype|<html" "$f"; then
+              echo "GUARD FAIL: $f contains HTML instead of its expected asset type"
+              exit 1
+            fi
+          done
+          grep -q "addEventListener" out/sw.js || { echo "GUARD FAIL: out/sw.js missing addEventListener"; exit 1; }
+          grep -q "<urlset" out/sitemap.xml || { echo "GUARD FAIL: out/sitemap.xml missing <urlset"; exit 1; }
+          echo "GUARD PASS: all checks OK"
+
       - name: Deploy to Cloudflare Pages
         run: npx -y wrangler@latest pages deploy out --project-name educafehub --branch main
         working-directory: next-app

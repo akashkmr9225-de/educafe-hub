@@ -1,44 +1,24 @@
-import type { CSSProperties } from "react";
-import {
-  Camera,
-  Combine,
-  Crop,
-  FileArchive,
-  FileImage,
-  Files,
-  IdCard,
-  LayoutGrid,
-  Minimize2,
-  PenLine,
-  Percent,
-  Receipt,
-  Repeat,
-  Scale,
-  ScanLine,
-  ScanText,
-  type LucideIcon,
-} from "lucide-react";
 import { TOOLS } from "@/data/tool-registry";
 import { ScrollReveal } from "@/components/sites/educafehub/ScrollReveal";
 
-// One professional Lucide icon per tool: purpose is clear at a glance,
-// with one consistent stroke style across every card (ISC licence).
-const TOOL_ICONS: Record<string, LucideIcon> = {
-  "passport-photo": Camera,
-  "exact-kb-photo": Scale,
-  "signature-maker": PenLine,
-  "photo-signature-joiner": Combine,
-  "image-compressor": Minimize2,
-  "document-scan-text-size": IdCard,
-  "document-scanner": ScanLine,
-  "document-auto-crop": Crop,
-  "photo-to-text": ScanText,
-  "image-to-pdf": FileImage,
-  "pdf-compress": FileArchive,
-  "file-converter": Repeat,
-  "file-tools": Files,
-  "receipt-bill-maker": Receipt,
-  "marks-percentage-calculator": Percent,
+// Big, instantly-readable symbols (Sir's direction 2026-11-16: a new visitor must
+// know in one second what each tool does). One emoji per tool + a generic fallback.
+const ICONS: Record<string, string> = {
+  "passport-photo": "📸",
+  "exact-kb-photo": "🎯",
+  "signature-maker": "\u270D\uFE0F",
+  "photo-signature-joiner": "🧩",
+  "image-to-pdf": "📄",
+  "pdf-compress": "🗜\uFE0F",
+  "image-compressor": "🤏",
+  "file-converter": "🔄",
+  "file-tools": "🗂\uFE0F",
+  "receipt-bill-maker": "🧾",
+  "marks-percentage-calculator": "%️⃣",
+  "document-auto-crop": "✂️",
+  "photo-to-text": "🔤",
+  "document-scanner": "📠",
+  "document-scan-text-size": "🪪",
 };
 
 const COLORS: Record<string, string> = {
@@ -59,6 +39,7 @@ const COLORS: Record<string, string> = {
   "document-scan-text-size": "#0F766E",
 };
 
+
 export function ToolGrid() {
   return (
     <section id="tools" aria-label="Tools">
@@ -69,27 +50,20 @@ export function ToolGrid() {
         Tap a tool to open it — each tool opens on its own page, with nothing else around it.
       </p>
       <div className="toolgrid">
-        {TOOLS.map((tool, i) => {
-          const Icon = TOOL_ICONS[tool.slug] ?? LayoutGrid;
-          return (
-            <ScrollReveal key={tool.slug} delay={Math.min(i, 15) * 0.05}>
-              <a
-                className="toolbox"
-                href={`/tools/${tool.slug}/`}
-                style={{ "--tc": COLORS[tool.slug] ?? "#0F766E" } as CSSProperties}
-              >
-                <span className="tb-no">Tool {i + 1}</span>
-                <span className="tb-ic" aria-hidden="true">
-                  <Icon size={28} strokeWidth={1.75} />
-                </span>
-                <span className="tb-name">
-                  <span className="en-only">{tool.nameEn}</span>
-                  <span className="hi-only">{tool.nameHi}</span>
-                </span>
-              </a>
-            </ScrollReveal>
-          );
-        })}
+        {TOOLS.map((t, i) => (
+          <ScrollReveal key={t.slug} delay={Math.min(i, 15) * 0.05}>
+          <a className="toolbox" href={`/tools/${t.slug}/`}>
+            <span className="tb-no">Tool {i + 1}</span>
+            <span className="tb-ic" aria-hidden="true" style={{ "--tc": COLORS[t.slug] || "#0F766E" } as React.CSSProperties}>
+              <span className="tb-emoji">{ICONS[t.slug] || "🧰"}</span>
+            </span>
+            <span className="tb-name">
+              <span className="en-only">{t.nameEn}</span>
+              <span className="hi-only">{t.nameHi}</span>
+            </span>
+          </a>
+          </ScrollReveal>
+        ))}
       </div>
     </section>
   );

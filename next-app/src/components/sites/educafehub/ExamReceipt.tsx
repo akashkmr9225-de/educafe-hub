@@ -2,7 +2,7 @@ export function ReceiptTool() {
   return (
     <section id="receipt">
       <div className="sec-head">
-        <span className="no">Tool 10</span>
+        <span className="no">Tool 13</span>
         <h2 data-i18n="rcTitle">Receipt / Bill Maker</h2>
       </div>
       <p className="sec-sub" data-i18n="rcDesc">

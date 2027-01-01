@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
@@ -34,7 +35,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import site from "@/content/site.json";
-import { TOOLS, type Tool } from "@/data/tool-registry";
+import { TOOLS } from "@/data/tool-registry";
+import { searchToolsByIntent } from "@/data/tool-search";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
 import { AuthProvider } from "@/components/sites/educafehub/Hero";
 import { Footer } from "@/components/sites/educafehub/Legal";
@@ -43,37 +45,14 @@ import {
   MOTION_EASE,
   MagneticButton,
   SectionReveal3D,
-  TiltSurface3D,
   useHydratedReducedMotion,
   usePauseOffscreen,
-  useVelocityTilt,
 } from "@/components/sites/educafehub/HomeMotion";
-import { HomeReelControls } from "@/components/sites/educafehub/HomeReelControls";
 import { HomeTicker } from "@/components/sites/educafehub/HomeTicker";
 import { getLang, onLangChange, setLang } from "@/components/sites/educafehub/runtime/state";
 import { HomeOutputArt, type OutputKind } from "@/components/sites/educafehub/HomeOutputArt";
 
-type GroupKey = "all" | "photo" | "docs" | "pdf" | "office";
-
 const ED = site.home.editorial;
-
-const GROUP_SLUGS: Record<Exclude<GroupKey, "all">, string[]> = {
-  photo: [
-    "passport-photo",
-    "exact-kb-photo",
-    "signature-maker",
-    "photo-signature-joiner",
-    "image-compressor",
-  ],
-  docs: [
-    "document-scan-text-size",
-    "document-scanner",
-    "document-auto-crop",
-    "photo-to-text",
-  ],
-  pdf: ["image-to-pdf", "pdf-compress", "file-converter", "file-tools"],
-  office: ["receipt-bill-maker", "marks-percentage-calculator"],
-};
 
 const TOOL_ICONS: Record<string, LucideIcon> = {
   "passport-photo": Camera,
@@ -93,34 +72,13 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   "marks-percentage-calculator": Calculator,
 };
 
-const FEATURE_ICONS: Record<string, LucideIcon> = {
-  tools15: Layers,
-  bilingual: Globe,
-  privacy: HardDrive,
-  exact: SlidersHorizontal,
-  scan: ScanLine,
-  erp: GraduationCap,
-};
-
-const SEARCH_ALIASES: Record<string, string> = {
-  "passport-photo": "passport 35x45 sheet print bulk class student photo पासपोर्ट बल्क कक्षा",
-  "exact-kb-photo": "exact kb 20kb 50kb 100kb mb resize size form ssc upsc bulk 200 बल्क ठीक रीसाइज़",
-  "signature-maker": "signature sign 300x120 400x160 clean white हस्ताक्षर सिग्नेचर साइन",
-  "photo-signature-joiner": "join merge combine photo signature exam form जोड़ना हस्ताक्षर सिग्नेचर",
-  "image-compressor": "compress reduce whatsapp email jpg png छोटा कंप्रेस",
-  "document-scan-text-size": "aadhaar pan scan ocr crop kb front back card आधार पैन स्कैन कार्ड",
-  "document-scanner": "scanner bw grey colour a4 print pdf jpg स्कैनर स्कैन",
-  "document-auto-crop": "crop straighten corners aadhaar pan marksheet certificate आधार पैन मार्कशीट अंकपत्र क्रॉप",
-  "photo-to-text": "ocr text extract read hindi english txt टेक्स्ट OCR",
-  "image-to-pdf": "jpg png photo pdf merge order marksheet certificate मार्कशीट अंकपत्र आधार",
-  "pdf-compress": "pdf compress shrink 200kb 500kb reduce size छोटा कंप्रेस",
-  "file-converter": "convert jpg png webp format कन्वर्टर बदलें",
-  "file-tools": "split merge pdf rotate resize flip text word count बाँटें जोड़ें",
-  "receipt-bill-maker": "receipt bill fee school cafe invoice png रसीद बिल फ़ीस",
-  "marks-percentage-calculator": "marks percentage cgpa grade division cbse result marksheet अंक प्रतिशत रिज़ल्ट मार्कशीट",
-};
-
-const TOOL_NOTES = site.home.toolNotes as Partial<Record<string, { en: string; hi: string }>>;
+const TRUST_STRIP_ITEMS: { id: string; Icon: LucideIcon; en: string; hi: string }[] = [
+  { id: "tools15", Icon: Layers, en: "15 in-browser tools", hi: "15 इन-ब्राउज़र टूल" },
+  { id: "bilingual", Icon: Globe, en: "English & Hindi", hi: "अंग्रेज़ी और हिंदी" },
+  { id: "privacy", Icon: HardDrive, en: "No-upload privacy", hi: "बिना अपलोड गोपनीयता" },
+  { id: "exact", Icon: SlidersHorizontal, en: "Exact-KB & 300 DPI", hi: "ठीक KB और 300 DPI" },
+  { id: "scan", Icon: ScanLine, en: "Document scan & OCR", hi: "दस्तावेज़ स्कैन और OCR" },
+];
 
 const ARC_TOOL_ICONS: Record<string, string> = {
   "passport-photo": "📸",
@@ -503,128 +461,41 @@ function SampleOriginMenu() {
   );
 }
 
-function SampleToolCard({ tool, index }: { tool: Tool; index: number }) {
-  const prefersReduced = useHydratedReducedMotion();
-  const { ref, canTilt, transform, onPointerMove, onPointerLeave } = useVelocityTilt({
-    maxRotate: 2.5,
-    velocityBoost: 1.2,
-    liftPx: 2,
-  });
-  const [navigating, setNavigating] = useState(false);
-  const Icon = TOOL_ICONS[tool.slug] ?? FolderCog;
-  const note = TOOL_NOTES[tool.slug];
-
-  return (
-    <motion.li
-      layout={!prefersReduced}
-      initial={prefersReduced ? false : { opacity: 0.92, transform: "translate3d(0, 10px, 0)" }}
-      whileInView={prefersReduced ? undefined : { opacity: 1, transform: "translate3d(0, 0, 0)" }}
-      exit={prefersReduced ? undefined : { opacity: 0, transform: "scale(0.96)", transition: { duration: 0.14 } }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.34, delay: Math.min(index, 6) * 0.025, ease: MOTION_EASE }}
-    >
-      <div
-        ref={ref}
-        style={{ perspective: "900px", height: "100%" }}
-        onPointerMove={canTilt ? onPointerMove : undefined}
-        onPointerLeave={canTilt ? onPointerLeave : undefined}
-      >
-        <motion.div style={{ transform: canTilt ? transform : undefined, height: "100%" }}>
-          <Link
-            href={`/tools/${tool.slug}/`}
-            prefetch={false}
-            className="im-tool-card"
-            onClick={() => setNavigating(true)}
-          >
-            {navigating && !prefersReduced ? (
-              <span className="im-tool-progress-track" aria-hidden="true">
-                <motion.span
-                  className="im-tool-progress"
-                  initial={{ transform: "scaleX(0)" }}
-                  animate={{ transform: "scaleX(0.9)" }}
-                  transition={{ duration: 0.5, ease: MOTION_EASE }}
-                />
-              </span>
-            ) : null}
-            <span className="im-tool-ic" aria-hidden="true">
-              <Icon size={18} strokeWidth={1.85} />
-            </span>
-            <span className="im-tool-body">
-              <span className="im-tool-top">
-                <span className="im-tool-name">
-                  <span className="en-only">{tool.nameEn}</span>
-                  <span className="hi-only">{tool.nameHi}</span>
-                </span>
-                <ArrowUpRight className="im-tool-arrow" size={15} strokeWidth={2} aria-hidden="true" />
-              </span>
-              {note ? (
-                <span className="im-tool-desc">
-                  <span className="en-only">{note.en}</span>
-                  <span className="hi-only">{note.hi}</span>
-                </span>
-              ) : null}
-            </span>
-          </Link>
-        </motion.div>
-      </div>
-    </motion.li>
-  );
-}
-
 export function SampleImagioPage({ live = false }: { live?: boolean }) {
+  const router = useRouter();
   const prefersReduced = useHydratedReducedMotion();
   const activeLang = useSyncExternalStore(onLangChange, getLang, () => "en" as const);
   const { ref: readyRef, visible: readyVisible } = usePauseOffscreen<HTMLElement>();
 
   const [query, setQuery] = useState("");
-  const [activeGroup, setActiveGroup] = useState<GroupKey>("all");
-  const [hadQuery, setHadQuery] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const toolsRef = useRef<HTMLElement | null>(null);
+  const searchBoxRef = useRef<HTMLFormElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const listboxId = useId();
 
-  const filteredTools = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const tokens = q ? q.split(/\s+/) : [];
-    const allowed = activeGroup === "all" ? null : new Set(GROUP_SLUGS[activeGroup]);
-    return TOOLS.filter((tool) => {
-      if (allowed && !allowed.has(tool.slug)) return false;
-      if (!tokens.length) return true;
-      const note = TOOL_NOTES[tool.slug];
-      const hay = [
-        tool.nameEn,
-        tool.nameHi,
-        tool.titleEn,
-        tool.titleHi,
-        tool.descriptionEn,
-        tool.descriptionHi,
-        note?.en ?? "",
-        note?.hi ?? "",
-        SEARCH_ALIASES[tool.slug] ?? "",
-      ]
-        .join(" ")
-        .toLowerCase();
-      return tokens.every((t) => hay.includes(t));
-    });
-  }, [query, activeGroup]);
+  const searchResults = useMemo(() => searchToolsByIntent(query, 6), [query]);
+  const hasQuery = query.trim().length > 0;
+  const showDropdown = searchOpen && hasQuery;
 
-  const jumpToTools = (preset?: string) => {
-    if (preset !== undefined) {
-      setHadQuery(true);
-      setQuery(preset);
-    }
-    toolsRef.current?.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
-    setTimeout(() => searchInputRef.current?.focus({ preventScroll: true }), 260);
+  useEffect(() => {
+    if (!showDropdown) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!searchBoxRef.current?.contains(e.target as Node)) {
+        setSearchOpen(false);
+        setActiveIndex(-1);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [showDropdown]);
+
+  const navigateToResult = (slug: string) => {
+    setSearchOpen(false);
+    setActiveIndex(-1);
+    router.push(`/tools/${slug}/`);
   };
-
-  const resetAll = () => {
-    setQuery("");
-    setActiveGroup("all");
-  };
-
-  const groupKeys: GroupKey[] = ["all", "photo", "docs", "pdf", "office"];
-  const hasFilter = Boolean(query.trim()) || activeGroup !== "all";
-  const matchCount = filteredTools.length;
 
   return (
     <AuthProvider>
@@ -668,10 +539,10 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               <div className="im-nav-right">
                 <SampleLangToggle />
                 <MagneticButton className="im-nav-cta-wrap" strength={3.5}>
-                  <a href="#im-tools" className="im-btn-primary">
+                  <Link href="/cyber-cafe/" prefetch={false} className="im-btn-primary">
                     <span className="en-only">{ED.navCta.en}</span>
                     <span className="hi-only">{ED.navCta.hi}</span>
-                  </a>
+                  </Link>
                 </MagneticButton>
               </div>
             </header>
@@ -708,25 +579,78 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                   <HeroToolArc activeLang={activeLang} prefersReduced={Boolean(prefersReduced)} />
 
                   <form
+                    ref={searchBoxRef}
                     className="im-prompt-box"
                     onSubmit={(e) => {
                       e.preventDefault();
-                      jumpToTools();
+                      if (searchResults.length > 0) {
+                        const target = searchResults[activeIndex >= 0 ? activeIndex : 0];
+                        if (target) navigateToResult(target.tool.slug);
+                      } else if (hasQuery) {
+                        setSearchOpen(true);
+                      } else {
+                        searchInputRef.current?.focus();
+                      }
                     }}
                   >
                     <div className="im-prompt-row">
                       <Search size={18} strokeWidth={1.9} aria-hidden="true" className="im-prompt-search-ic" />
                       <label htmlFor="imHeroSearch" className="im-sr-only">
-                        {site.home.searchLabel.en}
+                        {activeLang === "hi" ? site.home.searchLabel.hi : site.home.searchLabel.en}
                       </label>
                       <input
+                        ref={searchInputRef}
                         id="imHeroSearch"
                         type="search"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-expanded={showDropdown}
+                        aria-controls={listboxId}
+                        aria-activedescendant={
+                          showDropdown && activeIndex >= 0 && searchResults[activeIndex]
+                            ? `${listboxId}-opt-${activeIndex}`
+                            : undefined
+                        }
+                        autoComplete="off"
                         className="im-prompt-input"
                         value={query}
+                        onFocus={() => {
+                          if (hasQuery) setSearchOpen(true);
+                        }}
                         onChange={(e) => {
-                          if (e.target.value.trim()) setHadQuery(true);
-                          setQuery(e.target.value);
+                          const val = e.target.value;
+                          setQuery(val);
+                          setActiveIndex(-1);
+                          setSearchOpen(val.trim().length > 0);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowDown") {
+                            e.preventDefault();
+                            if (!hasQuery) return;
+                            setSearchOpen(true);
+                            if (searchResults.length > 0) {
+                              setActiveIndex((prev) => (prev + 1) % searchResults.length);
+                            }
+                          } else if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            if (!hasQuery) return;
+                            setSearchOpen(true);
+                            if (searchResults.length > 0) {
+                              setActiveIndex((prev) => (prev <= 0 ? searchResults.length - 1 : prev - 1));
+                            }
+                          } else if (e.key === "Enter") {
+                            if (searchResults.length > 0) {
+                              e.preventDefault();
+                              const target = searchResults[activeIndex >= 0 ? activeIndex : 0];
+                              if (target) navigateToResult(target.tool.slug);
+                            }
+                          } else if (e.key === "Escape") {
+                            if (showDropdown) {
+                              e.preventDefault();
+                              setSearchOpen(false);
+                              setActiveIndex(-1);
+                            }
+                          }
                         }}
                         placeholder={
                           activeLang === "hi"
@@ -734,7 +658,91 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                             : ED.promptPlaceholder.en
                         }
                       />
+                      {hasQuery ? (
+                        <button
+                          type="button"
+                          className="im-prompt-clear"
+                          aria-label={activeLang === "hi" ? site.home.searchClear.hi : site.home.searchClear.en}
+                          onClick={() => {
+                            setQuery("");
+                            setSearchOpen(false);
+                            setActiveIndex(-1);
+                            searchInputRef.current?.focus();
+                          }}
+                        >
+                          <X size={16} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                      ) : null}
                     </div>
+
+                    {showDropdown ? (
+                      <div
+                        id={listboxId}
+                        role="listbox"
+                        aria-label={activeLang === "hi" ? "मिलते-जुलते टूल" : "Matching tools"}
+                        className="im-hero-dropdown"
+                      >
+                        {searchResults.length > 0 ? (
+                          searchResults.map((res, idx) => {
+                            const Icon = TOOL_ICONS[res.tool.slug] ?? FolderCog;
+                            const isActive = idx === activeIndex;
+                            const name = activeLang === "hi" ? res.tool.nameHi : res.tool.nameEn;
+                            const what = activeLang === "hi" ? res.meta.whatHi : res.meta.whatEn;
+                            const spec =
+                              activeLang === "hi"
+                                ? (res.matchedHintHi ?? res.meta.specHi)
+                                : (res.matchedHintEn ?? res.meta.specEn);
+                            return (
+                              <Link
+                                key={res.tool.slug}
+                                id={`${listboxId}-opt-${idx}`}
+                                role="option"
+                                aria-selected={isActive}
+                                href={`/tools/${res.tool.slug}/`}
+                                prefetch={false}
+                                className={`im-hero-opt${isActive ? " is-active" : ""}`}
+                                onMouseEnter={() => setActiveIndex(idx)}
+                                onClick={() => setSearchOpen(false)}
+                              >
+                                <span className="im-hero-opt-ic" aria-hidden="true">
+                                  <Icon size={18} strokeWidth={1.85} />
+                                </span>
+                                <span className="im-hero-opt-body">
+                                  <span className="im-hero-opt-top">
+                                    <span className="im-hero-opt-name">{name}</span>
+                                    <ArrowUpRight className="im-hero-opt-arrow" size={15} strokeWidth={2} aria-hidden="true" />
+                                  </span>
+                                  <span className="im-hero-opt-what">{what}</span>
+                                  <span className="im-hero-opt-spec">{spec}</span>
+                                </span>
+                              </Link>
+                            );
+                          })
+                        ) : (
+                          <div className="im-hero-nomatch" role="status">
+                            <p className="im-hero-nomatch-msg">
+                              {activeLang === "hi"
+                                ? "इस खोज से कोई सीधा टूल नहीं मिला। इनमें से कोई लोकप्रिय काम चुनें:"
+                                : "No exact tool matched that search. Try one of these popular tasks:"}
+                            </p>
+                            <div className="im-hero-nomatch-chips">
+                              {ED.promptChips.map((chip) => (
+                                <Link
+                                  key={chip.slug}
+                                  href={`/tools/${chip.slug}/`}
+                                  prefetch={false}
+                                  className="im-chip"
+                                  onClick={() => setSearchOpen(false)}
+                                >
+                                  {activeLang === "hi" ? chip.hi : chip.en}
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : null}
+
                     <div className="im-prompt-foot">
                       <div className="im-prompt-chips">
                         {ED.promptChips.map((chip) => (
@@ -746,8 +754,12 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                       </div>
                       <MagneticButton strength={4}>
                         <button type="submit" className="im-btn-primary">
-                          <span className="en-only">{ED.promptCta.en}</span>
-                          <span className="hi-only">{ED.promptCta.hi}</span>
+                          <span className="en-only">
+                            {searchResults.length > 0 ? "Open tool" : ED.promptCta.en}
+                          </span>
+                          <span className="hi-only">
+                            {searchResults.length > 0 ? "टूल खोलें" : ED.promptCta.hi}
+                          </span>
                           <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
                         </button>
                       </MagneticButton>
@@ -871,60 +883,6 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               </div>
             </section>
 
-            {/* Bento Core Features — 6 visible factual cards */}
-            <section className="im-section im-section-tight-top" aria-labelledby="im-feat-h2">
-              <div className="im-wrap">
-                <SectionReveal3D tiltDeg={2} risePx={14}>
-                  <div className="im-section-head">
-                    <span className="im-eyebrow">
-                      <span className="en-only">{ED.featuresEyebrow.en}</span>
-                      <span className="hi-only">{ED.featuresEyebrow.hi}</span>
-                    </span>
-                    <h2 id="im-feat-h2" className="im-h2">
-                      <span className="en-only">{ED.featuresTitle.en}</span>
-                      <span className="hi-only">{ED.featuresTitle.hi}</span>
-                    </h2>
-                    <p>
-                      <span className="en-only">{ED.featuresSub.en}</span>
-                      <span className="hi-only">{ED.featuresSub.hi}</span>
-                    </p>
-                  </div>
-                  <div className="im-bento-grid">
-                    {ED.features.map((feat) => {
-                      const Icon = FEATURE_ICONS[feat.id] ?? Layers;
-                      return (
-                        <div
-                          className={`im-bento-card${feat.span === "wide" ? " is-wide" : ""}${feat.id === "erp" ? " is-full" : ""}`}
-                          key={feat.id}
-                        >
-                          <span className="im-bento-ic" aria-hidden="true">
-                            <Icon size={20} strokeWidth={1.85} />
-                          </span>
-                          <div className="im-bento-copy">
-                            <h3 className="im-h3">
-                              <span className="en-only">{feat.title.en}</span>
-                              <span className="hi-only">{feat.title.hi}</span>
-                            </h3>
-                            <p>
-                              <span className="en-only">{feat.desc.en}</span>
-                              <span className="hi-only">{feat.desc.hi}</span>
-                            </p>
-                          </div>
-                          {feat.id === "erp" ? (
-                            <Link href="/school-erp/" prefetch={false} className="im-btn-primary im-bento-cta">
-                              <span className="en-only">{ED.heroSchoolLink.en}</span>
-                              <span className="hi-only">{ED.heroSchoolLink.hi}</span>
-                              <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
-                            </Link>
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </SectionReveal3D>
-              </div>
-            </section>
-
             {/* Statement Band */}
             <section className="im-statement" aria-label="Browser-first statement">
               <div className="im-wrap">
@@ -943,229 +901,6 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                     </motion.span>
                   ))}
                 </p>
-              </div>
-            </section>
-
-            {/* Solutions — School (01 deep teal) + Cyber Cafe (02 crisp card) */}
-            <section className="im-section" aria-labelledby="im-sol-h2">
-              <div className="im-wrap">
-                <SectionReveal3D tiltDeg={2} risePx={14}>
-                  <div className="im-section-head">
-                    <span className="im-eyebrow">
-                      <span className="en-only">{ED.solutionsEyebrow.en}</span>
-                      <span className="hi-only">{ED.solutionsEyebrow.hi}</span>
-                    </span>
-                    <h2 id="im-sol-h2" className="im-h2">
-                      <span className="en-only">{ED.solutionsTitle.en}</span>
-                      <span className="hi-only">{ED.solutionsTitle.hi}</span>
-                    </h2>
-                    <p>
-                      <span className="en-only">{ED.solutionsSub.en}</span>
-                      <span className="hi-only">{ED.solutionsSub.hi}</span>
-                    </p>
-                  </div>
-
-                  <div className="im-solutions-list">
-                    <TiltSurface3D maxRotate={2} velocityBoost={1} perspective={1100} liftPx={2}>
-                      <Link href="/school-erp/" prefetch={false} className="im-solution-row is-dark">
-                        <span className="im-sol-num">01</span>
-                        <div className="im-sol-body">
-                          <h3 className="im-h3">
-                            <span className="en-only">{site.home.schoolTitle.en}</span>
-                            <span className="hi-only">{site.home.schoolTitle.hi}</span>
-                          </h3>
-                          <p>
-                            <span className="en-only">{ED.schoolRowMeta.en}</span>
-                            <span className="hi-only">{ED.schoolRowMeta.hi}</span>
-                          </p>
-                        </div>
-                        <MagneticButton strength={4}>
-                          <span className="im-btn-primary im-btn-sol">
-                            <span className="en-only">{site.home.schoolCta.en}</span>
-                            <span className="hi-only">{site.home.schoolCta.hi}</span>
-                            <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
-                          </span>
-                        </MagneticButton>
-                      </Link>
-                    </TiltSurface3D>
-
-                    <TiltSurface3D maxRotate={2} velocityBoost={1} perspective={1100} liftPx={2}>
-                      <Link href="/cyber-cafe/" prefetch={false} className="im-solution-row">
-                        <span className="im-sol-num">02</span>
-                        <div className="im-sol-body">
-                          <h3 className="im-h3">
-                            <span className="en-only">{site.home.cafeTitle.en}</span>
-                            <span className="hi-only">{site.home.cafeTitle.hi}</span>
-                          </h3>
-                          <p>
-                            <span className="en-only">{ED.cafeRowMeta.en}</span>
-                            <span className="hi-only">{ED.cafeRowMeta.hi}</span>
-                          </p>
-                        </div>
-                        <MagneticButton strength={4}>
-                          <span className="im-btn-secondary">
-                            <span className="en-only">{site.home.cafeCta.en}</span>
-                            <span className="hi-only">{site.home.cafeCta.hi}</span>
-                            <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
-                          </span>
-                        </MagneticButton>
-                      </Link>
-                    </TiltSurface3D>
-                  </div>
-                </SectionReveal3D>
-              </div>
-            </section>
-
-            {/* All 15 Tools Directory */}
-            <section
-              ref={toolsRef}
-              id="im-tools"
-              className="im-section im-section-tools"
-              aria-labelledby="im-tools-h2"
-            >
-              <div className="im-wrap">
-                <div className="im-tools-top">
-                  <div>
-                    <span className="im-eyebrow">
-                      <span className="en-only">{ED.toolsEyebrow.en}</span>
-                      <span className="hi-only">{ED.toolsEyebrow.hi}</span>
-                    </span>
-                    <h2 id="im-tools-h2" className="im-h2">
-                      <span className="en-only">
-                        {site.home.toolsTitle.en} ({TOOLS.length})
-                      </span>
-                      <span className="hi-only">
-                        {site.home.toolsTitle.hi} ({TOOLS.length})
-                      </span>
-                    </h2>
-                  </div>
-
-                  <div className="im-search-col">
-                    <label htmlFor="imToolSearch" className="im-search-label">
-                      <span className="en-only">{site.home.searchLabel.en}</span>
-                      <span className="hi-only">{site.home.searchLabel.hi}</span>
-                    </label>
-                    <div className="im-search-wrap">
-                      <span className="im-search-frame" aria-hidden="true" />
-                      <Search className="im-search-ic" size={17} strokeWidth={1.9} aria-hidden="true" />
-                      <input
-                        ref={searchInputRef}
-                        id="imToolSearch"
-                        type="search"
-                        className="im-search-input"
-                        value={query}
-                        onChange={(e) => {
-                          if (e.target.value.trim()) setHadQuery(true);
-                          setQuery(e.target.value);
-                        }}
-                        placeholder={
-                          activeLang === "hi"
-                            ? site.home.searchPlaceholder.hi
-                            : site.home.searchPlaceholder.en
-                        }
-                        autoComplete="off"
-                      />
-                      <button
-                        type="button"
-                        className="im-search-clear"
-                        hidden={!query}
-                        aria-label={site.home.searchClear.en}
-                        onClick={() => {
-                          setQuery("");
-                          searchInputRef.current?.focus();
-                        }}
-                      >
-                        <X size={15} strokeWidth={2} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="im-tools-controls">
-                  <div className="im-filters" role="group" aria-label={site.home.filterAria.en}>
-                    {groupKeys.map((gKey) => {
-                      const isActive = activeGroup === gKey;
-                      const count = gKey === "all" ? TOOLS.length : GROUP_SLUGS[gKey].length;
-                      const label = gKey === "all" ? site.home.filterAll : site.home.groups[gKey];
-                      return (
-                        <button
-                          key={gKey}
-                          type="button"
-                          className="im-filter-pill"
-                          aria-pressed={isActive}
-                          style={{ borderRadius: 9999 }}
-                          onClick={() => {
-                            setHadQuery(true);
-                            setActiveGroup(gKey);
-                          }}
-                        >
-                          {isActive && !prefersReduced ? (
-                            <motion.span
-                              layoutId="im-filter-active"
-                              className="im-filter-plate"
-                              style={{ borderRadius: 9999 }}
-                              transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                              aria-hidden="true"
-                            />
-                          ) : null}
-                          <span className="im-filter-inner">
-                            <span className="en-only">{label.en}</span>
-                            <span className="hi-only">{label.hi}</span>
-                            <span className="im-filter-n">{count}</span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <HomeReelControls onReset={resetAll} />
-                </div>
-
-                <div aria-live="polite" className="im-sr-only">
-                  {hasFilter ? (
-                    matchCount === 1 ? (
-                      <>
-                        <span className="en-only">{site.home.matchOne.en}</span>
-                        <span className="hi-only">{site.home.matchOne.hi}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="en-only">
-                          {site.home.matchMany.en.replace("{n}", String(matchCount))}
-                        </span>
-                        <span className="hi-only">
-                          {site.home.matchMany.hi.replace("{n}", String(matchCount))}
-                        </span>
-                      </>
-                    )
-                  ) : hadQuery ? (
-                    <>
-                      <span className="en-only">{site.home.matchReset.en}</span>
-                      <span className="hi-only">{site.home.matchReset.hi}</span>
-                    </>
-                  ) : null}
-                </div>
-
-                {matchCount === 0 ? (
-                  <div className="im-empty-card">
-                    <p>
-                      <span className="en-only">{site.home.noMatch.en}</span>
-                      <span className="hi-only">{site.home.noMatch.hi}</span>
-                    </p>
-                    <button type="button" className="im-btn-secondary" onClick={resetAll}>
-                      <span className="en-only">{site.home.searchClear.en}</span>
-                      <span className="hi-only">{site.home.searchClear.hi}</span>
-                    </button>
-                  </div>
-                ) : (
-                  <ul className="im-tool-grid">
-                    <AnimatePresence mode="popLayout">
-                      {filteredTools.map((tool, i) => (
-                        <SampleToolCard key={tool.slug} tool={tool} index={i} />
-                      ))}
-                    </AnimatePresence>
-                  </ul>
-                )}
               </div>
             </section>
 
@@ -1220,6 +955,21 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                     );
                   })}
                 </div>
+              </div>
+            </section>
+
+            {/* Compact Trust / Features Strip */}
+            <section className="im-trust-strip" aria-label={activeLang === "hi" ? "मुख्य सुविधाएँ" : "Key features"}>
+              <div className="im-wrap">
+                <ul className="im-trust-strip-list">
+                  {TRUST_STRIP_ITEMS.map(({ id, Icon, en, hi }) => (
+                    <li key={id} className="im-trust-strip-item">
+                      <Icon size={15} strokeWidth={2} aria-hidden="true" />
+                      <span className="en-only">{en}</span>
+                      <span className="hi-only">{hi}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </section>
 

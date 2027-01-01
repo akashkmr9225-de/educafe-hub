@@ -20,8 +20,12 @@ export const SAMPLE_COPY = {
     hi: "अपना काम खोजें — जैसे पासपोर्ट शीट, 50 KB फ़ोटो, आधार स्कैन, अंक...",
   },
   promptCta: {
-    en: "Browse tools",
-    hi: "टूल देखें",
+    en: "Find tool",
+    hi: "टूल खोजें",
+  },
+  promptCtaOpen: {
+    en: "Open tool",
+    hi: "टूल खोलें",
   },
   promptChips: [
     { slug: "passport-photo", en: "Passport Sheet", hi: "पासपोर्ट शीट" },

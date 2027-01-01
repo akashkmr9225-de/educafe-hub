@@ -26,6 +26,11 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "EduCafe Hub",
+    statusBarStyle: "default",
+  },
   openGraph: {
     type: "website",
     siteName: "EduCafe Hub",

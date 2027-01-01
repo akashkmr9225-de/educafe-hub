@@ -2608,6 +2608,68 @@ html[data-theme="charcoal-gold"] .im-footer-shell {
   background-size: 28px 28px;
 }
 
+.im-install-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.im-install-btn {
+  background: var(--im-surface);
+  color: var(--im-ink);
+  border-color: var(--im-line);
+}
+
+.im-install-guide {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(300px, calc(100vw - 32px));
+  background: var(--im-surface);
+  color: var(--im-ink);
+  border: 1px solid var(--im-line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: var(--im-shadow-lift);
+  z-index: 90;
+  text-align: left;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.im-install-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.im-install-guide p {
+  margin: 0;
+  color: var(--im-muted);
+}
+
+.im-install-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--im-muted);
+  cursor: pointer;
+}
+
+.im-install-close:hover {
+  background: var(--im-soft);
+  color: var(--im-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .im-page::before,
   .im-hero::before,

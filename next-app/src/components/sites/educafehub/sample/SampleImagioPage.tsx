@@ -50,6 +50,7 @@ import {
 import { HomeTicker } from "@/components/sites/educafehub/HomeTicker";
 import { getLang, onLangChange, setLang } from "@/components/sites/educafehub/runtime/state";
 import { HomeOutputArt, type OutputKind } from "@/components/sites/educafehub/HomeOutputArt";
+import { InstallAppButton } from "@/components/sites/educafehub/InstallAppButton";
 
 const ED = site.home.editorial;
 
@@ -824,6 +825,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                     <span className="hi-only">{site.home.cafeTitle.hi}</span>
                     <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
                   </Link>
+                  <InstallAppButton activeLang={activeLang} />
                 </div>
               </div>
             </section>

@@ -1,8 +1,10 @@
 {
+  "id": "/",
   "name": "EduCafe Hub",
   "short_name": "EduCafe Hub",
   "description": "Free in-browser tools for schools and cyber cafes",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#FAF6EF",
   "theme_color": "#0B4F4A",

@@ -43,7 +43,9 @@ self.addEventListener("fetch", (event) => {
 
   const cacheable =
     url.pathname.startsWith("/_next/static/") ||
-    /\.(png|jpg|jpeg|webp|svg|ico|webmanifest)$/.test(url.pathname);
+    /^\/(icon-192\.png|icon-512\.png|apple-touch-icon\.png|favicon[^/]*|manifest\.webmanifest|logo\.jpg)$/.test(
+      url.pathname
+    );
   if (!cacheable) return;
 
   event.respondWith(

@@ -10,6 +10,13 @@
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
 /*
   # No Cache-Control here on purpose: Cloudflare merges every matching
   # rule, so a Cache-Control in /* would append to the immutable value

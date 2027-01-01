@@ -360,13 +360,29 @@ function SampleLangToggle() {
 
 
 const THEME_STORAGE_KEY = "educafe-theme";
-type ThemeId = "light-saffron" | "dark" | "saffron" | "teal-cream";
+type ThemeId =
+  | "light-saffron"
+  | "white"
+  | "dark"
+  | "saffron"
+  | "teal-cream"
+  | "sky-blue"
+  | "rose"
+  | "mint"
+  | "royal-purple"
+  | "charcoal-gold";
 
 const THEME_OPTIONS: { id: ThemeId; en: string; hi: string; swatch: string }[] = [
   { id: "light-saffron", en: "Light Saffron", hi: "हल्का केसरिया", swatch: "#F5D0A2" },
+  { id: "white", en: "White", hi: "सफ़ेद", swatch: "#FFFFFF" },
   { id: "dark", en: "Dark", hi: "डार्क", swatch: "#1E1C19" },
   { id: "saffron", en: "Saffron", hi: "केसरिया", swatch: "#E28B34" },
   { id: "teal-cream", en: "Teal Cream", hi: "टील क्रीम", swatch: "#0F766E" },
+  { id: "sky-blue", en: "Sky Blue", hi: "आसमानी नीला", swatch: "#0284C7" },
+  { id: "rose", en: "Rose", hi: "गुलाब", swatch: "#E11D48" },
+  { id: "mint", en: "Mint", hi: "पुदीना", swatch: "#059669" },
+  { id: "royal-purple", en: "Royal Purple", hi: "शाही बैंगनी", swatch: "#7C3AED" },
+  { id: "charcoal-gold", en: "Charcoal Gold", hi: "चारकोल गोल्ड", swatch: "#D4A017" },
 ];
 
 function applyTheme(theme: ThemeId) {

@@ -72,7 +72,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k="educafe-theme";var v=localStorage.getItem(k);var ok=["light-saffron","dark","saffron","teal-cream"];var t=ok.indexOf(v)!==-1?v:"light-saffron";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light-saffron");}})();`,
+            __html: `(function(){try{var k="educafe-theme";var v=localStorage.getItem(k);var ok=["light-saffron","white","dark","saffron","teal-cream","sky-blue","rose","mint","royal-purple","charcoal-gold"];var t=ok.indexOf(v)!==-1?v:"light-saffron";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light-saffron");}})();`,
           }}
         />
       </head>

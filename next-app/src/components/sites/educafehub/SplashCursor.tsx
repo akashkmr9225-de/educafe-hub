@@ -37,7 +37,20 @@ export default function SplashCursor() {
     let lx = 0;
     let ly = 0;
     let hasPrev = false;
+    let mistA = "246, 173, 95";
+    let mistB = "242, 146, 56";
     const puffs: MistPuff[] = [];
+
+    const readMistColors = () => {
+      const cs = getComputedStyle(document.documentElement);
+      const a = cs.getPropertyValue("--im-mist-rgb").trim();
+      const b = cs.getPropertyValue("--im-mist-rgb-2").trim();
+      mistA = a || "246, 173, 95";
+      mistB = b || mistA;
+    };
+    readMistColors();
+    const themeObs = new MutationObserver(readMistColors);
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     const resize = () => {
       const d = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -98,9 +111,9 @@ export default function SplashCursor() {
         p.r += p.grow * dt;
 
         const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-        g.addColorStop(0, `rgba(246, 173, 95, ${p.a.toFixed(4)})`);
-        g.addColorStop(0.42, `rgba(242, 146, 56, ${(p.a * 0.45).toFixed(4)})`);
-        g.addColorStop(1, "rgba(242, 140, 40, 0)");
+        g.addColorStop(0, `rgba(${mistA}, ${p.a.toFixed(4)})`);
+        g.addColorStop(0.42, `rgba(${mistB}, ${(p.a * 0.45).toFixed(4)})`);
+        g.addColorStop(1, `rgba(${mistB}, 0)`);
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -146,6 +159,7 @@ export default function SplashCursor() {
 
     return () => {
       cancelAnimationFrame(raf);
+      themeObs.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mousedown", onDown);

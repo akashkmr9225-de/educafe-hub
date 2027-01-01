@@ -79,24 +79,6 @@ const TRUST_STRIP_ITEMS: { id: string; Icon: LucideIcon; en: string; hi: string 
   { id: "scan", Icon: ScanLine, en: "Document scan & OCR", hi: "दस्तावेज़ स्कैन और OCR" },
 ];
 
-const ARC_TOOL_ICONS: Record<string, string> = {
-  "passport-photo": "📸",
-  "exact-kb-photo": "🎯",
-  "signature-maker": "\u270D\uFE0F",
-  "photo-signature-joiner": "🧩",
-  "image-to-pdf": "📄",
-  "pdf-compress": "🗜\uFE0F",
-  "image-compressor": "🤏",
-  "file-converter": "🔄",
-  "file-tools": "🗂\uFE0F",
-  "receipt-bill-maker": "🧾",
-  "marks-percentage-calculator": "%️⃣",
-  "document-auto-crop": "✂️",
-  "photo-to-text": "🔤",
-  "document-scanner": "📠",
-  "document-scan-text-size": "🪪",
-};
-
 const ARC_TOOL_SUBS: Record<string, { en: string; hi: string }> = {
   "passport-photo": { en: "35×45 mm sheet", hi: "35×45 मिमी शीट" },
   "exact-kb-photo": { en: "20, 50, 100 KB JPG", hi: "20, 50, 100 KB JPG" },
@@ -138,7 +120,7 @@ function HeroToolArc({
 
     const applyLayout = (forceCount = false) => {
       const offset = offsetRef.current;
-      const R = Math.max(170, Math.min(560, arc.clientWidth * 0.47));
+      const R = Math.max(100, Math.min(560, arc.clientWidth * (arc.clientWidth < 640 ? 0.38 : 0.47)));
       for (let i = 0; i < total; i++) {
         const w = cardRefs.current[i];
         if (!w) continue;
@@ -236,7 +218,7 @@ function HeroToolArc({
       >
         {TOOLS.map((tool, i) => {
           const sub = ARC_TOOL_SUBS[tool.slug] ?? { en: tool.nameEn, hi: tool.nameHi };
-          const icon = ARC_TOOL_ICONS[tool.slug] ?? "🧰";
+          const Icon = TOOL_ICONS[tool.slug] ?? Files;
           return (
             <div
               key={tool.slug}
@@ -247,7 +229,7 @@ function HeroToolArc({
             >
               <Link href={`/tools/${tool.slug}/`} prefetch={false}>
                 <span className="v8-iconwrap" aria-hidden="true">
-                  <span className="v8-icon">{icon}</span>
+                  <Icon className="v8-icon" size={42} strokeWidth={1.75} />
                 </span>
                 <span className="v8-num">
                   <span className="en-only">Tool {i + 1} / {TOOLS.length}</span>

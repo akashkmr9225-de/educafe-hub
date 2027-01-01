@@ -165,47 +165,49 @@ function HeroToolArc({
         if (countRef.current && tool) {
           countRef.current.textContent =
             activeLang === "hi"
-              ? `टूल ${centre + 1} / ${total} — ${tool.nameHi}  ·  अपने-आप घूम रहा है  ·  अगले के लिए स्पिन क्षेत्र पर क्लिक करें  ·  घुमाने के लिए माउस व्हील चलाएँ`
-              : `Tool ${centre + 1} / ${total} — ${tool.nameEn}  ·  auto-rotating  ·  click spin area for next  ·  mouse wheel to rotate`;
+              ? `टूल ${centre + 1} / ${total} — ${tool.nameHi}  ·  अपने-आप घूम रहा है  ·  बाएँ-दाएँ खींचें या तीर दबाएँ`
+              : `Tool ${centre + 1} / ${total} — ${tool.nameEn}  ·  auto-rotating  ·  drag left-right or use arrows`;
         }
       }
     };
 
     applyLayout(true);
 
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      if (prefersReduced) {
-        offsetRef.current += e.deltaY > 0 ? 1 : -1;
-        applyLayout(true);
-        return;
-      }
-      velocityRef.current = Math.max(-2.2, Math.min(2.2, velocityRef.current + e.deltaY * 0.004));
+    // No wheel handler: page scrolls normally over cards.
+    let dragX: number | null = null;
+    let dragMoved = 0;
+    const onPointerDown = (e: PointerEvent) => { dragX = e.clientX; dragMoved = 0; };
+    const onPointerMove = (e: PointerEvent) => {
+      if (dragX === null) return;
+      const dx = e.clientX - dragX; dragX = e.clientX; dragMoved += Math.abs(dx);
+      offsetRef.current -= dx / 140; applyLayout(true);
     };
-
-    const onClick = (e: MouseEvent) => {
-      if ((e.target as HTMLElement | null)?.closest("a")) return;
-      if (prefersReduced) {
-        offsetRef.current += 1;
-        applyLayout(true);
-        return;
-      }
-      velocityRef.current = Math.min(2.2, velocityRef.current + 1.1);
+    const onPointerUp = () => { dragX = null; };
+    const onClickCapture = (e: MouseEvent) => {
+      if (dragMoved > 8) { e.preventDefault(); e.stopPropagation(); dragMoved = 0; }
     };
-
+    const onArrow = (e: Event) => {
+      const dir = (e as CustomEvent<number>).detail || 1;
+      if (prefersReduced) { offsetRef.current += dir; applyLayout(true); }
+      else velocityRef.current = Math.max(-2.2, Math.min(2.2, velocityRef.current + dir * 1.1));
+    };
     const onResize = () => applyLayout(false);
-
-    arc.addEventListener("wheel", onWheel, { passive: false });
-    arc.addEventListener("click", onClick);
+    arc.style.touchAction = "pan-y";
+    arc.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    arc.addEventListener("click", onClickCapture, true);
+    arc.addEventListener("arc-step", onArrow);
     window.addEventListener("resize", onResize);
-
-    if (prefersReduced) {
-      return () => {
-        arc.removeEventListener("wheel", onWheel);
-        arc.removeEventListener("click", onClick);
-        window.removeEventListener("resize", onResize);
-      };
-    }
+    const cleanup = () => {
+      arc.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      arc.removeEventListener("click", onClickCapture, true);
+      arc.removeEventListener("arc-step", onArrow);
+      window.removeEventListener("resize", onResize);
+    };
+    if (prefersReduced) return cleanup;
 
     let rafId = 0;
     let lastT = performance.now();
@@ -221,9 +223,7 @@ function HeroToolArc({
 
     return () => {
       cancelAnimationFrame(rafId);
-      arc.removeEventListener("wheel", onWheel);
-      arc.removeEventListener("click", onClick);
-      window.removeEventListener("resize", onResize);
+      cleanup();
     };
   }, [activeLang, prefersReduced]);
 
@@ -265,6 +265,10 @@ function HeroToolArc({
             </div>
           );
         })}
+      </div>
+      <div style={{display:"flex",gap:12,justifyContent:"center",marginTop:4}}>
+        <button type="button" aria-label="Previous tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:-1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid #E4DACA",background:"#FFFDF8",cursor:"pointer",fontSize:20}}>‹</button>
+        <button type="button" aria-label="Next tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid #E4DACA",background:"#FFFDF8",cursor:"pointer",fontSize:20}}>›</button>
       </div>
       <div ref={countRef} className="v8-count" aria-live="off" />
     </>

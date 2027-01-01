@@ -69,7 +69,7 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   "file-converter": Repeat,
   "file-tools": Files,
   "receipt-bill-maker": Receipt,
-  "marks-percentage-calculator": Percent,
+  "marks-percentage-calculator": Scale,
 };
 
 const TRUST_STRIP_ITEMS: { id: string; Icon: LucideIcon; en: string; hi: string }[] = [

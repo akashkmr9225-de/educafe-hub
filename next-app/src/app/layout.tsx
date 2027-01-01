@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./educafe.css";
+import SplashCursor from "@/components/sites/educafehub/SplashCursor";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://educafehub.pages.dev"),
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s | EduCafe Hub",
   },
   description:
-    "Free in-browser tools for schools and cyber cafes — passport photo sheets, exact-KB photo & signature resize, image to PDF, PDF compress, QR code maker, age & marks calculators, plus 31 official daily links. Optional sign in stays on your device; files are never uploaded. 2026.",
+    "Free in-browser tools for schools and cyber cafes — passport photo sheets, exact-KB photo & signature resize, image to PDF, PDF compress, QR code maker, age & marks calculators, plus 15 free tools. Optional sign in stays on your device; files are never uploaded.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     url: "https://educafehub.pages.dev/",
     title: "EduCafe Hub — School & Cyber Cafe",
     description:
-      "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 31 official daily links. 2026.",
+      "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 15 free tools.",
     images: [
       {
         url: "https://educafehub.pages.dev/logo.jpg",
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "EduCafe Hub — School & Cyber Cafe",
     description:
-      "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 31 official daily links. 2026.",
+      "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 15 free tools.",
     images: ["https://educafehub.pages.dev/logo.jpg"],
   },
 };
@@ -78,6 +79,7 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Halant:wght@400;500;600&family=Hind:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap"
         />
+        <SplashCursor />
         {children}
       </body>
     </html>

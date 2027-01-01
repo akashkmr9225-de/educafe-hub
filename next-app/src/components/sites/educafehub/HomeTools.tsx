@@ -5,18 +5,19 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUpRight,
-  Calculator,
   Camera,
+  Combine,
   Crop,
   FileArchive,
   FileImage,
-  FilePlus2,
+  Files,
   FolderCog,
   IdCard,
-  ImageDown,
-  Maximize2,
+  Minimize2,
   PenLine,
+  Percent,
   Receipt,
+  Scale,
   Repeat,
   ScanLine,
   ScanText,
@@ -73,10 +74,10 @@ const TOOL_GROUPS: { key: GroupKey; cols: 2 | 3; slugs: string[] }[] = [
 
 const TOOL_ICONS: Record<string, LucideIcon> = {
   "passport-photo": Camera,
-  "exact-kb-photo": Maximize2,
+  "exact-kb-photo": Scale,
   "signature-maker": PenLine,
-  "photo-signature-joiner": FilePlus2,
-  "image-compressor": ImageDown,
+  "photo-signature-joiner": Combine,
+  "image-compressor": Minimize2,
   "document-scan-text-size": IdCard,
   "document-scanner": ScanLine,
   "document-auto-crop": Crop,
@@ -84,9 +85,9 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   "image-to-pdf": FileImage,
   "pdf-compress": FileArchive,
   "file-converter": Repeat,
-  "file-tools": FolderCog,
+  "file-tools": Files,
   "receipt-bill-maker": Receipt,
-  "marks-percentage-calculator": Calculator,
+  "marks-percentage-calculator": Percent,
 };
 
 const GROUP_ICONS: Record<GroupKey, LucideIcon> = {

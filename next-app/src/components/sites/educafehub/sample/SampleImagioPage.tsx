@@ -7,23 +7,23 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
-  Calculator,
   Camera,
   Check,
   ChevronDown,
+  Combine,
   Crop,
   FileArchive,
   FileImage,
-  FilePlus2,
-  FolderCog,
+  Files,
   Globe,
   GraduationCap,
   HardDrive,
   IdCard,
-  ImageDown,
   Layers,
-  Maximize2,
+  Minimize2,
   PenLine,
+  Percent,
+  Scale,
   Receipt,
   Repeat,
   ScanLine,
@@ -55,10 +55,10 @@ const ED = site.home.editorial;
 
 const TOOL_ICONS: Record<string, LucideIcon> = {
   "passport-photo": Camera,
-  "exact-kb-photo": Maximize2,
+  "exact-kb-photo": Scale,
   "signature-maker": PenLine,
-  "photo-signature-joiner": FilePlus2,
-  "image-compressor": ImageDown,
+  "photo-signature-joiner": Combine,
+  "image-compressor": Minimize2,
   "document-scan-text-size": IdCard,
   "document-scanner": ScanLine,
   "document-auto-crop": Crop,
@@ -66,9 +66,9 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   "image-to-pdf": FileImage,
   "pdf-compress": FileArchive,
   "file-converter": Repeat,
-  "file-tools": FolderCog,
+  "file-tools": Files,
   "receipt-bill-maker": Receipt,
-  "marks-percentage-calculator": Calculator,
+  "marks-percentage-calculator": Percent,
 };
 
 const TRUST_STRIP_ITEMS: { id: string; Icon: LucideIcon; en: string; hi: string }[] = [
@@ -86,12 +86,12 @@ const ARC_TOOL_ICONS: Record<string, string> = {
   "photo-signature-joiner": "🧩",
   "image-to-pdf": "📄",
   "pdf-compress": "🗜\uFE0F",
-  "image-compressor": "🖼\uFE0F",
+  "image-compressor": "🤏",
   "file-converter": "🔄",
   "file-tools": "🗂\uFE0F",
   "receipt-bill-maker": "🧾",
-  "marks-percentage-calculator": "💯",
-  "document-auto-crop": "📐",
+  "marks-percentage-calculator": "%️⃣",
+  "document-auto-crop": "✂️",
   "photo-to-text": "🔤",
   "document-scanner": "📠",
   "document-scan-text-size": "🪪",
@@ -418,6 +418,171 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                 />
                 <span className="im-nav-brand-name">EduCafe Hub</span>
               </Link>
+              <form
+                ref={searchBoxRef}
+                className="im-nav-search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (searchResults.length > 0) {
+                    const target = searchResults[activeIndex >= 0 ? activeIndex : 0];
+                    if (target) navigateToResult(target.tool.slug);
+                  } else if (hasQuery) {
+                    setSearchOpen(true);
+                  } else {
+                    searchInputRef.current?.focus();
+                  }
+                }}
+              >
+                <div className="im-prompt-row">
+                  <Search size={18} strokeWidth={1.9} aria-hidden="true" className="im-prompt-search-ic" />
+                  <label htmlFor="imHeroSearch" className="im-sr-only">
+                    {activeLang === "hi" ? site.home.searchLabel.hi : site.home.searchLabel.en}
+                  </label>
+                  <input
+                    ref={searchInputRef}
+                    id="imHeroSearch"
+                    type="search"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={showDropdown}
+                    aria-controls={listboxId}
+                    aria-activedescendant={
+                      showDropdown && activeIndex >= 0 && searchResults[activeIndex]
+                        ? `${listboxId}-opt-${activeIndex}`
+                        : undefined
+                    }
+                    autoComplete="off"
+                    className="im-prompt-input"
+                    value={query}
+                    onFocus={() => {
+                      if (hasQuery) setSearchOpen(true);
+                    }}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setQuery(val);
+                      setActiveIndex(-1);
+                      setSearchOpen(val.trim().length > 0);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        if (!hasQuery) return;
+                        setSearchOpen(true);
+                        if (searchResults.length > 0) {
+                          setActiveIndex((prev) => (prev + 1) % searchResults.length);
+                        }
+                      } else if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        if (!hasQuery) return;
+                        setSearchOpen(true);
+                        if (searchResults.length > 0) {
+                          setActiveIndex((prev) => (prev <= 0 ? searchResults.length - 1 : prev - 1));
+                        }
+                      } else if (e.key === "Enter") {
+                        if (searchResults.length > 0) {
+                          e.preventDefault();
+                          const target = searchResults[activeIndex >= 0 ? activeIndex : 0];
+                          if (target) navigateToResult(target.tool.slug);
+                        }
+                      } else if (e.key === "Escape") {
+                        if (showDropdown) {
+                          e.preventDefault();
+                          setSearchOpen(false);
+                          setActiveIndex(-1);
+                        }
+                      }
+                    }}
+                    placeholder={
+                      activeLang === "hi"
+                        ? ED.promptPlaceholder.hi
+                        : ED.promptPlaceholder.en
+                    }
+                  />
+                  {hasQuery ? (
+                    <button
+                      type="button"
+                      className="im-prompt-clear"
+                      aria-label={activeLang === "hi" ? site.home.searchClear.hi : site.home.searchClear.en}
+                      onClick={() => {
+                        setQuery("");
+                        setSearchOpen(false);
+                        setActiveIndex(-1);
+                        searchInputRef.current?.focus();
+                      }}
+                    >
+                      <X size={16} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
+
+                {showDropdown ? (
+                  <div
+                    id={listboxId}
+                    role="listbox"
+                    aria-label={activeLang === "hi" ? "मिलते-जुलते टूल" : "Matching tools"}
+                    className="im-hero-dropdown"
+                  >
+                    {searchResults.length > 0 ? (
+                      searchResults.map((res, idx) => {
+                        const Icon = TOOL_ICONS[res.tool.slug] ?? Files;
+                        const isActive = idx === activeIndex;
+                        const name = activeLang === "hi" ? res.tool.nameHi : res.tool.nameEn;
+                        const what = activeLang === "hi" ? res.meta.whatHi : res.meta.whatEn;
+                        const spec =
+                          activeLang === "hi"
+                            ? (res.matchedHintHi ?? res.meta.specHi)
+                            : (res.matchedHintEn ?? res.meta.specEn);
+                        return (
+                          <Link
+                            key={res.tool.slug}
+                            id={`${listboxId}-opt-${idx}`}
+                            role="option"
+                            aria-selected={isActive}
+                            href={`/tools/${res.tool.slug}/`}
+                            prefetch={false}
+                            className={`im-hero-opt${isActive ? " is-active" : ""}`}
+                            onMouseEnter={() => setActiveIndex(idx)}
+                            onClick={() => setSearchOpen(false)}
+                          >
+                            <span className="im-hero-opt-ic" aria-hidden="true">
+                              <Icon size={18} strokeWidth={1.85} />
+                            </span>
+                            <span className="im-hero-opt-body">
+                              <span className="im-hero-opt-top">
+                                <span className="im-hero-opt-name">{name}</span>
+                                <ArrowUpRight className="im-hero-opt-arrow" size={15} strokeWidth={2} aria-hidden="true" />
+                              </span>
+                              <span className="im-hero-opt-what">{what}</span>
+                              <span className="im-hero-opt-spec">{spec}</span>
+                            </span>
+                          </Link>
+                        );
+                      })
+                    ) : (
+                      <div className="im-hero-nomatch" role="status">
+                        <p className="im-hero-nomatch-msg">
+                          {activeLang === "hi"
+                            ? "इस खोज से कोई सीधा टूल नहीं मिला। इनमें से कोई लोकप्रिय काम चुनें:"
+                            : "No exact tool matched that search. Try one of these popular tasks:"}
+                        </p>
+                        <div className="im-hero-nomatch-chips">
+                          {ED.promptChips.map((chip) => (
+                            <Link
+                              key={chip.slug}
+                              href={`/tools/${chip.slug}/`}
+                              prefetch={false}
+                              className="im-chip"
+                              onClick={() => setSearchOpen(false)}
+                            >
+                              {activeLang === "hi" ? chip.hi : chip.en}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+              </form>
               <div className="im-nav-right">
                 <SampleLangToggle />
                 <MagneticButton className="im-nav-cta-wrap" strength={3.5}>
@@ -460,193 +625,14 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                 <div className="im-hero-fan-stage">
                   <HeroToolArc activeLang={activeLang} prefersReduced={Boolean(prefersReduced)} />
 
-                  <form
-                    ref={searchBoxRef}
-                    className="im-prompt-box"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (searchResults.length > 0) {
-                        const target = searchResults[activeIndex >= 0 ? activeIndex : 0];
-                        if (target) navigateToResult(target.tool.slug);
-                      } else if (hasQuery) {
-                        setSearchOpen(true);
-                      } else {
-                        searchInputRef.current?.focus();
-                      }
-                    }}
-                  >
-                    <div className="im-prompt-row">
-                      <Search size={18} strokeWidth={1.9} aria-hidden="true" className="im-prompt-search-ic" />
-                      <label htmlFor="imHeroSearch" className="im-sr-only">
-                        {activeLang === "hi" ? site.home.searchLabel.hi : site.home.searchLabel.en}
-                      </label>
-                      <input
-                        ref={searchInputRef}
-                        id="imHeroSearch"
-                        type="search"
-                        role="combobox"
-                        aria-autocomplete="list"
-                        aria-expanded={showDropdown}
-                        aria-controls={listboxId}
-                        aria-activedescendant={
-                          showDropdown && activeIndex >= 0 && searchResults[activeIndex]
-                            ? `${listboxId}-opt-${activeIndex}`
-                            : undefined
-                        }
-                        autoComplete="off"
-                        className="im-prompt-input"
-                        value={query}
-                        onFocus={() => {
-                          if (hasQuery) setSearchOpen(true);
-                        }}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setQuery(val);
-                          setActiveIndex(-1);
-                          setSearchOpen(val.trim().length > 0);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "ArrowDown") {
-                            e.preventDefault();
-                            if (!hasQuery) return;
-                            setSearchOpen(true);
-                            if (searchResults.length > 0) {
-                              setActiveIndex((prev) => (prev + 1) % searchResults.length);
-                            }
-                          } else if (e.key === "ArrowUp") {
-                            e.preventDefault();
-                            if (!hasQuery) return;
-                            setSearchOpen(true);
-                            if (searchResults.length > 0) {
-                              setActiveIndex((prev) => (prev <= 0 ? searchResults.length - 1 : prev - 1));
-                            }
-                          } else if (e.key === "Enter") {
-                            if (searchResults.length > 0) {
-                              e.preventDefault();
-                              const target = searchResults[activeIndex >= 0 ? activeIndex : 0];
-                              if (target) navigateToResult(target.tool.slug);
-                            }
-                          } else if (e.key === "Escape") {
-                            if (showDropdown) {
-                              e.preventDefault();
-                              setSearchOpen(false);
-                              setActiveIndex(-1);
-                            }
-                          }
-                        }}
-                        placeholder={
-                          activeLang === "hi"
-                            ? ED.promptPlaceholder.hi
-                            : ED.promptPlaceholder.en
-                        }
-                      />
-                      {hasQuery ? (
-                        <button
-                          type="button"
-                          className="im-prompt-clear"
-                          aria-label={activeLang === "hi" ? site.home.searchClear.hi : site.home.searchClear.en}
-                          onClick={() => {
-                            setQuery("");
-                            setSearchOpen(false);
-                            setActiveIndex(-1);
-                            searchInputRef.current?.focus();
-                          }}
-                        >
-                          <X size={16} strokeWidth={2} aria-hidden="true" />
-                        </button>
-                      ) : null}
-                    </div>
-
-                    {showDropdown ? (
-                      <div
-                        id={listboxId}
-                        role="listbox"
-                        aria-label={activeLang === "hi" ? "मिलते-जुलते टूल" : "Matching tools"}
-                        className="im-hero-dropdown"
-                      >
-                        {searchResults.length > 0 ? (
-                          searchResults.map((res, idx) => {
-                            const Icon = TOOL_ICONS[res.tool.slug] ?? FolderCog;
-                            const isActive = idx === activeIndex;
-                            const name = activeLang === "hi" ? res.tool.nameHi : res.tool.nameEn;
-                            const what = activeLang === "hi" ? res.meta.whatHi : res.meta.whatEn;
-                            const spec =
-                              activeLang === "hi"
-                                ? (res.matchedHintHi ?? res.meta.specHi)
-                                : (res.matchedHintEn ?? res.meta.specEn);
-                            return (
-                              <Link
-                                key={res.tool.slug}
-                                id={`${listboxId}-opt-${idx}`}
-                                role="option"
-                                aria-selected={isActive}
-                                href={`/tools/${res.tool.slug}/`}
-                                prefetch={false}
-                                className={`im-hero-opt${isActive ? " is-active" : ""}`}
-                                onMouseEnter={() => setActiveIndex(idx)}
-                                onClick={() => setSearchOpen(false)}
-                              >
-                                <span className="im-hero-opt-ic" aria-hidden="true">
-                                  <Icon size={18} strokeWidth={1.85} />
-                                </span>
-                                <span className="im-hero-opt-body">
-                                  <span className="im-hero-opt-top">
-                                    <span className="im-hero-opt-name">{name}</span>
-                                    <ArrowUpRight className="im-hero-opt-arrow" size={15} strokeWidth={2} aria-hidden="true" />
-                                  </span>
-                                  <span className="im-hero-opt-what">{what}</span>
-                                  <span className="im-hero-opt-spec">{spec}</span>
-                                </span>
-                              </Link>
-                            );
-                          })
-                        ) : (
-                          <div className="im-hero-nomatch" role="status">
-                            <p className="im-hero-nomatch-msg">
-                              {activeLang === "hi"
-                                ? "इस खोज से कोई सीधा टूल नहीं मिला। इनमें से कोई लोकप्रिय काम चुनें:"
-                                : "No exact tool matched that search. Try one of these popular tasks:"}
-                            </p>
-                            <div className="im-hero-nomatch-chips">
-                              {ED.promptChips.map((chip) => (
-                                <Link
-                                  key={chip.slug}
-                                  href={`/tools/${chip.slug}/`}
-                                  prefetch={false}
-                                  className="im-chip"
-                                  onClick={() => setSearchOpen(false)}
-                                >
-                                  {activeLang === "hi" ? chip.hi : chip.en}
-                                </Link>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    ) : null}
-
-                    <div className="im-prompt-foot">
-                      <div className="im-prompt-chips">
-                        {ED.promptChips.map((chip) => (
-                          <Link key={chip.slug} href={`/tools/${chip.slug}/`} prefetch={false} className="im-chip">
-                            <span className="en-only">{chip.en}</span>
-                            <span className="hi-only">{chip.hi}</span>
-                          </Link>
-                        ))}
-                      </div>
-                      <MagneticButton strength={4}>
-                        <button type="submit" className="im-btn-primary">
-                          <span className="en-only">
-                            {searchResults.length > 0 ? "Open tool" : ED.promptCta.en}
-                          </span>
-                          <span className="hi-only">
-                            {searchResults.length > 0 ? "टूल खोलें" : ED.promptCta.hi}
-                          </span>
-                          <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
-                        </button>
-                      </MagneticButton>
-                    </div>
-                  </form>
+                  <div className="im-hero-chips">
+                    {ED.promptChips.map((chip) => (
+                      <Link key={chip.slug} href={`/tools/${chip.slug}/`} prefetch={false} className="im-chip">
+                        <span className="en-only">{chip.en}</span>
+                        <span className="hi-only">{chip.hi}</span>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="v7-paths">

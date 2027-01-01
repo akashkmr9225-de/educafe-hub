@@ -297,7 +297,18 @@ const READY_ITEMS: {
   { kind: "passport", slug: "passport-photo", t: site.home.previewPassportTitle, m: site.home.previewPassportMeta },
   { kind: "kb", slug: "exact-kb-photo", t: site.home.previewKbTitle, m: site.home.previewKbMeta },
   { kind: "signature", slug: "signature-maker", t: site.home.previewSignTitle, m: site.home.previewSignMeta },
+  { kind: "joiner", slug: "photo-signature-joiner", t: { en: "Photo + Signature", hi: "फ़ोटो + हस्ताक्षर" }, m: { en: "Combined JPG · KB limit", hi: "एक JPG · KB सीमा" } },
   { kind: "pdf", slug: "image-to-pdf", t: site.home.previewPdfTitle, m: site.home.previewPdfMeta },
+  { kind: "pdfCompress", slug: "pdf-compress", t: { en: "PDF Compress", hi: "PDF छोटा करें" }, m: { en: "Fit portal MB/KB limit", hi: "पोर्टल साइज़ में फिट" } },
+  { kind: "imgCompress", slug: "image-compressor", t: { en: "Image Compressor", hi: "इमेज कंप्रेसर" }, m: { en: "Live quality slider", hi: "लाइव क्वालिटी स्लाइडर" } },
+  { kind: "marks", slug: "marks-percentage-calculator", t: { en: "Marks & % Calc", hi: "अंक और % कैल्क" }, m: { en: "Sample % · CGPA × 9.5", hi: "नमूना % · CGPA × 9.5" } },
+  { kind: "receipt", slug: "receipt-bill-maker", t: { en: "Receipt / Bill", hi: "रसीद / बिल" }, m: { en: "Printable sample slip", hi: "प्रिंट-तैयार नमूना रसीद" } },
+  { kind: "convert", slug: "file-converter", t: { en: "File Converter", hi: "फ़ाइल कन्वर्टर" }, m: { en: "JPG · PNG · WebP swap", hi: "JPG · PNG · WebP बदलें" } },
+  { kind: "fileTools", slug: "file-tools", t: { en: "File Tools", hi: "फ़ाइल टूल्स" }, m: { en: "Merge · Split · Resize", hi: "जोड़ें · बाँटें · बदलें" } },
+  { kind: "autoCrop", slug: "document-auto-crop", t: { en: "Auto Crop", hi: "ऑटो क्रॉप" }, m: { en: "Straighten 4 corners", hi: "4 कोने सीधे करें" } },
+  { kind: "ocr", slug: "photo-to-text", t: { en: "Photo to Text", hi: "फ़ोटो से टेक्स्ट" }, m: { en: "English + Hindi OCR", hi: "अंग्रेज़ी + हिंदी OCR" } },
+  { kind: "scanner", slug: "document-scanner", t: { en: "Doc Scanner", hi: "डॉक स्कैनर" }, m: { en: "B&W · Gray · Colour", hi: "B&W · ग्रे · रंगीन" } },
+  { kind: "scanTextSize", slug: "document-scan-text-size", t: { en: "Scan Text & KB", hi: "स्कैन टेक्स्ट और KB" }, m: { en: "Crop · OCR · Exact KB", hi: "क्रॉप · OCR · ठीक KB" } },
 ];
 
 function SampleLangToggle() {
@@ -876,13 +887,14 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                     <span className="hi-only">{site.home.previewBadge.hi}</span>
                   </span>
                 </div>
-                <div className="im-ready-grid">
+                <div className="im-ready-grid" data-ready-grid="true">
                   <div className="im-ready-scan" aria-hidden="true" />
                   {READY_ITEMS.map((item, idx) => (
                     <Link
                       href={`/tools/${item.slug}/`}
                       prefetch={false}
                       className="im-ready-card"
+                      data-ready-card={item.kind}
                       key={item.kind}
                     >
                       {!prefersReduced ? (
@@ -891,7 +903,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                           aria-hidden="true"
                           initial={{ opacity: 0.9 }}
                           animate={{ opacity: 0 }}
-                          transition={{ duration: 0.34, delay: 0.22 + idx * 0.08, ease: MOTION_EASE }}
+                          transition={{ duration: 0.34, delay: 0.16 + (idx % 5) * 0.06, ease: MOTION_EASE }}
                         >
                           <span className="im-skel-box" />
                           <span className="im-skel-line" />

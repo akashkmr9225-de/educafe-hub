@@ -18,7 +18,6 @@ import {
   FolderCog,
   Globe,
   GraduationCap,
-  Grid2x2,
   HardDrive,
   IdCard,
   ImageDown,
@@ -343,123 +342,6 @@ function SampleLangToggle() {
   );
 }
 
-function SampleOriginMenu() {
-  const prefersReduced = useHydratedReducedMotion();
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const menuId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-        return;
-      }
-      const items = Array.from(rootRef.current?.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]') ?? []);
-      if (!items.length) return;
-      const idx = items.indexOf(document.activeElement as HTMLAnchorElement);
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        items[(idx + 1) % items.length]?.focus();
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        items[(idx <= 0 ? items.length : idx) - 1]?.focus();
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        items[0]?.focus();
-      } else if (e.key === "End") {
-        e.preventDefault();
-        items[items.length - 1]?.focus();
-      }
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  return (
-    <div ref={rootRef} className="im-menu-wrap">
-      <button
-        ref={triggerRef}
-        type="button"
-        className="im-menu-btn"
-        aria-expanded={open}
-        aria-controls={menuId}
-        aria-haspopup="menu"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <Grid2x2 size={15} strokeWidth={2} aria-hidden="true" />
-        <span className="en-only">{site.home.quickMenuLabel.en}</span>
-        <span className="hi-only">{site.home.quickMenuLabel.hi}</span>
-      </button>
-      <AnimatePresence>
-        {open ? (
-          <motion.div
-            key="im-menu-panel"
-            id={menuId}
-            role="menu"
-            className="im-menu-panel"
-            style={{ transformOrigin: "top left" }}
-            initial={prefersReduced ? false : { opacity: 0, transform: "scale(0.92) translate3d(0, -6px, 0)" }}
-            animate={prefersReduced ? undefined : { opacity: 1, transform: "scale(1) translate3d(0, 0, 0)" }}
-            exit={
-              prefersReduced
-                ? undefined
-                : { opacity: 0, transform: "scale(0.94) translate3d(0, -4px, 0)", transition: { duration: 0.12 } }
-            }
-            transition={{ duration: 0.18, ease: MOTION_EASE }}
-          >
-            <div className="im-menu-head">
-              <span className="im-menu-title">
-                <span className="en-only">{site.home.quickMenuTitle.en}</span>
-                <span className="hi-only">{site.home.quickMenuTitle.hi}</span>
-              </span>
-              <button
-                type="button"
-                className="im-menu-close"
-                aria-label={site.home.quickMenuClose.en}
-                onClick={() => {
-                  setOpen(false);
-                  triggerRef.current?.focus();
-                }}
-              >
-                <X size={16} strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
-            <ul className="im-menu-list" role="none">
-              {TOOLS.map((tool) => (
-                <li key={tool.slug} role="none">
-                  <Link
-                    role="menuitem"
-                    href={`/tools/${tool.slug}/`}
-                    prefetch={false}
-                    className="im-menu-item"
-                    onClick={() => setOpen(false)}
-                  >
-                    <span>
-                      <span className="en-only">{tool.nameEn}</span>
-                      <span className="hi-only">{tool.nameHi}</span>
-                    </span>
-                    <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </div>
-  );
-}
 
 export function SampleImagioPage({ live = false }: { live?: boolean }) {
   const router = useRouter();
@@ -516,9 +398,6 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
         <div className="im-nav-outer">
           <div className="im-wrap">
             <header className="im-nav">
-              <div className="im-nav-left">
-                <SampleOriginMenu />
-              </div>
               <Link
                 href="/"
                 prefetch={false}

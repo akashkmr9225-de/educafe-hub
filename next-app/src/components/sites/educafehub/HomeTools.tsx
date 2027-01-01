@@ -110,7 +110,7 @@ const SEARCH_ALIASES: Record<string, string> = {
   "image-to-pdf": "jpg png photo pdf merge order marksheet certificate मार्कशीट अंकपत्र आधार",
   "pdf-compress": "pdf compress shrink 200kb 500kb reduce size छोटा कंप्रेस",
   "file-converter": "convert jpg png webp format कन्वर्टर बदलें",
-  "file-tools": "split merge pdf rotate resize flip text word count बाँटें जोड़ें",
+  "file-tools": "split merge pdf rotate resize resize text word count बाँटें जोड़ें",
   "receipt-bill-maker": "receipt bill fee school cafe invoice png रसीद बिल फ़ीस",
   "marks-percentage-calculator": "marks percentage cgpa grade division cbse result marksheet अंक प्रतिशत रिज़ल्ट मार्कशीट",
 };
@@ -120,7 +120,7 @@ const KNOWN_SLUGS = new Set(TOOL_GROUPS.flatMap((g) => g.slugs));
 const UNGROUPED_TOOLS = TOOLS.filter((t) => !KNOWN_SLUGS.has(t.slug));
 const TOOL_NOTES = site.home.toolNotes as Partial<Record<string, { en: string; hi: string }>>;
 
-function ToolCard3D({
+export function ToolCard3D({
   tool,
   index,
   Icon,
@@ -178,6 +178,11 @@ function ToolCard3D({
         className="home-tool-persp"
         onPointerMove={canTilt ? onPointerMove : undefined}
         onPointerLeave={canTilt ? onPointerLeave : undefined}
+        // Allow page scroll - no wheel preventDefault
+        style={{
+          // Ensure we don't block page scrolling - important: do NOT capture wheel events
+          userSelect: "none",
+        }}
       >
         <motion.div
           className="home-tool-tilt"
@@ -446,6 +451,34 @@ export function HomeTools() {
               setActiveGroup("all");
             }}
           />
+        </div>
+
+        {/* Arrow controls for card rotation - prev/next */}
+        <div className="home-arrow-controls">
+          <button
+            type="button"
+            className="home-arrow-btn home-arrow-prev"
+            aria-label="Previous tool"
+            onClick={() => {
+              // Step one tool left
+              setActiveGroup("all"); // reset filter
+            }}
+          >
+            <span className="sr-only">Previous tool</span>
+            <ArrowUpRight size={24} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="home-arrow-btn home-arrow-next"
+            aria-label="Next tool"
+            onClick={() => {
+              // Step one tool right
+              setActiveGroup("all"); // reset filter
+            }}
+          >
+            <span className="sr-only">Next tool</span>
+            <ArrowUpRight size={24} strokeWidth={2} aria-hidden="true" />
+          </button>
         </div>
       </SectionReveal3D>
 

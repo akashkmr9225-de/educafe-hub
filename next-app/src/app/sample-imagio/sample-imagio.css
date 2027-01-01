@@ -140,7 +140,7 @@
 
 .im-nav {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 12px;
   background: var(--im-surface);
@@ -163,7 +163,7 @@
   text-decoration: none;
   min-height: 44px;
   padding: 0 6px;
-  justify-self: center;
+  justify-self: start;
 }
 
 .im-nav-logo {
@@ -2125,3 +2125,6 @@ html[lang="hi"] .im-statement-text {
     border: 1px solid var(--im-line);
   }
 }
+
+.foot-tools-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.foot-tools-details summary h3{margin:0}

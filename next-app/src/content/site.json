@@ -327,6 +327,14 @@
       "en": "Clear",
       "hi": "साफ़ करें"
     },
+    "prevTool": {
+      "en": "Previous tool",
+      "hi": "पिछला टूल"
+    },
+    "nextTool": {
+      "en": "Next tool",
+      "hi": "अगला टूल"
+    },
     "matchOne": {
       "en": "1 tool found",
       "hi": "1 टूल मिला"
@@ -338,6 +346,10 @@
     "matchReset": {
       "en": "Showing all tools",
       "hi": "सभी टूल दिखाए जा रहे हैं"
+    },
+    "allTools": {
+      "en": "All tools",
+      "hi": "सभी टूल"
     },
     "noMatch": {
       "en": "No tool matches that search. Try words like photo, PDF, scan, signature or marks.",

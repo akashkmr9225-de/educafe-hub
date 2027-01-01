@@ -291,7 +291,8 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <h3>All tools</h3>
+          <details className="foot-tools-details">
+            <summary><h3 style={{ display: "inline" }}>All tools</h3></summary>
           <ul>
             <li>
               <a href="/tools/passport-photo/">Passport Photo</a>
@@ -339,6 +340,7 @@ export function Footer() {
               <a href="/tools/document-scan-text-size/">Document Scan, Text & Size</a>
             </li>
           </ul>
+          </details>
         </div>
       </div>
       <p className="flegal">

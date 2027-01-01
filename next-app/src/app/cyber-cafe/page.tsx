@@ -31,6 +31,29 @@ export default function Page() {
     <AuthProvider>
       <div className="wrap" id="top">
         <LanguageBar />
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 12,
+            margin: "14px 0 4px",
+            padding: "12px 16px",
+            background: "var(--surface)",
+            border: "1px solid var(--line)",
+            borderRadius: 14,
+          }}
+        >
+          <span style={{ fontWeight: 700, fontSize: 15 }}>
+            <span className="en-only">Need School ERP (students, fees, attendance, reports)?</span>
+            <span className="hi-only">स्कूल ERP (छात्र, फ़ीस, उपस्थिति, रिपोर्ट) चाहिए?</span>
+          </span>
+          <a className="btn small" href="/school-erp/">
+            <span className="en-only">Open School ERP →</span>
+            <span className="hi-only">स्कूल ERP खोलें →</span>
+          </a>
+        </div>
         <ToolGrid />
         <Footer />
         <EduCafeRuntime />

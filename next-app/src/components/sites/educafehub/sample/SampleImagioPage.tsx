@@ -122,55 +122,197 @@ const SEARCH_ALIASES: Record<string, string> = {
 
 const TOOL_NOTES = site.home.toolNotes as Partial<Record<string, { en: string; hi: string }>>;
 
-const FAN_CARDS: {
-  kind: OutputKind;
-  slug: string;
-  cls: string;
-  rotate: number;
-  title: { en: string; hi: string };
-  meta: { en: string; hi: string };
-}[] = [
-  {
-    kind: "receipt",
-    slug: "receipt-bill-maker",
-    cls: "im-fan-c0",
-    rotate: -7,
-    title: ED.receiptTitle,
-    meta: ED.receiptMeta,
-  },
-  {
-    kind: "passport",
-    slug: "passport-photo",
-    cls: "im-fan-c1",
-    rotate: -3.5,
-    title: site.home.previewPassportTitle,
-    meta: site.home.previewPassportMeta,
-  },
-  {
-    kind: "kb",
-    slug: "exact-kb-photo",
-    cls: "im-fan-c2",
-    rotate: 0,
-    title: site.home.previewKbTitle,
-    meta: site.home.previewKbMeta,
-  },
-  {
-    kind: "signature",
-    slug: "signature-maker",
-    cls: "im-fan-c3",
-    rotate: 3.5,
-    title: site.home.previewSignTitle,
-    meta: site.home.previewSignMeta,
-  },
-  {
-    kind: "pdf",
-    slug: "image-to-pdf",
-    cls: "im-fan-c4",
-    rotate: 7,
-    title: site.home.previewPdfTitle,
-    meta: site.home.previewPdfMeta,
-  },
-];
+const ARC_TOOL_ICONS: Record<string, string> = {
+  "passport-photo": "📸",
+  "exact-kb-photo": "🎯",
+  "signature-maker": "\u270D\uFE0F",
+  "photo-signature-joiner": "🧩",
+  "image-to-pdf": "📄",
+  "pdf-compress": "🗜\uFE0F",
+  "image-compressor": "🖼\uFE0F",
+  "file-converter": "🔄",
+  "file-tools": "🗂\uFE0F",
+  "receipt-bill-maker": "🧾",
+  "marks-percentage-calculator": "💯",
+  "document-auto-crop": "📐",
+  "photo-to-text": "🔤",
+  "document-scanner": "📠",
+  "document-scan-text-size": "🪪",
+};
+
+const ARC_TOOL_SUBS: Record<string, { en: string; hi: string }> = {
+  "passport-photo": { en: "35×45 mm sheet", hi: "35×45 मिमी शीट" },
+  "exact-kb-photo": { en: "20, 50, 100 KB JPG", hi: "20, 50, 100 KB JPG" },
+  "signature-maker": { en: "300×120 clean JPG", hi: "300×120 साफ़ JPG" },
+  "photo-signature-joiner": { en: "Joiner with KB limit", hi: "KB सीमा के साथ जोड़" },
+  "image-to-pdf": { en: "Photos to one PDF", hi: "फ़ोटो से एक PDF" },
+  "pdf-compress": { en: "Fit portal limits", hi: "पोर्टल सीमा में फिट" },
+  "image-compressor": { en: "Smaller photo size", hi: "कम फ़ोटो साइज़" },
+  "file-converter": { en: "JPG PNG WebP", hi: "JPG PNG WebP" },
+  "file-tools": { en: "Split merge resize", hi: "बाँटें जोड़ें बदलें" },
+  "receipt-bill-maker": { en: "Fee receipt print", hi: "फ़ीस रसीद प्रिंट" },
+  "marks-percentage-calculator": { en: "% division CGPA", hi: "% श्रेणी CGPA" },
+  "document-auto-crop": { en: "Straighten corners", hi: "कोने सीधे करें" },
+  "photo-to-text": { en: "English + Hindi OCR", hi: "अंग्रेज़ी + हिंदी OCR" },
+  "document-scanner": { en: "B&W grey colour", hi: "B&W ग्रे रंगीन" },
+  "document-scan-text-size": { en: "Crop text exact KB", hi: "क्रॉप टेक्स्ट ठीक KB" },
+};
+
+function HeroToolArc({
+  activeLang,
+  prefersReduced,
+}: {
+  activeLang: "en" | "hi";
+  prefersReduced: boolean;
+}) {
+  const arcRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const countRef = useRef<HTMLDivElement | null>(null);
+  const offsetRef = useRef(0);
+  const velocityRef = useRef(0.26);
+  const lastShownRef = useRef(-1);
+
+  useEffect(() => {
+    const arc = arcRef.current;
+    if (!arc) return;
+
+    const BASE = 0.26;
+    const total = TOOLS.length;
+
+    const applyLayout = (forceCount = false) => {
+      const offset = offsetRef.current;
+      const R = Math.max(170, Math.min(560, arc.clientWidth * 0.47));
+      for (let i = 0; i < total; i++) {
+        const w = cardRefs.current[i];
+        if (!w) continue;
+        let d = (((i - offset) % total) + total) % total;
+        if (d > total / 2) d -= total;
+        const ang = d * 0.42;
+        const x = Math.sin(ang) * R;
+        const y = (1 - Math.cos(ang)) * 135;
+        const ad = Math.abs(d);
+        const sc = Math.max(0.58, 1 - ad * 0.11);
+        w.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        const t = Math.min(1, Math.max(0, (ad - 2.15) / 0.9));
+        const op = 1 - t * t * (3 - 2 * t);
+        w.style.opacity = op.toFixed(3);
+        w.style.visibility = op <= 0.001 ? "hidden" : "visible";
+        w.style.zIndex = String(20 - Math.round(ad * 2));
+        w.style.pointerEvents = ad <= 2.02 ? "auto" : "none";
+      }
+
+      const centre = ((Math.round(offset) % total) + total) % total;
+      if (forceCount || centre !== lastShownRef.current) {
+        lastShownRef.current = centre;
+        const tool = TOOLS[centre];
+        if (countRef.current && tool) {
+          countRef.current.textContent =
+            activeLang === "hi"
+              ? `टूल ${centre + 1} / ${total} — ${tool.nameHi}  ·  अपने-आप घूम रहा है  ·  अगले के लिए स्पिन क्षेत्र पर क्लिक करें  ·  घुमाने के लिए माउस व्हील चलाएँ`
+              : `Tool ${centre + 1} / ${total} — ${tool.nameEn}  ·  auto-rotating  ·  click spin area for next  ·  mouse wheel to rotate`;
+        }
+      }
+    };
+
+    applyLayout(true);
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (prefersReduced) {
+        offsetRef.current += e.deltaY > 0 ? 1 : -1;
+        applyLayout(true);
+        return;
+      }
+      velocityRef.current = Math.max(-2.2, Math.min(2.2, velocityRef.current + e.deltaY * 0.004));
+    };
+
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as HTMLElement | null)?.closest("a")) return;
+      if (prefersReduced) {
+        offsetRef.current += 1;
+        applyLayout(true);
+        return;
+      }
+      velocityRef.current = Math.min(2.2, velocityRef.current + 1.1);
+    };
+
+    const onResize = () => applyLayout(false);
+
+    arc.addEventListener("wheel", onWheel, { passive: false });
+    arc.addEventListener("click", onClick);
+    window.addEventListener("resize", onResize);
+
+    if (prefersReduced) {
+      return () => {
+        arc.removeEventListener("wheel", onWheel);
+        arc.removeEventListener("click", onClick);
+        window.removeEventListener("resize", onResize);
+      };
+    }
+
+    let rafId = 0;
+    let lastT = performance.now();
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      velocityRef.current += (BASE - velocityRef.current) * Math.min(1, dt * 1.4);
+      offsetRef.current += velocityRef.current * dt;
+      applyLayout(false);
+      rafId = requestAnimationFrame(frame);
+    };
+    rafId = requestAnimationFrame(frame);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      arc.removeEventListener("wheel", onWheel);
+      arc.removeEventListener("click", onClick);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [activeLang, prefersReduced]);
+
+  return (
+    <>
+      <div
+        ref={arcRef}
+        className="im-fan-arc"
+        title={activeLang === "hi" ? "अगले टूल के लिए यहाँ क्लिक करें" : "Click here to spin next tool"}
+      >
+        {TOOLS.map((tool, i) => {
+          const sub = ARC_TOOL_SUBS[tool.slug] ?? { en: tool.nameEn, hi: tool.nameHi };
+          const icon = ARC_TOOL_ICONS[tool.slug] ?? "🧰";
+          return (
+            <div
+              key={tool.slug}
+              ref={(el) => {
+                cardRefs.current[i] = el;
+              }}
+              className="v8-card"
+            >
+              <Link href={`/tools/${tool.slug}/`} prefetch={false}>
+                <span className="v8-iconwrap" aria-hidden="true">
+                  <span className="v8-icon">{icon}</span>
+                </span>
+                <span className="v8-num">
+                  <span className="en-only">Tool {i + 1} / {TOOLS.length}</span>
+                  <span className="hi-only">टूल {i + 1} / {TOOLS.length}</span>
+                </span>
+                <span className="v8-title">
+                  <span className="en-only">{tool.nameEn}</span>
+                  <span className="hi-only">{tool.nameHi}</span>
+                </span>
+                <span className="v8-sub">
+                  <span className="en-only">{sub.en}</span>
+                  <span className="hi-only">{sub.hi}</span>
+                </span>
+              </Link>
+            </div>
+          );
+        })}
+      </div>
+      <div ref={countRef} className="v8-count" aria-live="off" />
+    </>
+  );
+}
 
 const READY_ITEMS: {
   kind: OutputKind;
@@ -433,13 +575,6 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
   const prefersReduced = useHydratedReducedMotion();
   const activeLang = useSyncExternalStore(onLangChange, getLang, () => "en" as const);
   const { ref: readyRef, visible: readyVisible } = usePauseOffscreen<HTMLElement>();
-  const {
-    ref: fanRef,
-    canTilt: fanTilt,
-    transform: fanTransform,
-    onPointerMove: onFanMove,
-    onPointerLeave: onFanLeave,
-  } = useVelocityTilt({ maxRotate: 2.2, velocityBoost: 0.9, liftPx: 2 });
 
   const [query, setQuery] = useState("");
   const [activeGroup, setActiveGroup] = useState<GroupKey>("all");
@@ -569,59 +704,8 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                   <span className="hi-only">{ED.heroLead.hi}</span>
                 </motion.p>
 
-                <div
-                  ref={fanRef}
-                  className="im-hero-fan-stage"
-                  onPointerMove={fanTilt ? onFanMove : undefined}
-                  onPointerLeave={fanTilt ? onFanLeave : undefined}
-                >
-                  <motion.div
-                    className="im-fan-arc"
-                    style={{ transform: fanTilt ? fanTransform : undefined, transformStyle: "preserve-3d" }}
-                  >
-                    {FAN_CARDS.map((card, i) => (
-                      <motion.div
-                        key={card.kind}
-                        className={`im-fan-card-wrap ${card.cls}`}
-                        initial={
-                          prefersReduced
-                            ? false
-                            : {
-                                opacity: 0.9,
-                                transform: `translate3d(0, 18px, -14px) rotate(${card.rotate * 0.45}deg) scale(0.95)`,
-                              }
-                        }
-                        animate={
-                          prefersReduced
-                            ? { transform: `rotate(${card.rotate}deg)` }
-                            : {
-                                opacity: 1,
-                                transform: `translate3d(0, 0, 0) rotate(${card.rotate}deg) scale(1)`,
-                              }
-                        }
-                        transition={{ duration: 0.56, delay: 0.1 + i * 0.05, ease: MOTION_EASE }}
-                      >
-                        <Link
-                          href={`/tools/${card.slug}/`}
-                          prefetch={false}
-                          className="im-fan-card"
-                          tabIndex={0}
-                        >
-                          <HomeOutputArt kind={card.kind} />
-                          <span className="im-fan-card-meta">
-                            <strong>
-                              <span className="en-only">{card.title.en}</span>
-                              <span className="hi-only">{card.title.hi}</span>
-                            </strong>
-                            <span>
-                              <span className="en-only">{card.meta.en}</span>
-                              <span className="hi-only">{card.meta.hi}</span>
-                            </span>
-                          </span>
-                        </Link>
-                      </motion.div>
-                    ))}
-                  </motion.div>
+                <div className="im-hero-fan-stage">
+                  <HeroToolArc activeLang={activeLang} prefersReduced={Boolean(prefersReduced)} />
 
                   <form
                     className="im-prompt-box"
@@ -671,17 +755,17 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                   </form>
                 </div>
 
-                <div className="im-hero-paths">
-                  <Link href="/school-erp/" prefetch={false} className="im-path-link">
-                    <GraduationCap size={16} strokeWidth={1.9} aria-hidden="true" />
-                    <span className="en-only">{ED.heroSchoolLink.en}</span>
-                    <span className="hi-only">{ED.heroSchoolLink.hi}</span>
-                    <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+                <div className="v7-paths">
+                  <Link href="/cyber-cafe/" prefetch={false} className="v7-btn primary">
+                    <GraduationCap size={18} strokeWidth={2} aria-hidden="true" />
+                    <span className="en-only">{site.home.schoolTitle.en}</span>
+                    <span className="hi-only">{site.home.schoolTitle.hi}</span>
+                    <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
                   </Link>
-                  <Link href="/cyber-cafe/" prefetch={false} className="im-path-link">
-                    <span className="en-only">{ED.heroCafeLink.en}</span>
-                    <span className="hi-only">{ED.heroCafeLink.hi}</span>
-                    <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+                  <Link href="/cyber-cafe/" prefetch={false} className="v7-btn">
+                    <span className="en-only">{site.home.cafeTitle.en}</span>
+                    <span className="hi-only">{site.home.cafeTitle.hi}</span>
+                    <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
                   </Link>
                 </div>
               </div>

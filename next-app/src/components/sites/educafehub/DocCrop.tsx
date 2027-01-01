@@ -2,7 +2,7 @@ export function DocCropTool() {
   return (
     <section id="doc-crop">
       <div className="sec-head">
-        <span className="no">Tool 18</span>
+        <span className="no">Tool 12</span>
         <h2 data-i18n="t18Title">Document Auto Crop</h2>
       </div>
       <p className="sec-sub" data-i18n="t18Desc">Upload a photo of any document — Aadhaar card, certificate, marksheet, form — the four corners are found on their own, the page is straightened flat, and you download a clean copy.</p>

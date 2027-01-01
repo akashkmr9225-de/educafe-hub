@@ -1,7 +1,7 @@
 export function ConverterCard() {
   return (
     <div className="card" id="converter" style={{ scrollMarginTop: 20 }}>
-      <h3 data-i18n="convTitle">🔄 File Converter — JPG · PNG · WebP</h3>
+      <h3 data-i18n="convTitle">Tool 8 — File Converter — JPG · PNG · WebP</h3>
       <p className="hint" data-i18n="convDesc">
         Convert a photo or image to another format right here in the browser — the quick version
         of what Filee does on the desktop, for the three formats forms ask for most. Nothing is
@@ -59,7 +59,7 @@ export function FileToolsSection() {
   return (
     <section id="filetools">
       <div className="sec-head">
-        <span className="no">File</span>
+        <span className="no">Tool 9</span>
         <h2 data-i18n="ftTitle">File Tools — PDF, Image & Text (Filee style)</h2>
       </div>
       <p className="sec-sub" data-i18n="ftDesc">Browser file tools like the open-source Filee — PDF split/merge, image resize, format convert, rotate/flip and text tools. Everything runs in your browser; nothing is uploaded.</p>

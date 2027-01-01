@@ -1,16 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./educafe.css";
+import { PwaRegister } from "@/components/PwaInstall";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://educafehub.pages.dev"),
   applicationName: "EduCafe Hub",
   title: {
-    default: "EduCafe Hub — School & Cyber Cafe",
+    default: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
     template: "%s | EduCafe Hub",
   },
   description:
-    "Free in-browser tools for schools and cyber cafes — passport photo sheets, exact-KB photo & signature resize, image to PDF, PDF compress, QR code maker, age & marks calculators, plus 31 official daily links. Optional sign in stays on your device; files are never uploaded. 2026.",
+    "15 free in-browser tools for schools and cyber cafes — passport photos, exact-KB resize, signatures, PDFs, document scan, OCR and marks calculation. Files stay on your device; nothing is uploaded.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -24,13 +25,15 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "EduCafe Hub", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     siteName: "EduCafe Hub",
     url: "https://educafehub.pages.dev/",
-    title: "EduCafe Hub — School & Cyber Cafe",
+    title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
     description:
-      "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 31 official daily links. 2026.",
+      "Passport photos, exact-KB resize, signatures, PDFs, document scan, OCR and marks calculation — free, in your browser, in English and Hindi.",
     images: [
       {
         url: "https://educafehub.pages.dev/logo.jpg",
@@ -42,9 +45,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "EduCafe Hub — School & Cyber Cafe",
+    title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
     description:
-      "Passport photos, exact-KB resize, signatures, PDFs, QR codes and calculators — free, in your browser, in English and Hindi. Plus 31 official daily links. 2026.",
+      "Passport photos, exact-KB resize, signatures, PDFs, document scan, OCR and marks calculation — free, in your browser, in English and Hindi.",
     images: ["https://educafehub.pages.dev/logo.jpg"],
   },
 };
@@ -79,6 +82,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Halant:wght@400;500;600&family=Hind:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap"
         />
         {children}
+        <PwaRegister />
       </body>
     </html>
   );

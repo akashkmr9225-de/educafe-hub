@@ -2,7 +2,7 @@ export function MarksTool() {
   return (
     <section id="marks">
       <div className="sec-head">
-        <span className="no">Tool 16</span>
+        <span className="no">Tool 11</span>
         <h2 data-i18n="t9Title">Marks & Percentage Calculator</h2>
       </div>
       <p className="sec-sub" data-i18n="t9Desc">Enter marks for every subject — total, percentage, division and grade are automatic. A CGPA ↔ percentage converter is below.</p>

@@ -10,6 +10,8 @@ import {
   Camera,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Combine,
   Crop,
   FileArchive,
@@ -50,6 +52,7 @@ import {
 import { HomeTicker } from "@/components/sites/educafehub/HomeTicker";
 import { getLang, onLangChange, setLang } from "@/components/sites/educafehub/runtime/state";
 import { HomeOutputArt, type OutputKind } from "@/components/sites/educafehub/HomeOutputArt";
+import { InstallAppButton } from "@/components/PwaInstall";
 
 const ED = site.home.editorial;
 
@@ -130,7 +133,7 @@ function HeroToolArc({
         const x = Math.sin(ang) * R;
         const y = (1 - Math.cos(ang)) * 135;
         const ad = Math.abs(d);
-        const sc = Math.max(0.58, 1 - ad * 0.11);
+        const sc = 1; // Every tool card stays exactly the same size.
         w.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         const t = Math.min(1, Math.max(0, (ad - 2.15) / 0.9));
         const op = 1 - t * t * (3 - 2 * t);
@@ -147,8 +150,8 @@ function HeroToolArc({
         if (countRef.current && tool) {
           countRef.current.textContent =
             activeLang === "hi"
-              ? `टूल ${centre + 1} / ${total} — ${tool.nameHi}  ·  अपने-आप घूम रहा है  ·  बाएँ-दाएँ खींचें या तीर दबाएँ`
-              : `Tool ${centre + 1} / ${total} — ${tool.nameEn}  ·  auto-rotating  ·  drag left-right or use arrows`;
+              ? `टूल ${centre + 1} — ${tool.nameHi}  ·  बाएँ-दाएँ खींचें या तीर दबाएँ`
+              : `Tool ${centre + 1} — ${tool.nameEn}  ·  drag left-right or use arrows`;
         }
       }
     };
@@ -232,8 +235,8 @@ function HeroToolArc({
                   <Icon className="v8-icon" size={42} strokeWidth={1.75} />
                 </span>
                 <span className="v8-num">
-                  <span className="en-only">Tool {i + 1} / {TOOLS.length}</span>
-                  <span className="hi-only">टूल {i + 1} / {TOOLS.length}</span>
+                  <span className="en-only">Tool {i + 1}</span>
+                  <span className="hi-only">टूल {i + 1}</span>
                 </span>
                 <span className="v8-title">
                   <span className="en-only">{tool.nameEn}</span>
@@ -248,9 +251,9 @@ function HeroToolArc({
           );
         })}
       </div>
-      <div style={{display:"flex",gap:12,justifyContent:"center",marginTop:4}}>
-        <button type="button" aria-label="Previous tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:-1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid #E4DACA",background:"#FFFDF8",cursor:"pointer",fontSize:20}}>‹</button>
-        <button type="button" aria-label="Next tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid #E4DACA",background:"#FFFDF8",cursor:"pointer",fontSize:20}}>›</button>
+      <div className="v8-arrows">
+        <button type="button" aria-label="Previous tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:-1}))}><ChevronLeft size={22} strokeWidth={2} aria-hidden="true" /></button>
+        <button type="button" aria-label="Next tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:1}))}><ChevronRight size={22} strokeWidth={2} aria-hidden="true" /></button>
       </div>
       <div ref={countRef} className="v8-count" aria-live="off" />
     </>
@@ -617,6 +620,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                   </div>
                 </div>
 
+                <InstallAppButton activeLang={activeLang} />
                 <div className="v7-paths">
                   <Link href="/cyber-cafe/" prefetch={false} className="v7-btn primary">
                     <GraduationCap size={18} strokeWidth={2} aria-hidden="true" />

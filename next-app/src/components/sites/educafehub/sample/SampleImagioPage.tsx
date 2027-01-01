@@ -21,6 +21,7 @@ import {
   IdCard,
   Layers,
   Minimize2,
+  Palette,
   PenLine,
   Percent,
   Scale,
@@ -42,7 +43,6 @@ import { Footer } from "@/components/sites/educafehub/Legal";
 import {
   HomeMotionRoot,
   MOTION_EASE,
-  MagneticButton,
   SectionReveal3D,
   useHydratedReducedMotion,
   usePauseOffscreen,
@@ -359,6 +359,158 @@ function SampleLangToggle() {
 }
 
 
+const THEME_STORAGE_KEY = "educafe-theme";
+type ThemeId = "light-saffron" | "dark" | "saffron" | "teal-cream";
+
+const THEME_OPTIONS: { id: ThemeId; en: string; hi: string; swatch: string }[] = [
+  { id: "light-saffron", en: "Light Saffron", hi: "हल्का केसरिया", swatch: "#F5D0A2" },
+  { id: "dark", en: "Dark", hi: "डार्क", swatch: "#1E1C19" },
+  { id: "saffron", en: "Saffron", hi: "केसरिया", swatch: "#E28B34" },
+  { id: "teal-cream", en: "Teal Cream", hi: "टील क्रीम", swatch: "#0F766E" },
+];
+
+function applyTheme(theme: ThemeId) {
+  if (typeof document !== "undefined") {
+    document.documentElement.setAttribute("data-theme", theme);
+  }
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function ThemeSwitcher({ activeLang }: { activeLang: "en" | "hi" }) {
+  const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeId>("light-saffron");
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const menuId = useId();
+
+  useEffect(() => {
+    try {
+      const current = document.documentElement.getAttribute("data-theme") as ThemeId | null;
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeId | null;
+      const candidate = saved && THEME_OPTIONS.some((o) => o.id === saved) ? saved : current;
+      if (candidate && THEME_OPTIONS.some((o) => o.id === candidate)) {
+        setTheme(candidate);
+        document.documentElement.setAttribute("data-theme", candidate);
+      }
+    } catch {
+      // keep default light-saffron
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  const currentOpt = THEME_OPTIONS.find((o) => o.id === theme) ?? THEME_OPTIONS[0];
+  const label = activeLang === "hi" ? "रंग थीम बदलें" : "Change color theme";
+
+  const focusItem = (idx: number) => {
+    const next = (idx + THEME_OPTIONS.length) % THEME_OPTIONS.length;
+    itemRefs.current[next]?.focus();
+  };
+
+  return (
+    <div ref={wrapRef} className="im-theme-wrap" data-theme-switcher="true">
+      <button
+        ref={btnRef}
+        type="button"
+        className="im-theme-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        aria-label={`${label}: ${activeLang === "hi" ? currentOpt.hi : currentOpt.en}`}
+        onClick={() => setOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+            if (!open) {
+              e.preventDefault();
+              setOpen(true);
+              requestAnimationFrame(() => {
+                const activeIdx = Math.max(0, THEME_OPTIONS.findIndex((o) => o.id === theme));
+                itemRefs.current[activeIdx]?.focus();
+              });
+            }
+          } else if (e.key === "Escape" && open) {
+            e.preventDefault();
+            setOpen(false);
+          }
+        }}
+      >
+        <Palette size={17} strokeWidth={1.9} aria-hidden="true" />
+        <span className="im-theme-swatch" style={{ background: currentOpt.swatch }} aria-hidden="true" />
+        <span className="im-theme-lbl">{activeLang === "hi" ? "थीम" : "Theme"}</span>
+      </button>
+
+      {open ? (
+        <div
+          id={menuId}
+          role="menu"
+          aria-label={activeLang === "hi" ? "रंग थीम चुनें" : "Choose color theme"}
+          className="im-theme-menu"
+          onKeyDown={(e) => {
+            const idx = itemRefs.current.findIndex((el) => el === document.activeElement);
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              focusItem(idx + 1);
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              focusItem(idx - 1);
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              focusItem(0);
+            } else if (e.key === "End") {
+              e.preventDefault();
+              focusItem(THEME_OPTIONS.length - 1);
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              setOpen(false);
+              btnRef.current?.focus();
+            }
+          }}
+        >
+          {THEME_OPTIONS.map((opt, idx) => {
+            const selected = opt.id === theme;
+            return (
+              <button
+                key={opt.id}
+                ref={(el) => {
+                  itemRefs.current[idx] = el;
+                }}
+                type="button"
+                role="menuitemradio"
+                aria-checked={selected}
+                className={`im-theme-opt${selected ? " is-selected" : ""}`}
+                onClick={() => {
+                  setTheme(opt.id);
+                  applyTheme(opt.id);
+                  setOpen(false);
+                  btnRef.current?.focus();
+                }}
+              >
+                <span className="im-theme-swatch" style={{ background: opt.swatch }} aria-hidden="true" />
+                <span className="im-theme-opt-name">
+                  {activeLang === "hi" ? opt.hi : opt.en}
+                </span>
+                {selected ? <Check size={15} strokeWidth={2.5} aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function SampleImagioPage({ live = false }: { live?: boolean }) {
   const router = useRouter();
   const prefersReduced = useHydratedReducedMotion();
@@ -420,14 +572,16 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                 className="im-nav-brand"
                 aria-label={site.home.brandAria.en}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/logo.jpg"
-                  alt={activeLang === "hi" ? "एडुकैफ़े हब लोगो" : "EduCafe Hub logo"}
-                  width={32}
-                  height={32}
-                  className="im-nav-logo"
-                />
+                <span className="im-nav-logo-wrap" aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/logo.jpg"
+                    alt=""
+                    width={34}
+                    height={34}
+                    className="im-nav-logo"
+                  />
+                </span>
                 <span className="im-nav-brand-name">EduCafe Hub</span>
               </Link>
               <form
@@ -597,12 +751,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               </form>
               <div className="im-nav-right">
                 <SampleLangToggle />
-                <MagneticButton className="im-nav-cta-wrap" strength={3.5}>
-                  <Link href="/cyber-cafe/" prefetch={false} className="im-btn-primary">
-                    <span className="en-only">{ED.navCta.en}</span>
-                    <span className="hi-only">{ED.navCta.hi}</span>
-                  </Link>
-                </MagneticButton>
+                <ThemeSwitcher activeLang={activeLang} />
               </div>
             </header>
           </div>

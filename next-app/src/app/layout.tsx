@@ -68,7 +68,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="light-saffron" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k="educafe-theme";var v=localStorage.getItem(k);var ok=["light-saffron","dark","saffron","teal-cream"];var t=ok.indexOf(v)!==-1?v:"light-saffron";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light-saffron");}})();`,
+          }}
+        />
+      </head>
       <body>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

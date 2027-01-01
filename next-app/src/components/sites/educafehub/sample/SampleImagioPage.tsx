@@ -144,7 +144,8 @@ function HeroToolArc({
 
     const applyLayout = (forceCount = false) => {
       const offset = offsetRef.current;
-      const R = Math.max(170, Math.min(560, arc.clientWidth * 0.47));
+      const W = arc.clientWidth;
+      const R = Math.max(104, Math.min(560, W * (W < 641 ? 0.36 : 0.47)));
       for (let i = 0; i < total; i++) {
         const w = cardRefs.current[i];
         if (!w) continue;
@@ -152,7 +153,7 @@ function HeroToolArc({
         if (d > total / 2) d -= total;
         const ang = d * 0.42;
         const x = Math.sin(ang) * R;
-        const y = (1 - Math.cos(ang)) * 135;
+        const y = (1 - Math.cos(ang)) * (W < 641 ? 92 : 135);
         const ad = Math.abs(d);
         const c = Math.exp(-(d * d) / (2 * 0.55 * 0.55));
         const pd = d - pointerCardRef.current;
@@ -164,8 +165,6 @@ function HeroToolArc({
         w.style.setProperty("--c", c.toFixed(3));
         w.style.setProperty("--lq", (prox * Math.min(1, 0.8 + Math.abs(bv) * 0.2 + (dragX !== null ? 0.2 : 0))).toFixed(3));
         w.style.transform = `translate(${x.toFixed(1)}px,${(y - c * 14).toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg) rotateX(${(tiltRef.current.x * c).toFixed(1)}deg) rotateY(${(tiltRef.current.y * c).toFixed(1)}deg) skewX(${skew.toFixed(1)}deg) scale(${(scale * (1 + stretch)).toFixed(3)},${(scale * (1 - stretch * 0.4)).toFixed(3)})`;
-        const link = w.firstElementChild as HTMLElement | null;
-        if (link) { const br = arc.clientWidth < 641 ? 16 : 22; const morph = Math.abs(skew); link.style.borderRadius = `${br + morph}px ${br}px ${br + morph * 0.6}px ${br}px`; }
         const t = Math.min(1, Math.max(0, (ad - 2.15) / 0.9));
         const op = 1 - t * t * (3 - 2 * t);
         w.style.opacity = op.toFixed(3);
@@ -194,8 +193,7 @@ function HeroToolArc({
       const py = (e.clientY - rect.top) / rect.height;
       tiltRef.current = { x: (0.5 - py) * 16, y: (px - 0.5) * 28 };
       pointerCardRef.current = ((e.clientX - rect.left) - rect.width / 2) / 140;
-      arc.style.setProperty("--mx", `${Math.max(0, Math.min(100, px * 100)).toFixed(1)}%`);
-      if (dragX === null) { applyLayout(false); return; }
+      if (dragX === null) return;
       const dx = e.clientX - dragX; dragX = e.clientX; dragMoved += Math.abs(dx);
       const now = performance.now(); const dt = Math.max(1, now - lastDragT) / 1000; lastDragT = now;
       dragVelRef.current += ((-dx / 140 / dt) - dragVelRef.current) * 0.35;
@@ -230,9 +228,13 @@ function HeroToolArc({
 
     let rafId = 0;
     let lastT = performance.now();
+    let onScreen = true;
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { rootMargin: "80px" });
+    io.observe(arc);
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
+      if (!onScreen || document.hidden) { rafId = requestAnimationFrame(frame); return; }
       velocityRef.current += (BASE - velocityRef.current) * Math.min(1, dt * 1.4);
       if (dragX === null) dragVelRef.current += (0 - dragVelRef.current) * Math.min(1, dt * 6);
       offsetRef.current += velocityRef.current * dt;
@@ -243,6 +245,7 @@ function HeroToolArc({
 
     return () => {
       cancelAnimationFrame(rafId);
+      io.disconnect();
       cleanup();
     };
   }, [activeLang, prefersReduced]);

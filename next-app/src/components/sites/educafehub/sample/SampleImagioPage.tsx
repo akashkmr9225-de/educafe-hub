@@ -148,8 +148,10 @@ function HeroToolArc({
         const x = Math.sin(ang) * R;
         const y = (1 - Math.cos(ang)) * 135;
         const ad = Math.abs(d);
-        const sc = Math.max(0.58, 1 - ad * 0.11);
-        w.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        const pop = Math.max(0, 1 - ad);
+        w.style.transform = `translate(${x.toFixed(1)}px,${(y - pop * 14).toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg)`;
+        const link = w.firstElementChild as HTMLElement | null;
+        if (link) link.style.boxShadow = `0 ${(18 + pop * 14).toFixed(1)}px ${(38 + pop * 22).toFixed(1)}px rgba(28, 26, 23, ${(0.16 + pop * 0.14).toFixed(3)})`;
         const t = Math.min(1, Math.max(0, (ad - 2.15) / 0.9));
         const op = 1 - t * t * (3 - 2 * t);
         w.style.opacity = op.toFixed(3);

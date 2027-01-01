@@ -34,7 +34,7 @@ export function HomeOutputArt({ kind = "passport" }: { kind?: OutputKind }) {
         </text>
         <rect x="16" y="55" width="128" height="12" rx="6" fill="#DFD8CD" />
         <rect x="16" y="55" width="84" height="12" rx="6" fill="#0F766E" />
-        <circle cx="100" cy="61" r="8.5" fill="#F59E0B" stroke="#0B4F4A" strokeWidth="2" />
+        <circle cx="100" cy="61" r="8.5" fill="#0F766E" stroke="#0B4F4A" strokeWidth="2" />
         <rect x="16" y="79" width="36" height="17" rx="5" fill="#0F766E" />
         <text x="34" y="90.5" textAnchor="middle" fill="#FFFDF8" fontSize="8.5" fontWeight="700" fontFamily="system-ui, sans-serif">
           JPG
@@ -64,7 +64,7 @@ export function HomeOutputArt({ kind = "passport" }: { kind?: OutputKind }) {
           strokeLinejoin="round"
         />
         <line x1="26" y1="77" x2="134" y2="77" stroke="#DFD8CD" strokeWidth="1.4" />
-        <circle cx="132" cy="30" r="3" fill="#F59E0B" />
+        <circle cx="132" cy="30" r="3" fill="#0F766E" />
       </svg>
     );
   }
@@ -82,7 +82,7 @@ export function HomeOutputArt({ kind = "passport" }: { kind?: OutputKind }) {
         <line x1="54" y1="55" x2="92" y2="55" stroke="#DFD8CD" strokeWidth="3.2" strokeLinecap="round" />
         <line x1="54" y1="65" x2="98" y2="65" stroke="#DFD8CD" strokeWidth="3.2" strokeLinecap="round" />
         <line x1="54" y1="75" x2="78" y2="75" stroke="#0B4F4A" strokeWidth="3.2" strokeLinecap="round" />
-        <circle cx="96" cy="28.5" r="3" fill="#F59E0B" />
+        <circle cx="96" cy="28.5" r="3" fill="#0F766E" />
       </svg>
     );
   }
@@ -91,7 +91,7 @@ export function HomeOutputArt({ kind = "passport" }: { kind?: OutputKind }) {
       <rect width="160" height="112" rx="10" fill="#F2F6F5" />
       <rect x="28" y="14" width="104" height="84" rx="6" fill="#FFFDF8" stroke="#DFD8CD" strokeWidth="1.4" />
       <rect x="40" y="24" width="44" height="7" rx="3" fill="#0B4F4A" />
-      <rect x="98" y="24" width="22" height="7" rx="3" fill="#F59E0B" />
+      <rect x="98" y="24" width="22" height="7" rx="3" fill="#0F766E" />
       <line x1="40" y1="40" x2="120" y2="40" stroke="#ECE6DC" strokeWidth="1.2" />
       <rect x="40" y="48" width="52" height="6" rx="3" fill="#DFD8CD" />
       <rect x="102" y="48" width="18" height="6" rx="3" fill="#57524B" />

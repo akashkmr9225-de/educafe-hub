@@ -548,8 +548,8 @@
         "hi": "ब्राउज़र में पासपोर्ट शीट बनाएँ, फ़ोटो ठीक KB में बदलें, हस्ताक्षर साफ़ करें, दस्तावेज़ स्कैन करें और PDF बनाएँ — बिना अपलोड, बिना लॉगिन।"
       },
       "promptPlaceholder": {
-        "en": "Search a job — e.g. passport sheet, 50 KB photo, Aadhaar scan, marks...",
-        "hi": "अपना काम खोजें — जैसे पासपोर्ट शीट, 50 KB फ़ोटो, आधार स्कैन, अंक..."
+        "en": "Search tools...",
+        "hi": "टूल खोजें..."
       },
       "promptCta": {
         "en": "Browse tools",

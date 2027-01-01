@@ -97,7 +97,7 @@ const ARC_TOOL_ICONS: Record<string, string> = {
   "document-scan-text-size": "🪪",
 };
 
-const ARC_TOOL_SUBS: Record<string, { en: string; hi: string }> = {
+export const ARC_TOOL_SUBS: Record<string, { en: string; hi: string }> = {
   "passport-photo": { en: "35×45 mm sheet", hi: "35×45 मिमी शीट" },
   "exact-kb-photo": { en: "20, 50, 100 KB JPG", hi: "20, 50, 100 KB JPG" },
   "signature-maker": { en: "300×120 clean JPG", hi: "300×120 साफ़ JPG" },
@@ -128,6 +128,9 @@ function HeroToolArc({
   const offsetRef = useRef(0);
   const velocityRef = useRef(0.26);
   const lastShownRef = useRef(-1);
+  const tiltRef = useRef({ x: -6, y: 12 });
+  const pointerCardRef = useRef(0);
+  const dragVelRef = useRef(0);
 
   useEffect(() => {
     const arc = arcRef.current;
@@ -135,6 +138,9 @@ function HeroToolArc({
 
     const BASE = 0.26;
     const total = TOOLS.length;
+    let dragX: number | null = null;
+    let dragMoved = 0;
+    let lastDragT = 0;
 
     const applyLayout = (forceCount = false) => {
       const offset = offsetRef.current;
@@ -148,10 +154,18 @@ function HeroToolArc({
         const x = Math.sin(ang) * R;
         const y = (1 - Math.cos(ang)) * 135;
         const ad = Math.abs(d);
-        const pop = Math.max(0, 1 - ad);
-        w.style.transform = `translate(${x.toFixed(1)}px,${(y - pop * 14).toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg)`;
+        const c = Math.exp(-(d * d) / (2 * 0.55 * 0.55));
+        const pd = d - pointerCardRef.current;
+        const prox = Math.exp(-(pd * pd) / (2 * 0.9 * 0.9));
+        const bv = Math.max(-4, Math.min(4, dragVelRef.current));
+        const skew = -bv * 3.2 * prox;
+        const stretch = (Math.min(0.16, Math.abs(bv) * 0.035) + (dragX !== null ? 0.03 : 0)) * prox;
+        const scale = 1 + 0.1 * c;
+        w.style.setProperty("--c", c.toFixed(3));
+        w.style.setProperty("--lq", (prox * Math.min(1, 0.8 + Math.abs(bv) * 0.2 + (dragX !== null ? 0.2 : 0))).toFixed(3));
+        w.style.transform = `translate(${x.toFixed(1)}px,${(y - c * 14).toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg) rotateX(${(tiltRef.current.x * c).toFixed(1)}deg) rotateY(${(tiltRef.current.y * c).toFixed(1)}deg) skewX(${skew.toFixed(1)}deg) scale(${(scale * (1 + stretch)).toFixed(3)},${(scale * (1 - stretch * 0.4)).toFixed(3)})`;
         const link = w.firstElementChild as HTMLElement | null;
-        if (link) link.style.boxShadow = `0 ${(18 + pop * 14).toFixed(1)}px ${(38 + pop * 22).toFixed(1)}px rgba(28, 26, 23, ${(0.16 + pop * 0.14).toFixed(3)})`;
+        if (link) { const br = arc.clientWidth < 641 ? 16 : 22; const morph = Math.abs(skew); link.style.borderRadius = `${br + morph}px ${br}px ${br + morph * 0.6}px ${br}px`; }
         const t = Math.min(1, Math.max(0, (ad - 2.15) / 0.9));
         const op = 1 - t * t * (3 - 2 * t);
         w.style.opacity = op.toFixed(3);
@@ -165,10 +179,7 @@ function HeroToolArc({
         lastShownRef.current = centre;
         const tool = TOOLS[centre];
         if (countRef.current && tool) {
-          countRef.current.textContent =
-            activeLang === "hi"
-              ? `टूल ${centre + 1} / ${total} — ${tool.nameHi}  ·  अपने-आप घूम रहा है  ·  बाएँ-दाएँ खींचें या तीर दबाएँ`
-              : `Tool ${centre + 1} / ${total} — ${tool.nameEn}  ·  auto-rotating  ·  drag left-right or use arrows`;
+          countRef.current.textContent = activeLang === "hi" ? tool.nameHi : tool.nameEn;
         }
       }
     };
@@ -176,12 +187,18 @@ function HeroToolArc({
     applyLayout(true);
 
     // No wheel handler: page scrolls normally over cards.
-    let dragX: number | null = null;
-    let dragMoved = 0;
-    const onPointerDown = (e: PointerEvent) => { dragX = e.clientX; dragMoved = 0; };
+    const onPointerDown = (e: PointerEvent) => { dragX = e.clientX; dragMoved = 0; lastDragT = performance.now(); };
     const onPointerMove = (e: PointerEvent) => {
-      if (dragX === null) return;
+      const rect = arc.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      tiltRef.current = { x: (0.5 - py) * 16, y: (px - 0.5) * 28 };
+      pointerCardRef.current = ((e.clientX - rect.left) - rect.width / 2) / 140;
+      arc.style.setProperty("--mx", `${Math.max(0, Math.min(100, px * 100)).toFixed(1)}%`);
+      if (dragX === null) { applyLayout(false); return; }
       const dx = e.clientX - dragX; dragX = e.clientX; dragMoved += Math.abs(dx);
+      const now = performance.now(); const dt = Math.max(1, now - lastDragT) / 1000; lastDragT = now;
+      dragVelRef.current += ((-dx / 140 / dt) - dragVelRef.current) * 0.35;
       offsetRef.current -= dx / 140; applyLayout(true);
     };
     const onPointerUp = () => { dragX = null; };
@@ -217,6 +234,7 @@ function HeroToolArc({
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
       velocityRef.current += (BASE - velocityRef.current) * Math.min(1, dt * 1.4);
+      if (dragX === null) dragVelRef.current += (0 - dragVelRef.current) * Math.min(1, dt * 6);
       offsetRef.current += velocityRef.current * dt;
       applyLayout(false);
       rafId = requestAnimationFrame(frame);
@@ -237,7 +255,6 @@ function HeroToolArc({
         title={activeLang === "hi" ? "अगले टूल के लिए यहाँ क्लिक करें" : "Click here to spin next tool"}
       >
         {TOOLS.map((tool, i) => {
-          const sub = ARC_TOOL_SUBS[tool.slug] ?? { en: tool.nameEn, hi: tool.nameHi };
           const icon = ARC_TOOL_ICONS[tool.slug] ?? "🧰";
           return (
             <div
@@ -249,19 +266,11 @@ function HeroToolArc({
             >
               <Link href={`/tools/${tool.slug}/`} prefetch={false}>
                 <span className="v8-iconwrap" aria-hidden="true">
-                  <span className="v8-icon">{icon}</span>
-                </span>
-                <span className="v8-num">
-                  <span className="en-only">Tool {i + 1} / {TOOLS.length}</span>
-                  <span className="hi-only">टूल {i + 1} / {TOOLS.length}</span>
+                  <span className="v8-icon" style={{ animationDelay: `${-i * 0.37}s` }}>{icon}</span>
                 </span>
                 <span className="v8-title">
                   <span className="en-only">{tool.nameEn}</span>
                   <span className="hi-only">{tool.nameHi}</span>
-                </span>
-                <span className="v8-sub">
-                  <span className="en-only">{sub.en}</span>
-                  <span className="hi-only">{sub.hi}</span>
                 </span>
               </Link>
             </div>

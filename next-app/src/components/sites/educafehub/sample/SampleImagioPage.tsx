@@ -50,6 +50,7 @@ import {
 import { HomeTicker } from "@/components/sites/educafehub/HomeTicker";
 import { getLang, onLangChange, setLang } from "@/components/sites/educafehub/runtime/state";
 import { HomeOutputArt, type OutputKind } from "@/components/sites/educafehub/HomeOutputArt";
+import TargetCursor from "@/components/sites/educafehub/TargetCursor";
 
 const ED = site.home.editorial;
 
@@ -161,10 +162,8 @@ function HeroToolArc({
         const bv = Math.max(-4, Math.min(4, dragVelRef.current));
         const skew = -bv * 3.2 * prox;
         const stretch = (Math.min(0.16, Math.abs(bv) * 0.035) + (dragX !== null ? 0.03 : 0)) * prox;
-        const scale = 1 + 0.1 * c;
-        w.style.setProperty("--c", c.toFixed(3));
-        w.style.setProperty("--lq", (prox * Math.min(1, 0.8 + Math.abs(bv) * 0.2 + (dragX !== null ? 0.2 : 0))).toFixed(3));
-        w.style.transform = `translate(${x.toFixed(1)}px,${(y - c * 14).toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg) rotateX(${(tiltRef.current.x * c).toFixed(1)}deg) rotateY(${(tiltRef.current.y * c).toFixed(1)}deg) skewX(${skew.toFixed(1)}deg) scale(${(scale * (1 + stretch)).toFixed(3)},${(scale * (1 - stretch * 0.4)).toFixed(3)})`;
+        const sc = Math.max(0.58, 1 - ad * 0.11);
+        w.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         const t = Math.min(1, Math.max(0, (ad - 2.15) / 0.9));
         const op = 1 - t * t * (3 - 2 * t);
         w.style.opacity = op.toFixed(3);
@@ -399,6 +398,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
 
   return (
     <AuthProvider>
+      <TargetCursor />
       <div className="im-page" id="top">
         <a className="im-skip" href="#im-main">
           <span className="en-only">{site.home.skipLink.en}</span>

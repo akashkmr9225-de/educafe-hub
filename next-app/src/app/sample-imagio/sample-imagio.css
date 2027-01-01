@@ -28,7 +28,7 @@
 
   background: var(--im-bg);
   color: var(--im-ink);
-  padding-top: 72px;
+  padding-top: 68px;
   font-family: var(--im-font-ui);
   min-height: 100vh;
   overflow-x: clip;
@@ -125,7 +125,7 @@
 .im-nav-outer::before {
   content: "";
   position: absolute;
-  inset: 0 0 -34px;
+  inset: 0 0 -16px;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
@@ -450,7 +450,7 @@
 
 @media (max-width: 767px) {
   .im-page {
-    padding-top: 122px;
+    padding-top: 132px;
   }
   .im-nav {
     grid-template-columns: auto 1fr;
@@ -567,9 +567,9 @@ html[lang="hi"] .im-h3 {
   max-width: 54ch;
 }
 
-/* HERO: v12 continuous physical half-circle spin wheel above search prompt box */
+/* HERO: v12 continuous physical half-circle spin wheel tucked cleanly under header */
 .im-hero {
-  padding: 4px 0 32px;
+  padding: 0 0 28px;
   text-align: center;
 }
 
@@ -582,11 +582,12 @@ html[lang="hi"] .im-h3 {
 
 .im-fan-arc {
   position: relative;
-  height: 280px;
+  height: 236px;
   display: block;
   cursor: grab;
-  margin-bottom: 10px;
-  overflow: hidden;
+  margin-bottom: 18px;
+  overflow-x: clip;
+  overflow-y: visible;
   background: radial-gradient(62% 92% at 50% 42%, rgba(15,118,110,0.08), rgba(15,118,110,0.025) 55%, transparent 74%);
   border-radius: 0;
   z-index: 1;
@@ -599,7 +600,7 @@ html[lang="hi"] .im-h3 {
 .v8-card {
   position: absolute;
   left: 50%;
-  bottom: 44px;
+  bottom: 24px;
   width: 200px;
   margin-left: -100px;
   will-change: transform;
@@ -1017,17 +1018,17 @@ html[lang="hi"] .im-h3 {
 
 @media (max-width: 640px) {
   .im-hero {
-    padding: 4px 0 24px;
+    padding: 6px 0 22px;
   }
   .im-fan-arc {
-    height: clamp(210px, 56vw, 250px);
-    margin-bottom: 8px;
+    height: clamp(196px, 52vw, 224px);
+    margin-bottom: 14px;
   }
   .v8-card {
     --cardw: clamp(94px, 30.5vw, 132px);
     width: var(--cardw);
     margin-left: calc(var(--cardw) / -2);
-    bottom: clamp(26px, 8vw, 38px);
+    bottom: clamp(14px, 4vw, 22px);
   }
   .v8-card a {
     height: calc(var(--cardw) * 1.42);
@@ -2564,6 +2565,11 @@ html[data-theme="charcoal-gold"] .im-footer-shell {
 .im-page > * {
   position: relative;
   z-index: 1;
+}
+
+.im-page > .im-skip {
+  position: absolute;
+  z-index: 120;
 }
 
 .im-page > .im-nav-outer {

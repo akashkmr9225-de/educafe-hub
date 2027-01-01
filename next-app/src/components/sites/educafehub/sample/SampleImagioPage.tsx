@@ -279,8 +279,8 @@ function HeroToolArc({
         })}
       </div>
       <div style={{display:"flex",gap:12,justifyContent:"center",marginTop:4}}>
-        <button type="button" aria-label="Previous tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:-1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid #E4DACA",background:"#FFFDF8",cursor:"pointer",fontSize:20}}>‹</button>
-        <button type="button" aria-label="Next tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid #E4DACA",background:"#FFFDF8",cursor:"pointer",fontSize:20}}>›</button>
+        <button type="button" aria-label="Previous tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:-1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid var(--im-line)",background:"var(--im-surface)",color:"var(--im-ink)",cursor:"pointer",fontSize:20}}>‹</button>
+        <button type="button" aria-label="Next tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid var(--im-line)",background:"var(--im-surface)",color:"var(--im-ink)",cursor:"pointer",fontSize:20}}>›</button>
       </div>
       <div ref={countRef} className="v8-count" aria-live="off" />
     </>

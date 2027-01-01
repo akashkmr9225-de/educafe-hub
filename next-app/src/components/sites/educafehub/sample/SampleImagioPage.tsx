@@ -10,8 +10,6 @@ import {
   Camera,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Combine,
   Crop,
   FileArchive,
@@ -82,6 +80,24 @@ const TRUST_STRIP_ITEMS: { id: string; Icon: LucideIcon; en: string; hi: string 
   { id: "scan", Icon: ScanLine, en: "Document scan & OCR", hi: "दस्तावेज़ स्कैन और OCR" },
 ];
 
+const ARC_TOOL_ICONS: Record<string, string> = {
+  "passport-photo": "📸",
+  "exact-kb-photo": "🎯",
+  "signature-maker": "\u270D\uFE0F",
+  "photo-signature-joiner": "🧩",
+  "image-to-pdf": "📄",
+  "pdf-compress": "🗜\uFE0F",
+  "image-compressor": "🤏",
+  "file-converter": "🔄",
+  "file-tools": "🗂\uFE0F",
+  "receipt-bill-maker": "🧾",
+  "marks-percentage-calculator": "%️⃣",
+  "document-auto-crop": "✂️",
+  "photo-to-text": "🔤",
+  "document-scanner": "📠",
+  "document-scan-text-size": "🪪",
+};
+
 const ARC_TOOL_SUBS: Record<string, { en: string; hi: string }> = {
   "passport-photo": { en: "35×45 mm sheet", hi: "35×45 मिमी शीट" },
   "exact-kb-photo": { en: "20, 50, 100 KB JPG", hi: "20, 50, 100 KB JPG" },
@@ -133,7 +149,7 @@ function HeroToolArc({
         const x = Math.sin(ang) * R;
         const y = (1 - Math.cos(ang)) * 135;
         const ad = Math.abs(d);
-        const sc = 1; // Every tool card stays exactly the same size.
+        const sc = Math.max(0.58, 1 - ad * 0.11);
         w.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         const t = Math.min(1, Math.max(0, (ad - 2.15) / 0.9));
         const op = 1 - t * t * (3 - 2 * t);
@@ -150,8 +166,8 @@ function HeroToolArc({
         if (countRef.current && tool) {
           countRef.current.textContent =
             activeLang === "hi"
-              ? `टूल ${centre + 1} — ${tool.nameHi}  ·  बाएँ-दाएँ खींचें या तीर दबाएँ`
-              : `Tool ${centre + 1} — ${tool.nameEn}  ·  drag left-right or use arrows`;
+              ? `टूल ${centre + 1} / ${total} — ${tool.nameHi}  ·  अपने-आप घूम रहा है  ·  बाएँ-दाएँ खींचें या तीर दबाएँ`
+              : `Tool ${centre + 1} / ${total} — ${tool.nameEn}  ·  auto-rotating  ·  drag left-right or use arrows`;
         }
       }
     };
@@ -221,7 +237,7 @@ function HeroToolArc({
       >
         {TOOLS.map((tool, i) => {
           const sub = ARC_TOOL_SUBS[tool.slug] ?? { en: tool.nameEn, hi: tool.nameHi };
-          const Icon = TOOL_ICONS[tool.slug] ?? Files;
+          const icon = ARC_TOOL_ICONS[tool.slug] ?? "🧰";
           return (
             <div
               key={tool.slug}
@@ -232,11 +248,11 @@ function HeroToolArc({
             >
               <Link href={`/tools/${tool.slug}/`} prefetch={false}>
                 <span className="v8-iconwrap" aria-hidden="true">
-                  <Icon className="v8-icon" size={42} strokeWidth={1.75} />
+                  <span className="v8-icon">{icon}</span>
                 </span>
                 <span className="v8-num">
-                  <span className="en-only">Tool {i + 1}</span>
-                  <span className="hi-only">टूल {i + 1}</span>
+                  <span className="en-only">Tool {i + 1} / {TOOLS.length}</span>
+                  <span className="hi-only">टूल {i + 1} / {TOOLS.length}</span>
                 </span>
                 <span className="v8-title">
                   <span className="en-only">{tool.nameEn}</span>
@@ -251,9 +267,9 @@ function HeroToolArc({
           );
         })}
       </div>
-      <div className="v8-arrows">
-        <button type="button" aria-label="Previous tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:-1}))}><ChevronLeft size={22} strokeWidth={2} aria-hidden="true" /></button>
-        <button type="button" aria-label="Next tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:1}))}><ChevronRight size={22} strokeWidth={2} aria-hidden="true" /></button>
+      <div style={{display:"flex",gap:12,justifyContent:"center",marginTop:4}}>
+        <button type="button" aria-label="Previous tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:-1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid #E4DACA",background:"#FFFDF8",cursor:"pointer",fontSize:20}}>‹</button>
+        <button type="button" aria-label="Next tool" onClick={() => arcRef.current?.dispatchEvent(new CustomEvent("arc-step",{detail:1}))} style={{width:44,height:44,borderRadius:999,border:"1px solid #E4DACA",background:"#FFFDF8",cursor:"pointer",fontSize:20}}>›</button>
       </div>
       <div ref={countRef} className="v8-count" aria-live="off" />
     </>

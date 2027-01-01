@@ -2165,7 +2165,6 @@ html[lang="hi"] .im-statement-text {
 .im-wrap{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
 .im-nav,.im-nav-search,.im-nav-brand,.im-nav-right{min-width:0}
 .im-nav-search .im-prompt-input{font-size:16px}
-.v8-icon{width:42px;height:42px;color:#0F766E;display:block}
 .v8-count{padding:0 8px;line-height:1.45;overflow-wrap:break-word}
 .im-page img,.im-page svg{max-width:100%}
 .im-page h1,.im-page h2,.im-page h3,.im-page p{overflow-wrap:break-word}
@@ -2203,19 +2202,10 @@ html[lang="hi"] .im-statement-text {
   .im-page .im-h1{font-size:31px}
   .im-lead{font-size:15.5px}
   .v8-card{width:112px;margin-left:-56px}
-  .v8-icon{width:30px;height:30px}
   .im-ready-grid{grid-template-columns:1fr 1fr;gap:8px}
 }
-@media (max-width:640px){.v8-icon{width:30px;height:30px}}
 @media (pointer:coarse){.im-lang-btn,.im-chip,.im-filter-pill,.im-btn-primary,.im-btn-secondary{min-height:44px}}
-/* Equal-size professional card polish */
-.v8-card{height:238px}
-.v8-card a{height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
-.v8-title{min-height:2.3em;display:flex;align-items:center;justify-content:center}
-.v8-sub{margin-top:auto;padding-top:4px}
-.v8-card a:focus-visible,.v8-arrows button:focus-visible,.im-install-btn:focus-visible,.im-install-close:focus-visible{outline:3px solid #0F766E;outline-offset:3px}
-.v8-arrows{display:flex;gap:12px;justify-content:center;margin-top:4px}
-.v8-arrows button{width:44px;height:44px;border-radius:999px;border:1px solid #E4DACA;background:#FFFDF8;color:#0B4F4A;cursor:pointer;display:grid;place-items:center}
+.v8-card a:focus-visible,.im-install-btn:focus-visible,.im-install-close:focus-visible{outline:3px solid #0F766E;outline-offset:3px}
 .im-ready-grid,.im-steps-grid{align-items:stretch}
 .im-ready-card,.im-step-card{height:100%;box-sizing:border-box}
 .im-install-wrap{position:relative;display:flex;justify-content:center;margin:18px 0 4px}
@@ -2223,5 +2213,3 @@ html[lang="hi"] .im-statement-text {
 .im-install-sheet{position:absolute;z-index:30;bottom:calc(100% + 10px);width:min(340px,calc(100vw - 32px));box-sizing:border-box;background:#FFFDF8;border:1px solid #E4DACA;border-radius:18px;box-shadow:0 18px 38px rgba(28,26,23,.18);padding:18px;text-align:left;color:#1C1A17}
 .im-install-sheet p{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;line-height:1.5;color:#514A40}
 .im-install-close{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;color:#514A40;display:grid;place-items:center;cursor:pointer}
-@media(max-width:640px){.v8-card{height:178px}.v8-title{min-height:2.5em}}
-@media(max-width:360px){.v8-card{height:172px}}

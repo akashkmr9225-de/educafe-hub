@@ -1,3 +1,4 @@
+import { stampPdfFooterWatermark } from "./watermark";
 import {
   $,
   selGroup,
@@ -153,6 +154,9 @@ export function initImageToPdf(): void {
         cx.fillRect(0, 0, cv.width, cv.height);
         cx.drawImage(img, 0, 0, cv.width, cv.height);
         doc.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", (pw - dw) / 2, (ph - dh) / 2, dw, dh);
+        if (pdf.size !== "fit") {
+          stampPdfFooterWatermark(doc);
+        }
         URL.revokeObjectURL(r.url);
         pages++;
       }
@@ -325,6 +329,7 @@ async function renderPdfPages(
     if (!docRef.out) docRef.out = new JsPDF({ unit: "mm", format: [wmm, hmm] as number[], orientation: orient });
     else docRef.out.addPage([wmm, hmm] as number[], orient);
     docRef.out!.addImage(cv.toDataURL("image/jpeg", 0.8), "JPEG", 0, 0, wmm, hmm);
+    stampPdfFooterWatermark(docRef.out!);
   }
   if (!docRef.out) throw new Error("PDF init failed");
   return docRef.out;

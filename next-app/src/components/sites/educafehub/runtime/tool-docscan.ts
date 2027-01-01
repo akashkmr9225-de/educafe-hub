@@ -1,3 +1,4 @@
+import { stampPdfFooterWatermark } from "./watermark";
 import {
   $,
   chipGroup,
@@ -287,6 +288,7 @@ export function initDocScan(): void {
     const dy = (ph - dh) / 2;
     ctx.drawImage(ds.outCanvas, dx, dy, dw, dh);
     doc.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, paper.w, paper.h);
+    stampPdfFooterWatermark(doc);
     const blob = doc.output("blob");
     downloadBlob(blob, `docscan-${ds.paper}-${ds.mode}-${Date.now().toString(36)}.pdf`);
     setMsg("dsMsg", T("dsPdfDone").replace("{size}", fmtSize(blob.size)), "good");

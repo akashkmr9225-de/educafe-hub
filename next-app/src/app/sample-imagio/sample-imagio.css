@@ -166,6 +166,15 @@
   justify-self: center;
 }
 
+.im-nav-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
 .im-nav-brand-name {
   font-family: var(--im-font-display);
   font-size: 22px;

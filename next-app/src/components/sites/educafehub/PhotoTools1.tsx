@@ -1,3 +1,5 @@
+import { PreviewWatermark } from "./Brand";
+
 const DIRECTORY_ATTRS: Record<string, string> = { webkitdirectory: '', directory: '' };
 
 export function PassportTool() {
@@ -514,6 +516,7 @@ export function ExactKbTool() {
           <div className="prevcol">
             <div className="preview show" id="kbPreview">
               <img id="kbImg" alt="Resized photo preview" />
+              <PreviewWatermark />
               <div className="stat" id="kbStat"><span data-i18n="kbWait">Your resized photo will appear here</span></div>
               <p className="hint" id="kbPngNote" style={{ display: "none", marginTop: 8 }} data-i18n="kbPngNote" />
               <div className="btnrow" style={{ marginTop: 10 }}>

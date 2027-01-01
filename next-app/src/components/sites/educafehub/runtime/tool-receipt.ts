@@ -1,5 +1,6 @@
 import { $, selGroup, downloadBlob, input, setMsg } from "./helpers";
 import { T, pulse, store } from "./state";
+import { drawCanvasFooterWatermark } from "./watermark";
 
 const RK = "educafehub_rcpt_no";
 
@@ -117,7 +118,7 @@ export function initReceipt(): void {
     const total = rcTotalCalc();
     const W = 680;
     const pad = 38;
-    const H = 308 + items.length * 36;
+    const H = 340 + items.length * 36;
     const cv = document.createElement("canvas");
     cv.width = W;
     cv.height = H;
@@ -179,6 +180,13 @@ export function initReceipt(): void {
     cx.font = "700 17px 'Public Sans',sans-serif";
     cx.fillStyle = "#0b6e5d";
     cx.fillText(T("rcThanks"), W / 2, y + 88);
+    drawCanvasFooterWatermark(cx, W, H, {
+      align: "center",
+      logoSize: 18,
+      fontSize: 13,
+      marginY: 10,
+      alpha: 0.5,
+    });
     const blob = await new Promise<Blob | null>((r) => cv.toBlob(r, "image/png"));
     if (!blob) return;
     downloadBlob(blob, `receipt-${input("rcNo").value}.png`);

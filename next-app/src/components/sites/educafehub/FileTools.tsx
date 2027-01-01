@@ -42,6 +42,7 @@ export function ConverterCard() {
       <div className="msg" id="fcMsg" />
       <div className="preview" id="fcPreview">
         <img id="fcImg" alt="Converted image preview" />
+        <PreviewWatermark />
         <div className="stat" id="fcStat" />
       </div>
       <p className="hint" data-i18n="convNote">
@@ -51,6 +52,8 @@ export function ConverterCard() {
     </div>
   );
 }
+
+import { PreviewWatermark } from "./Brand";
 
 export function FileToolsSection() {
   return (

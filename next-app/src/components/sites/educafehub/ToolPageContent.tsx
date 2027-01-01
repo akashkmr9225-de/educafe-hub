@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Tool, getToolsByCategory } from "@/data/tool-registry";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
 import { LanguageBar, AuthProvider } from "@/components/sites/educafehub/Hero";
+import { Logo } from "@/components/sites/educafehub/Brand";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import { ScrollReveal } from "@/components/sites/educafehub/ScrollReveal";
 
@@ -103,9 +104,10 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
 
       <AuthProvider><LanguageBar /></AuthProvider>
 
-      <div style={{ margin: "20px 0 10px 0" }}>
-        <Link href="/" style={{ fontSize: 14, textDecoration: "none", color: "var(--brand)" }} data-i18n="backHome">
-          ← Back to EduCafe Hub Home
+      <div style={{ margin: "20px 0 10px 0", display: "flex", alignItems: "center", gap: 10 }}>
+        <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, textDecoration: "none", color: "var(--brand)", fontWeight: 600 }}>
+          <Logo size={26} />
+          <span data-i18n="backHome">← Back to EduCafe Hub Home</span>
         </Link>
       </div>
 

@@ -44,6 +44,8 @@ export default function Home() {
             name: "EduCafe Hub",
             alternateName: "EduCafeHub",
             url: "https://educafehub.pages.dev/",
+            logo: "https://educafehub.pages.dev/logo.jpg",
+            image: "https://educafehub.pages.dev/og-image.png",
             inLanguage: ["en", "hi"],
             description:
               "Free browser tools for schools and cyber cafes, including passport photo sheets, exact-KB photo resize, signature maker, document scans, PDFs, receipts and marks calculator.",

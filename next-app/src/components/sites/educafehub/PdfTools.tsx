@@ -1,3 +1,5 @@
+import { PreviewWatermark } from "./Brand";
+
 export function ImageToPdfTool() {
   return (
     <section id="pdf">
@@ -191,6 +193,7 @@ export function ImageCompressorTool() {
           <div className="prevcol">
             <div className="preview" id="cpPreview">
               <img id="cpImg" alt="Compressed image preview" />
+              <PreviewWatermark />
               <div className="stat" id="cpStat" />
             </div>
             <p className="hint" data-i18n="cpHint">

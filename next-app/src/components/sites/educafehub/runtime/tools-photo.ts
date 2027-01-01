@@ -1,3 +1,4 @@
+import { drawCanvasFooterWatermark } from "./watermark";
 import {
   $,
   c2b,
@@ -355,6 +356,13 @@ export function initPassport(): void {
         }
       }
     }
+    drawCanvasFooterWatermark(ctx, W, H, {
+      logoSize: Math.max(14, Math.round(2.8 * MM)),
+      fontSize: Math.max(10, Math.round(2.1 * MM)),
+      marginX: Math.max(10, Math.round(4 * MM)),
+      marginY: Math.max(6, Math.round(0.6 * MM)),
+      alpha: 0.45,
+    });
     const paperNames: Record<string, string> = {
       "4x6": "4×6 inch",
       "5x7": "5×7 inch",
@@ -718,6 +726,13 @@ export function initPassportBulk(): void {
           ctx.lineWidth = 2;
           ctx.strokeRect(cx, cy, pw, cellH);
         }
+      });
+      drawCanvasFooterWatermark(ctx, W, H, {
+        logoSize: Math.max(14, Math.round(2.8 * MM)),
+        fontSize: Math.max(10, Math.round(2.1 * MM)),
+        marginX: Math.max(10, Math.round(4 * MM)),
+        marginY: Math.max(6, Math.round(0.6 * MM)),
+        alpha: 0.45,
       });
       pb.sheets.push(cv);
     }

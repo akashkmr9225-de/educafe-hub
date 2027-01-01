@@ -525,15 +525,14 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                 className="im-nav-brand"
                 aria-label={site.home.brandAria.en}
               >
-                <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
-                  <rect width="64" height="64" rx="14" fill="#0F766E" />
-                  <path d="M23.5 15 Q32 6.5 40.5 15" fill="none" stroke="#F59E0B" strokeWidth="3.2" strokeLinecap="round" />
-                  <path d="M27.8 18.6 Q32 14.2 36.2 18.6" fill="none" stroke="#F59E0B" strokeWidth="3.2" strokeLinecap="round" />
-                  <circle cx="32" cy="22" r="2.6" fill="#F59E0B" />
-                  <path d="M32 46.5 C28.5 43.2 22 41.6 16 42.4 V26.4 C22 25.4 28.5 27 32 30.4 Z" fill="#FFFDF8" />
-                  <path d="M32 30.4 C35.5 27 42 25.4 48 26.4 V42.4 C42 41.6 35.5 43.2 32 46.5 Z" fill="#FFFDF8" />
-                  <path d="M32 30.4 V46.5" stroke="#0B4F4A" strokeWidth="2.2" />
-                </svg>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo.jpg"
+                  alt={activeLang === "hi" ? "एडुकैफ़े हब लोगो" : "EduCafe Hub logo"}
+                  width={32}
+                  height={32}
+                  className="im-nav-logo"
+                />
                 <span className="im-nav-brand-name">EduCafe Hub</span>
               </Link>
               <div className="im-nav-right">

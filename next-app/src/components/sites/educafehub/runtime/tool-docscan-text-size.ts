@@ -1,3 +1,4 @@
+import { stampPdfFooterWatermark } from "./watermark";
 import {
   $,
   canvas,
@@ -741,10 +742,12 @@ export function initDocScanTextSize(): void {
           const halfH = (ph - 3 * margin) / 2;
           fit(canvases[0], margin, margin, pw - 2 * margin, halfH);
           fit(canvases[1], margin, 2 * margin + halfH, pw - 2 * margin, halfH);
+          stampPdfFooterWatermark(doc);
         } else {
           canvases.forEach((cv, i) => {
             if (i > 0) doc.addPage();
             fit(cv, margin, margin, pw - 2 * margin, ph - 2 * margin);
+            stampPdfFooterWatermark(doc);
           });
         }
         downloadBlob(doc.output("blob") as Blob, "document-scan.pdf");

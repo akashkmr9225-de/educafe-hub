@@ -1,3 +1,5 @@
+import { PreviewWatermark } from "./Brand";
+
 export function SignatureTool() {
   return (
     <section id="signature">
@@ -72,6 +74,7 @@ export function SignatureTool() {
           <div className="prevcol">
             <div className="preview" id="sgPreview">
               <img id="sgImg" alt="Cleaned signature preview" />
+              <PreviewWatermark />
               <div className="stat" id="sgStat" />
             </div>
           </div>
@@ -176,6 +179,7 @@ export function JoinerTool() {
           <div className="prevcol">
             <div className="preview" id="jnPreview">
               <img id="jnImg" alt="Photo and signature combined preview" />
+              <PreviewWatermark />
               <div className="stat" id="jnStat" />
             </div>
             <p className="hint" data-i18n="jnHint">

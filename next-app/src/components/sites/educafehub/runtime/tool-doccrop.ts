@@ -1,3 +1,4 @@
+import { stampPdfFooterWatermark } from "./watermark";
 import {
   $,
   canvas,
@@ -736,6 +737,7 @@ export function initDocCrop(): void {
       dw,
       dh,
     );
+    stampPdfFooterWatermark(doc);
     downloadBlob(doc.output("blob") as Blob, `document-crop-${baseName()}.pdf`);
     setMsg("dcMsg", T("dcDonePdf"), "good");
   });

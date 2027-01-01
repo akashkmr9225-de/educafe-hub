@@ -495,6 +495,9 @@ html[lang="en"] .hi-only { display: none !important; }
   @media (min-width:761px){.prevcol{position:sticky;top:14px;align-self:start}}
   .preview .sheetwrap{display:flex;justify-content:center;align-items:flex-start}
   .preview img:not([src]){display:none}
+  .ec-wm-badge{display:none;align-items:center;gap:6px;margin-top:6px;padding:3px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink2);opacity:.82}
+  .ec-wm-badge img{width:14px;height:14px;border-radius:3px;border:0!important;object-fit:cover}
+  .preview:has(img[src]) .ec-wm-badge{display:inline-flex}
   #ppModeSwitch .chip,#kbModeSwitch .chip{flex:1;text-align:center}
 
 /* Scroll-reveal trial (Motion): cards fill the reveal wrapper cell */

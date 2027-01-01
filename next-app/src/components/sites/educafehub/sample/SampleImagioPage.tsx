@@ -601,6 +601,19 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
             {/* HERO: Warm cream editorial, 5-card fanned arc with titles behind search box + chips */}
             <section className="im-hero" aria-labelledby="im-hero-h1">
               <div className="im-wrap">
+                <div className="im-hero-fan-stage">
+                  <HeroToolArc activeLang={activeLang} prefersReduced={Boolean(prefersReduced)} />
+
+                  <div className="im-hero-chips">
+                    {ED.promptChips.map((chip) => (
+                      <Link key={chip.slug} href={`/tools/${chip.slug}/`} prefetch={false} className="im-chip">
+                        <span className="en-only">{chip.en}</span>
+                        <span className="hi-only">{chip.hi}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
                 <motion.h1
                   id="im-hero-h1"
                   className="im-h1"
@@ -621,19 +634,6 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                   <span className="en-only">{ED.heroLead.en}</span>
                   <span className="hi-only">{ED.heroLead.hi}</span>
                 </motion.p>
-
-                <div className="im-hero-fan-stage">
-                  <HeroToolArc activeLang={activeLang} prefersReduced={Boolean(prefersReduced)} />
-
-                  <div className="im-hero-chips">
-                    {ED.promptChips.map((chip) => (
-                      <Link key={chip.slug} href={`/tools/${chip.slug}/`} prefetch={false} className="im-chip">
-                        <span className="en-only">{chip.en}</span>
-                        <span className="hi-only">{chip.hi}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
 
                 <div className="v7-paths">
                   <Link href="/cyber-cafe/" prefetch={false} className="v7-btn primary">

@@ -146,10 +146,10 @@ function HeroToolArc({
         if (d > total / 2) d -= total;
         const ang = d * 0.42;
         const x = Math.sin(ang) * R;
+        const y = (1 - Math.cos(ang)) * 135;
         const ad = Math.abs(d);
-        const pop = 14 * Math.max(0, 1 - ad);
-        const y = (1 - Math.cos(ang)) * 135 - pop;
-        w.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg)`;
+        const sc = Math.max(0.58, 1 - ad * 0.11);
+        w.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(d * 12).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         const t = Math.min(1, Math.max(0, (ad - 2.15) / 0.9));
         const op = 1 - t * t * (3 - 2 * t);
         w.style.opacity = op.toFixed(3);

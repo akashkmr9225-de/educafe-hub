@@ -619,7 +619,6 @@ html[lang="hi"] .im-h3 {
 
 .v8-card a {
   display: block;
-  height: 244px;
   background: #FFFDF8;
   border: 1.5px solid #E4DACA;
   border-radius: 22px;
@@ -995,7 +994,6 @@ html[lang="hi"] .im-h3 {
     bottom: 44px;
   }
   .v8-card a {
-    height: 168px;
     border-radius: 16px;
     padding: 10px 8px 9px;
   }

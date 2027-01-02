@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getGoogleSession } from "./runtime/supabase-auth";
 import { AuthModal } from "./AuthModal";
-import { syncTrackerSessionDetailed, fetchTrackerCloudSessions, deleteTrackerCloudSession, trackerExpiry, daysLeft, TRACKER_KEEP_DAYS } from "./runtime/tracker-cloud";
+import { syncTrackerSessionDetailed, fetchTrackerCloudSessionsDetailed, deleteTrackerCloudSession, trackerExpiry, daysLeft, TRACKER_KEEP_DAYS } from "./runtime/tracker-cloud";
 
 type PhotoSync = "synced" | "pending" | "failed";
 type Student = { serial: string; name: string; father: string; cls: string; section: string; done: boolean; uploaded: boolean; photo?: string; sync?: PhotoSync; photoSize?: number };
@@ -54,7 +54,7 @@ export function StudentPhotoTrackerTool() {
   const [sel, setSel] = useState<number | null>(null); const [pending, setPending] = useState("");
   const [msg, setMsg] = useState(""); const [cloudMsg, setCloudMsg] = useState(""); const [signedIn, setSignedIn] = useState(false); const [busy, setBusy] = useState(false);
   const [syncState, setSyncState] = useState<"out"|"syncing"|"synced"|"error"|"rescue">("out"); const [showAuth, setShowAuth] = useState(false);
-  const [accountIds, setAccountIds] = useState<string[]>([]); const [accountChecked, setAccountChecked] = useState(false); const [lastSyncedAt, setLastSyncedAt] = useState(0); const [queueIds, setQueueIds] = useState<string[]>([]); const [uploadingId, setUploadingId] = useState("");
+  const [accountIds, setAccountIds] = useState<string[]>([]); const [accountChecked, setAccountChecked] = useState(false); const [lastSyncedAt, setLastSyncedAt] = useState(0); const [queueIds, setQueueIds] = useState<string[]>([]); const [uploadingId, setUploadingId] = useState(""); const [syncError, setSyncError] = useState("");
   const needSignIn = () => { setSyncState("out"); setCloudMsg("⚠ Sign in first — tracker work must save on the internet in your account, not only in this browser."); setShowAuth(true); };
   useEffect(() => { const sync = () => { try { setSignedIn(!!getGoogleSession()?.access_token); } catch { setSignedIn(false); } }; sync(); window.addEventListener("educafe-auth", sync); window.addEventListener("focus", sync); const iv = setInterval(sync, 1500); return () => { window.removeEventListener("educafe-auth", sync); window.removeEventListener("focus", sync); clearInterval(iv); }; }, []);
   const [webcam, setWebcam] = useState(false);
@@ -77,7 +77,8 @@ export function StudentPhotoTrackerTool() {
   const pushSession = async (input: Session): Promise<boolean> => {
     const pendingS: Session = { ...input, students: input.students.map(st => st.done && st.photo ? { ...st, sync: "pending" as PhotoSync } : st) };
     await applySession(pendingS);
-    const result = await syncTrackerSessionDetailed(pendingS as never, dataUrlBlob).catch(() => ({ ok: false, photoOk: pendingS.students.map(() => false), syncedAt: 0 }));
+    const result = await syncTrackerSessionDetailed(pendingS as never, dataUrlBlob).catch((e: unknown) => ({ ok: false, photoOk: pendingS.students.map(() => false), syncedAt: 0, error: e instanceof Error ? e.message : "network error" }));
+    setSyncError(result.ok ? "" : result.error || "Internet save failed.");
     const doneS: Session = { ...pendingS, lastSynced: result.ok ? result.syncedAt : pendingS.lastSynced, students: pendingS.students.map((st, i) => st.done && st.photo ? { ...st, sync: result.photoOk[i] && result.ok ? "synced" as PhotoSync : "failed" as PhotoSync } : st) };
     await applySession(doneS);
     if (result.ok) { dequeue(doneS.id); setAccountIds(prev => [...new Set([...prev, doneS.id])]); setLastSyncedAt(result.syncedAt); try { window.localStorage.setItem(LAST_SYNC_KEY, String(result.syncedAt)); } catch { /* ignore */ } }
@@ -88,7 +89,7 @@ export function StudentPhotoTrackerTool() {
     try { let local = await dbAll(); setSessions(local); setQueueIds(loadQueue());
       if (!getGoogleSession()?.access_token) { setSyncState("out"); setAccountIds([]); setAccountChecked(false); return; }
       setSyncState("syncing");
-      const cloud = await fetchTrackerCloudSessions() as Session[];
+      const cloudResult = await fetchTrackerCloudSessionsDetailed(); const cloud = cloudResult.sessions as Session[]; if (cloudResult.error) setSyncError(cloudResult.error);
       setAccountIds(cloud.map(x => x.id)); setAccountChecked(true);
       for (const cs of cloud) { const ls = local.find(x => x.id === cs.id); if (!ls) await dbPut(normSession(cs)); else if (cs.updated > ls.updated) { const merged = normSession(cs); merged.students = merged.students.map((st, i) => ls.students[i]?.done && ls.students[i]?.photo && !st.photo ? { ...st, done: true, photo: ls.students[i].photo, sync: "pending" as PhotoSync } : st); await dbPut(merged); } }
       local = await dbAll(); setSessions(local);
@@ -176,7 +177,7 @@ export function StudentPhotoTrackerTool() {
     <div role="status" style={{ border: `2.5px solid ${syncState === "synced" ? "var(--good)" : syncState === "syncing" ? "var(--accent)" : "#C0392B"}`, borderRadius: 16, padding: "16px 18px", margin: "0 0 16px", background: "var(--surface2)" }}>
       <b style={{ fontSize: 19, lineHeight: 1.35 }}>{syncState === "synced" ? "☁ Saved on the internet — synced to your account" : syncState === "syncing" ? "☁ Syncing to your account…" : syncState === "error" ? "⚠ Not synced — internet save pending" : syncState === "rescue" ? "⚠ Lists on this device are not in your account yet" : "🔒 Sign in first — work saves on the internet"}</b>
       <p style={{ margin: "6px 0 0", fontSize: 15, lineHeight: 1.55 }}>{syncState === "synced" ? "Open this tracker on any phone or computer with the same sign-in and Continue your work. This browser keeps only a temporary cache." : syncState === "syncing" ? "Please wait a few seconds — do not close this page." : syncState === "error" ? "Your latest work is not in your account yet. Auto-retry is on when internet returns and every 30 seconds. Do not clear this browser." : syncState === "rescue" ? "Work done on this device before sign-in is still only here. Upload it to your account below so it appears on your phone and every computer." : "Without sign-in, work stays only in this browser and will NOT appear on your phone or another computer. Sign in before uploading a list or clicking photos."}</p>
-      <p style={{ margin: "8px 0 0", fontSize: 14.5, lineHeight: 1.5 }}><b>Last synced:</b> {fmtDateTime(lastSyncedAt)}{queueIds.length ? ` · ⏳ ${queueIds.length} list(s) pending sync — auto-retry on` : ""}{rescueLists.length && signedIn ? ` · ⚠ ${rescueLists.length} list(s) only on this device` : ""}</p>
+      <p style={{ margin: "8px 0 0", fontSize: 14.5, lineHeight: 1.5 }}><b>Last synced:</b> {fmtDateTime(lastSyncedAt)}{queueIds.length ? ` · ⏳ ${queueIds.length} list(s) pending sync — auto-retry on` : ""}{syncError ? <><br />⚠ {syncError}</> : ""}{rescueLists.length && signedIn ? ` · ⚠ ${rescueLists.length} list(s) only on this device` : ""}</p>
       {syncState === "out" && <button className="btn" style={{ ...btn, marginTop: 12, fontSize: 16 }} onClick={() => setShowAuth(true)}>🔒 Sign in now</button>}
       {syncState === "error" && <button className="btn" style={{ ...btn, marginTop: 12, fontSize: 16 }} onClick={() => void syncAll()}>↻ Retry Sync</button>}
     </div>

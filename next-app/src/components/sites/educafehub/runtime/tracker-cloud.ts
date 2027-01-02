@@ -12,7 +12,7 @@ export const trackerExpiry = (s: { created: number; expires?: number }) => s.exp
 export const daysLeft = (s: { created: number; expires?: number }) => Math.ceil((trackerExpiry(s) - Date.now()) / DAY);
 
 type AnySession = { id: string; name: string; created: number; updated: number; expires?: number; lastSynced?: number; students: { done: boolean; photo?: string; sync?: "synced" | "pending" | "failed"; photoSize?: number; [k: string]: unknown }[]; [k: string]: unknown };
-export type TrackerSyncResult = { ok: boolean; photoOk: boolean[]; syncedAt: number };
+export type TrackerSyncResult = { ok: boolean; photoOk: boolean[]; syncedAt: number; error?: string };
 
 async function freshToken(): Promise<{ id: string; token: string } | null> {
   const s = getGoogleSession();
@@ -34,18 +34,21 @@ const H = (token: string) => ({ apikey: SUPABASE_ANON_KEY, Authorization: `Beare
 
 export async function syncTrackerSessionDetailed(session: AnySession, blobOf: (dataUrl: string) => Blob): Promise<TrackerSyncResult> {
   const none = session.students.map(() => false);
-  const auth = await freshToken(); if (!auth) return { ok: false, photoOk: none, syncedAt: 0 };
+  const auth = await freshToken(); if (!auth) return { ok: false, photoOk: none, syncedAt: 0, error: "Sign-in expired — sign in again, your lists stay safe on this device." };
   const expires = trackerExpiry(session);
-  if (expires < Date.now()) return { ok: false, photoOk: none, syncedAt: 0 };
+  if (expires < Date.now()) return { ok: false, photoOk: none, syncedAt: 0, error: "This list passed its 30-day time." };
   // Upload each done photo to the private bucket under own folder.
   // Per-photo results drive the Synced / Pending / Failed badge per student.
   const blobs = session.students.map(st => st.done && st.photo ? blobOf(st.photo) : null);
+  let uploadError = "";
   const uploads = await Promise.all(session.students.map(async (st, i) => {
     if (!st.done || !st.photo || !blobs[i]) return true;
     const path = `${auth.id}/${session.id}/${i}.jpg`;
-    try { const r = await fetch(`${SUPABASE_URL}/storage/v1/object/tracker-photos/${path}`, { method: "POST", headers: { ...H(auth.token), "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobs[i] }); return r.ok; } catch { return false; }
+    try { const r = await fetch(`${SUPABASE_URL}/storage/v1/object/tracker-photos/${path}`, { method: "POST", headers: { ...H(auth.token), "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobs[i] });
+      if (!r.ok && !uploadError) uploadError = `Photo upload failed (${r.status}): ${(await r.text()).slice(0, 160)}`;
+      return r.ok; } catch (e) { if (!uploadError) uploadError = `Photo upload failed: ${e instanceof Error ? e.message : "network error"}`; return false; }
   }));
-  if (uploads.some(ok => !ok)) return { ok: false, photoOk: uploads, syncedAt: 0 };
+  if (uploads.some(ok => !ok)) return { ok: false, photoOk: uploads, syncedAt: 0, error: uploadError };
   const syncedAt = Date.now();
   const data = { ...session, expires, lastSynced: syncedAt, students: session.students.map((st, i) => ({ ...st, photo: undefined, sync: st.done && st.photo ? "synced" : st.sync, photoSize: blobs[i]?.size ?? st.photoSize, photoPath: st.done && st.photo ? `${auth.id}/${session.id}/${i}.jpg` : undefined })) };
   try {
@@ -54,8 +57,8 @@ export async function syncTrackerSessionDetailed(session: AnySession, blobOf: (d
       headers: { ...H(auth.token), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
       body: JSON.stringify({ id: session.id, user_id: auth.id, name: session.name, data, created_at: new Date(session.created).toISOString(), updated_at: new Date(session.updated).toISOString(), expires_at: new Date(expires).toISOString() }),
     });
-    return { ok: res.ok, photoOk: uploads, syncedAt: res.ok ? syncedAt : 0 };
-  } catch { return { ok: false, photoOk: uploads, syncedAt: 0 }; }
+    return { ok: res.ok, photoOk: uploads, syncedAt: res.ok ? syncedAt : 0, error: res.ok ? undefined : `List save failed (${res.status}): ${(await res.text()).slice(0, 160)}` };
+  } catch (e) { return { ok: false, photoOk: uploads, syncedAt: 0, error: `List save failed: ${e instanceof Error ? e.message : "network error"}` }; }
 }
 export async function syncTrackerSession(session: AnySession, blobOf: (dataUrl: string) => Blob): Promise<boolean> {
   return (await syncTrackerSessionDetailed(session, blobOf)).ok;
@@ -73,10 +76,12 @@ export async function deleteTrackerCloudSession(session: AnySession): Promise<vo
 const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(b); });
 
 // Load account sessions, auto-delete expired ones (files + row), download photos.
-export async function fetchTrackerCloudSessions(): Promise<AnySession[]> {
-  const auth = await freshToken(); if (!auth) return [];
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/tracker_sessions?select=id,data,expires_at&order=updated_at.desc`, { headers: H(auth.token) });
-  if (!res.ok) return [];
+export async function fetchTrackerCloudSessionsDetailed(): Promise<{ sessions: AnySession[]; error?: string }> {
+  const auth = await freshToken(); if (!auth) return { sessions: [], error: "Sign-in expired — sign in again." };
+  let res: Response;
+  try { res = await fetch(`${SUPABASE_URL}/rest/v1/tracker_sessions?select=id,data,expires_at&order=updated_at.desc`, { headers: H(auth.token) }); }
+  catch (e) { return { sessions: [], error: `Account lists could not load: ${e instanceof Error ? e.message : "network error"}` }; }
+  if (!res.ok) return { sessions: [], error: `Account lists could not load (${res.status}): ${(await res.text()).slice(0, 160)}` };
   const rows = (await res.json()) as { id: string; data: AnySession; expires_at: string }[];
   const out: AnySession[] = [];
   for (const row of rows) {
@@ -95,5 +100,8 @@ export async function fetchTrackerCloudSessions(): Promise<AnySession[]> {
     }));
     out.push(s);
   }
-  return out;
+  return { sessions: out };
+}
+export async function fetchTrackerCloudSessions(): Promise<AnySession[]> {
+  return (await fetchTrackerCloudSessionsDetailed()).sessions;
 }

@@ -2,46 +2,69 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/hooks/useLang";
 import { getAuthState, clearAuthState, watchAuthState } from "./runtime/auth-helpers";
-import { isGoogleAuthConfigured,getGoogleSession,startGoogleSignIn,completeGoogleSignInFromHash,emailSignIn,emailSignUp,forgotPassword,setNewPassword,hasRecoveryToken,signOutSupabase,type GoogleSession } from "./runtime/supabase-auth";
+import { isGoogleAuthConfigured,getGoogleSession,startGoogleSignIn,completeGoogleSignInFromHash,emailSignIn,sendEmailOtp,verifyEmailOtp,setPasswordForSession,forgotPassword,setNewPassword,hasRecoveryToken,signOutSupabase,type GoogleSession } from "./runtime/supabase-auth";
 import { T } from "./runtime/state";
+// Sir's exact flow (2 Jan 2027):
+// Sign in click -> two options: Create account / Sign in.
+// Create: name + email -> OTP on email -> paste OTP -> set password -> account created.
+// Later: Sign in with email + same password on any system -> profile/tracker continue.
 export function AuthModal({open,onClose}:{open:boolean;onClose:()=>void}){
  const [auth,setAuth]=useState(getAuthState());const [user,setUser]=useState<GoogleSession|null>(null);
- const [tab,setTab]=useState<"in"|"up">("in");const [name,setName]=useState("");const [email,setEmail]=useState("");const [pass,setPass]=useState("");const [show,setShow]=useState(false);
+ const [tab,setTab]=useState<"in"|"up">("in");
+ const [step,setStep]=useState<1|2|3>(1); // create-account steps
+ const [pending,setPending]=useState<GoogleSession|null>(null);
+ const [name,setName]=useState("");const [email,setEmail]=useState("");const [pass,setPass]=useState("");const [code,setCode]=useState("");const [show,setShow]=useState(false);
  const [err,setErr]=useState("");const [msg,setMsg]=useState("");const [busy,setBusy]=useState(false);const [recovery,setRecovery]=useState(false);
  const backdropRef=useRef<HTMLDivElement>(null);const lang=useLang();const ready=isGoogleAuthConfigured();
  useEffect(()=>{setUser(getGoogleSession());void completeGoogleSignInFromHash().then(s=>{if(s)setUser(s);setRecovery(hasRecoveryToken())});return watchAuthState(setAuth)},[]);
  useEffect(()=>{if(open){setErr("");setMsg("");setRecovery(hasRecoveryToken())}},[open]);
  if(!open)return null;
  const run=async(fn:()=>Promise<void>)=>{setBusy(true);setErr("");setMsg("");try{await fn()}catch(e:any){setErr(e?.message||"Something went wrong. Try again.")}finally{setBusy(false)}};
- const submit=(e:React.FormEvent)=>{e.preventDefault();if(recovery){void run(async()=>{setMsg(await setNewPassword(pass));setRecovery(false);setPass("")});return}
+ const switchTab=(t:"in"|"up")=>{setTab(t);setStep(1);setErr("");setMsg("")};
+ const submit=(e:React.FormEvent)=>{e.preventDefault();
+  if(recovery){void run(async()=>{setMsg(await setNewPassword(pass));setRecovery(false);setPass("")});return}
+  if(tab==="up"){
+   if(step===1){
+    if(!name.trim()){setErr("Enter your name.");return}
+    if(!email.trim()){setErr("Enter your email ID.");return}
+    void run(async()=>{setMsg(await sendEmailOtp(email.trim(),name.trim()));setStep(2)});return}
+   if(step===2){
+    if(code.trim().length<6){setErr("Enter the 6-digit code from your email.");return}
+    void run(async()=>{const s=await verifyEmailOtp(email.trim(),code);setPending(s);setCode("");setMsg("Email verified. Now set your password.");setStep(3)});return}
+   // step 3: set password on the verified session
+   if(pass.length<8){setErr("Password must be at least 8 characters.");return}
+   void run(async()=>{if(pending?.access_token)await setPasswordForSession(pending.access_token,pass);setUser(pending);setPending(null);setPass("");setMsg("Account created. Next time sign in with your email and this password, on any phone or computer.")});return}
+  // Sign in: email + password
   if(!email.trim()||!pass){setErr("Enter email and password.");return}
-  if(tab==="up"&&!name.trim()){setErr("Enter your name.");return}
-  void run(async()=>{if(tab==="up"){const r=await emailSignUp(name.trim(),email.trim(),pass);setMsg(r.message);if(r.session)setUser(r.session)}else{setUser(await emailSignIn(email.trim(),pass));setMsg("Signed in.")}})};
+  void run(async()=>{setUser(await emailSignIn(email.trim(),pass));setMsg("Signed in.")})};
  const signOut=()=>{void signOutSupabase();clearAuthState();setUser(null);setAuth(getAuthState())};
- return(<div ref={backdropRef} className="auth-backdrop show" onClick={e=>{if(e.target===backdropRef.current)onClose()}} role="button" tabIndex={-1}>
-  <div className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-   <button className="auth-close" onClick={onClose} aria-label={T("ariaClose")}>×</button>
+ const inp={width:"100%",boxSizing:"border-box",minHeight:50,padding:"12px 14px",borderRadius:12,border:"1.5px solid var(--border,#E7DCC8)",background:"var(--surface,#FFFDF8)",color:"var(--text,#1F2937)",fontSize:16,outline:"none"} as React.CSSProperties;
+ return(<div ref={backdropRef} className="auth-backdrop show" style={{position:"fixed",inset:0,zIndex:9999,display:"flex",alignItems:"center",justifyContent:"center",padding:16,background:"rgba(11,31,28,.55)",backdropFilter:"blur(3px)"}} onClick={e=>{if(e.target===backdropRef.current)onClose()}} role="button" tabIndex={-1}>
+  <div className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle" style={{width:"100%",maxWidth:430,maxHeight:"92vh",overflowY:"auto",boxSizing:"border-box",padding:"28px 26px 22px",borderRadius:22,background:"var(--surface,#FFFDF8)",color:"var(--text,#1F2937)",border:"1px solid var(--border,#E7DCC8)",boxShadow:"0 24px 60px rgba(11,79,74,.28)",position:"relative"}}>
+   <button className="auth-close" onClick={onClose} aria-label={T("ariaClose")} style={{position:"absolute",top:14,right:14,width:40,height:40,borderRadius:"50%",border:"1px solid var(--border,#E7DCC8)",background:"var(--surface2,#FAF6EF)",color:"var(--text,#1F2937)",fontSize:20,cursor:"pointer",lineHeight:1}}>×</button>
    {user?(<div className="auth-profile">
      {user.avatar?<img src={user.avatar} alt="" width={64} height={64} style={{borderRadius:"50%"}}/>:<div aria-hidden style={{width:64,height:64,borderRadius:"50%",display:"grid",placeItems:"center",background:"var(--surface2)",fontWeight:800,fontSize:24}}>{user.name.slice(0,1).toUpperCase()}</div>}
      <p>Signed in with {user.provider==="google"?"Google":"Email"}</p><h3 id="authTitle">{user.name}</h3><p className="auth-meta">{user.email}</p>
+     {msg&&<p className="msg" role="status">{msg}</p>}
      <button className="btn ghost small" onClick={signOut}>{T("authOut")}</button></div>)
    :auth.profile?(<div className="auth-profile"><p>Signed in as</p><h3 id="authTitle">{auth.profile.name}</h3><p className="auth-meta">{auth.profile.contact}</p><button className="btn ghost small" onClick={signOut}>{T("authOut")}</button></div>)
    :(<form onSubmit={submit}>
-     <h2 id="authTitle">{recovery?"Set new password":lang==="hi"?"साइन इन / खाता बनाएं":"Sign in / Create account"}</h2>
+     <h2 id="authTitle" style={{margin:"0 44px 16px 0",fontSize:24,lineHeight:1.25}}>{recovery?"Set new password":lang==="hi"?"साइन इन / खाता बनाएं":"Sign in / Create account"}</h2>
      {!recovery&&<><div className="chips" role="tablist">
-       <button type="button" className={`chip ${tab==="in"?"active":""}`} onClick={()=>setTab("in")}>Sign in</button>
-       <button type="button" className={`chip saf ${tab==="up"?"active":""}`} onClick={()=>setTab("up")}>Create account</button></div>
-     <div style={{margin:"12px 0"}}>{ready?<button type="button" className="btn ghost" style={{width:"100%",minHeight:48}} onClick={()=>startGoogleSignIn()}>Continue with Google</button>
-       :<p className="hint">Google sign-in setup pending. All 16 tools stay free without sign-in.</p>}</div>
-     <p className="hint" style={{textAlign:"center"}}>— or with email & password —</p></>}
-     {tab==="up"&&!recovery&&<div className="field"><label className="fl" htmlFor="authName">Your name</label><input id="authName" autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/></div>}
-     {!recovery&&<div className="field"><label className="fl" htmlFor="authEmail">Email ID</label><input id="authEmail" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></div>}
-     <div className="field"><label className="fl" htmlFor="authPass">{recovery?"New password":"Password"}</label>
-       <div style={{display:"flex",gap:8}}><input id="authPass" type={show?"text":"password"} autoComplete={tab==="up"?"new-password":"current-password"} value={pass} onChange={e=>setPass(e.target.value)} style={{flex:1}}/>
-       <button type="button" className="btn ghost small" onClick={()=>setShow(!show)}>{show?"Hide":"Show"}</button></div></div>
+       <button type="button" className={`chip ${tab==="in"?"active":""}`} onClick={()=>switchTab("in")}>Sign in</button>
+       <button type="button" className={`chip saf ${tab==="up"?"active":""}`} onClick={()=>switchTab("up")}>Create account</button></div>
+     {ready&&<div style={{margin:"12px 0"}}><button type="button" className="btn ghost" style={{width:"100%",minHeight:50,borderRadius:14,fontWeight:700}} onClick={()=>startGoogleSignIn()}>Continue with Google</button></div>}
+     <p className="hint" style={{textAlign:"center"}}>{tab==="up"?`Step ${step} of 3 — ${step===1?"name & email":step===2?"enter OTP code":"set password"}`:"Email ID + password"}</p></>}
+     {tab==="up"&&step===1&&!recovery&&<div className="field" style={{margin:"0 0 14px"}}><label className="fl" style={{display:"block",margin:"0 0 6px",fontSize:14,fontWeight:700}} htmlFor="authName">Your name</label><input id="authName" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} style={inp}/></div>}
+     {!recovery&&step!==3&&<div className="field" style={{margin:"0 0 14px"}}><label className="fl" style={{display:"block",margin:"0 0 6px",fontSize:14,fontWeight:700}} htmlFor="authEmail">Email ID</label><input id="authEmail" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} style={inp}/></div>}
+     {tab==="up"&&step===2&&!recovery&&<div className="field" style={{margin:"0 0 14px"}}><label className="fl" style={{display:"block",margin:"0 0 6px",fontSize:14,fontWeight:700}} htmlFor="authCode">OTP code from your email</label><input id="authCode" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,""))} style={{...inp,fontSize:22,letterSpacing:6,textAlign:"center"}}/></div>}
+     {(recovery||tab==="in"||(tab==="up"&&step===3))&&<div className="field" style={{margin:"0 0 14px"}}><label className="fl" style={{display:"block",margin:"0 0 6px",fontSize:14,fontWeight:700}} htmlFor="authPass">{recovery||step===3?"Set password":"Password"}</label>
+       <div style={{display:"flex",gap:8}}><input id="authPass" type={show?"text":"password"} autoComplete={tab==="up"||recovery?"new-password":"current-password"} value={pass} onChange={e=>setPass(e.target.value)} style={{...inp,flex:1,minWidth:0,width:"auto"}}/>
+       <button type="button" className="btn ghost small" onClick={()=>setShow(!show)}>{show?"Hide":"Show"}</button></div></div>}
      {err&&<p className="msg warn" role="alert">{err}</p>}{msg&&<p className="msg" role="status">{msg}</p>}
-     <div className="btnrow"><button className="btn" type="submit" disabled={busy} style={{minHeight:48}}>{busy?"Please wait…":recovery?"Save new password":tab==="up"?"Create account":"Sign in"}</button></div>
+     <div className="btnrow"><button className="btn" type="submit" disabled={busy} style={{minHeight:52,width:"100%",borderRadius:14,border:"none",background:"var(--accent,#0F766E)",color:"#fff",fontSize:16,fontWeight:800,cursor:"pointer",boxShadow:"0 8px 20px rgba(15,118,110,.25)"}}>{busy?"Please wait…":recovery?"Save new password":tab==="up"?(step===1?"Send OTP to my email":step===2?"Verify OTP":"Create account"): "Sign in"}</button></div>
+     {!recovery&&tab==="up"&&step===2&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>void run(async()=>setMsg(await sendEmailOtp(email.trim(),name.trim())))}>Send OTP again</button>}
      {!recovery&&tab==="in"&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(!email.trim()){setErr("Enter your email first, then tap Forgot password.");return}void run(async()=>setMsg(await forgotPassword(email.trim())))}}>Forgot password?</button>}
-     <p className="hint">Your profile is private — only you can sign in to it. Tools stay free and open without sign-in.</p>
+     <p className="hint">Your profile is private — only you can sign in to it. Same email + password works on any phone or computer. Tools stay free and open without sign-in.</p>
     </form>)}
   </div></div>)}

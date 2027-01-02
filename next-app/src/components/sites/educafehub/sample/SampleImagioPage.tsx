@@ -602,7 +602,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [isNarrowPhone, setIsNarrowPhone] = useState(false); const [barVanished, setBarVanished] = useState(false); useEffect(() => { const onScroll = () => setBarVanished(window.scrollY > 120 && !(document.activeElement instanceof HTMLInputElement)); onScroll(); window.addEventListener('scroll', onScroll, { passive: true }); return () => window.removeEventListener('scroll', onScroll); }, []);
+  const [isNarrowPhone, setIsNarrowPhone] = useState(false); const [barVanished, setBarVanished] = useState(false); useEffect(() => { let lastY = window.scrollY; const onScroll = () => { const y = window.scrollY; const phone = window.matchMedia('(max-width: 767px)').matches; const typing = document.activeElement instanceof HTMLInputElement; /* Phone: switches (search/language/theme/profile) always visible. Desktop: hide only scrolling down, return on scroll up. */ setBarVanished(!phone && !typing && y > 120 && y > lastY); lastY = y; }; onScroll(); window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); }; }, []);
   const searchBoxRef = useRef<HTMLFormElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const listboxId = useId();

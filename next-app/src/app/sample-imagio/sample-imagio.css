@@ -2818,3 +2818,13 @@ html[data-theme="charcoal-gold"] .im-page .home-heart-btn.is-saved {
 /* SEAMLESS-MERGED-BAR: no straight divider lines, one blended pill all themes/systems */
 .im-nav .im-lang-grp,.im-nav .im-theme-btn,.im-nav .im-theme-wrap{border-left:0!important;box-shadow:none!important}
 .im-nav-search,.im-nav-right,.im-nav .im-lang-grp,.im-nav .im-theme-wrap{background:var(--im-surface)!important}
+
+/* PHONE-SWITCHES-ALWAYS-VISIBLE-2JAN: scroll-vanish must never hide search/language/theme/profile on phone. Solid theme surface + ink so switches stay readable in all 10 themes. */
+@media (max-width:767px){
+.im-nav-outer,.im-nav-outer.bar-vanished{opacity:1!important;visibility:visible!important;transform:none!important;z-index:90}
+.im-nav-outer.bar-vanished *{pointer-events:auto!important}
+.im-nav .im-lang-btn{color:var(--im-ink)}
+.im-nav .im-lang-btn[aria-pressed="true"]{color:var(--im-ink);font-weight:700}
+.im-nav .im-theme-btn{color:var(--im-ink);opacity:1}
+.im-nav-search,.im-nav .im-lang-grp,.im-nav .im-theme-wrap{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+}

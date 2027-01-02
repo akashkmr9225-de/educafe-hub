@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { getGoogleSession } from "./runtime/supabase-auth";
+import { AuthModal } from "./AuthModal";
 import { syncTrackerSession, fetchTrackerCloudSessions, deleteTrackerCloudSession, trackerExpiry, daysLeft, TRACKER_KEEP_DAYS } from "./runtime/tracker-cloud";
 
 type Student = { serial: string; name: string; father: string; cls: string; section: string; done: boolean; uploaded: boolean; photo?: string };
@@ -43,6 +44,8 @@ export function StudentPhotoTrackerTool() {
   const [clsSel, setClsSel] = useState("all"); const [secSel, setSecSel] = useState("all");
   const [sel, setSel] = useState<number | null>(null); const [pending, setPending] = useState("");
   const [msg, setMsg] = useState(""); const [cloudMsg, setCloudMsg] = useState(""); const [signedIn, setSignedIn] = useState(false); const [busy, setBusy] = useState(false);
+  const [syncState, setSyncState] = useState<"out"|"syncing"|"synced"|"error">("out"); const [showAuth, setShowAuth] = useState(false);
+  const needSignIn = () => { setSyncState("out"); setCloudMsg("⚠ Sign in first — tracker work must save on the internet in your account, not only in this browser."); setShowAuth(true); };
   useEffect(() => { const sync = () => { try { setSignedIn(!!getGoogleSession()?.access_token); } catch { setSignedIn(false); } }; sync(); window.addEventListener("educafe-auth", sync); window.addEventListener("focus", sync); const iv = setInterval(sync, 1500); return () => { window.removeEventListener("educafe-auth", sync); window.removeEventListener("focus", sync); clearInterval(iv); }; }, []);
   const [webcam, setWebcam] = useState(false);
   const [isPhone, setIsPhone] = useState(false);
@@ -58,21 +61,28 @@ export function StudentPhotoTrackerTool() {
   // (covers work done before signing in on that device).
   const syncAll = async () => { if (syncingRef.current) return; syncingRef.current = true;
     try { let local = await dbAll(); setSessions(local);
-      if (!getGoogleSession()?.access_token) return;
+      if (!getGoogleSession()?.access_token) { setSyncState("out"); return; }
+      setSyncState("syncing");
       const cloud = await fetchTrackerCloudSessions() as Session[];
       for (const cs of cloud) { const ls = local.find(x => x.id === cs.id); if (!ls) await dbPut(normSession(cs)); else if (cs.updated > ls.updated) { const merged = normSession(cs); merged.students = merged.students.map((st, i) => ls.students[i]?.done && ls.students[i]?.photo && !st.photo ? { ...st, done: true, photo: ls.students[i].photo } : st); await dbPut(merged); } }
       local = await dbAll(); setSessions(local);
       setCur(prev => prev ? (local.find(x => x.id === prev.id) || prev) : prev);
       let pushed = 0;
       for (const ls of local) { const cs = cloud.find(x => x.id === ls.id); if (!cs || ls.updated > cs.updated) { if (await syncTrackerSession(ls as never, dataUrlBlob)) pushed++; } }
-      if (cloud.length || pushed) setCloudMsg(`☁ Account sync done: ${cloud.length} list(s) loaded${pushed ? `, ${pushed} list(s) saved to your account` : ""}. Continue on any phone or computer with the same sign-in.`);
-    } catch { /* device copy stays safe; next focus/sign-in retries */ } finally { syncingRef.current = false; } };
+      setSyncState("synced"); if (cloud.length || pushed) setCloudMsg(`☁ Account sync done: ${cloud.length} list(s) loaded${pushed ? `, ${pushed} list(s) saved to your account` : ""}. Continue on any phone or computer with the same sign-in.`);
+    } catch { setSyncState(getGoogleSession()?.access_token ? "error" : "out"); } finally { syncingRef.current = false; } };
   useEffect(() => { void syncAll();
     const again = () => { void syncAll(); };
     window.addEventListener("educafe-auth", again); window.addEventListener("focus", again);
     return () => { window.removeEventListener("educafe-auth", again); window.removeEventListener("focus", again); }; }, []);
   const save = async (s: Session) => { s.updated = Date.now(); if (!s.expires) s.expires = Date.now() + TRACKER_KEEP_DAYS * 86400000; await dbPut(s); const all = await dbAll(); setSessions(all); setCur({ ...(all.find(x => x.id === s.id) || s) });
-    if (getGoogleSession()?.access_token) { void syncTrackerSession(s as never, dataUrlBlob).then(ok => { const dl = daysLeft(s); const exp = new Date(trackerExpiry(s)).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); setCloudMsg(ok ? `☁ Saved to your account. Auto-delete: ${exp} (${dl} day${dl === 1 ? "" : "s"} left).${dl <= 7 ? " ⚠ Download Renamed Photos ZIP soon — account copy will be deleted." : " Download ZIP anytime."}` : "☁ Account save did not finish — device copy is safe. Check internet and save again."); }).catch(() => setCloudMsg("☁ Account save did not finish — device copy is safe.")); } };
+    if (!getGoogleSession()?.access_token) { setSyncState("out"); setCloudMsg("⚠ NOT saved on the internet — sign in now so this work syncs to your account. This browser copy is only a temporary cache."); return false; }
+    setSyncState("syncing"); setCloudMsg("☁ Saving to your account on the internet…");
+    try { const ok = await syncTrackerSession(s as never, dataUrlBlob); const dl = daysLeft(s); const exp = new Date(trackerExpiry(s)).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      setSyncState(ok ? "synced" : "error");
+      setCloudMsg(ok ? `☁ Saved on the internet in your account. Auto-delete: ${exp} (${dl} day${dl === 1 ? "" : "s"} left).${dl <= 7 ? " ⚠ Download Renamed Photos ZIP soon." : " Open on any phone/computer with the same sign-in."}` : "⚠ Internet save did not finish — check connection and tap Retry Sync. Do not clear this browser yet.");
+      return ok;
+    } catch { setSyncState("error"); setCloudMsg("⚠ Internet save did not finish — check connection and tap Retry Sync."); return false; } };
   // Class / Section selectors built from the Excel data itself.
   const norm = (v: string) => (v || "").trim();
   const keyOf = (v: string) => norm(v).toLowerCase() || "__none";
@@ -91,7 +101,7 @@ export function StudentPhotoTrackerTool() {
   const openSession = (s: Session) => { setClsSel("all"); setSecSel("all"); setFilter("all"); setQ(""); setSel(null); setCur(s); };
 
   async function template() { await sheetDownload([{ "Serial Number": "1", "Student Name": "Example Student", "Father's Name": "Example Father", Class: "10", Section: "A" }, { "Serial Number": "2", "Student Name": "", "Father's Name": "", Class: "", Section: "" }], "Student-Photo-Template.xlsx"); }
-  async function uploadList(f: File) {
+  async function uploadList(f: File) { if (!getGoogleSession()?.access_token) { needSignIn(); return; }
     const XLSX = await import("xlsx"); const wb = XLSX.read(await f.arrayBuffer()); const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[wb.SheetNames[0]], { defval: "" });
     const pick = (r: Record<string, unknown>, keys: string[], idx: number) => { for (const x of keys) { const k = Object.keys(r).find(k => k.toLowerCase().includes(x)); if (k) return String(r[k] ?? "").trim(); } return String(Object.values(r)[idx] ?? "").trim(); };
     const students = rows.map((r, i) => ({ serial: pick(r, ["serial"], 0) || String(i + 1), name: pick(r, ["student name", "student", "name"], 1), father: pick(r, ["father"], -1), cls: pick(r, ["class"], 3), section: pick(r, ["section", "sec"], 4), done: false, uploaded: false })).filter(s => s.name);
@@ -103,9 +113,9 @@ export function StudentPhotoTrackerTool() {
   function fileToUrl(f: File): Promise<string> { return new Promise((res, rej) => { if (f.size > 25 * 1024 * 1024) return rej(new Error(`${f.name} is too large (over 25 MB).`)); const img = new Image(); const url = URL.createObjectURL(f); const fail = () => { URL.revokeObjectURL(url); rej(new Error(`${f.name} could not be opened. Use JPG/PNG photo (HEIC: convert to JPG first).`)); }; img.onerror = fail; img.onload = () => { try { if (!img.width || !img.height) return fail(); const c = document.createElement("canvas"); const scale = Math.min(1, 1200 / Math.max(img.width, img.height)); c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale)); const ctx = c.getContext("2d"); if (!ctx) return fail(); ctx.drawImage(img, 0, 0, c.width, c.height); const out = c.toDataURL("image/jpeg", 0.88); URL.revokeObjectURL(url); if (!out.startsWith("data:image/jpeg")) return rej(new Error(`${f.name} could not be saved as JPG.`)); res(out); } catch { fail(); } }; img.src = url; }); }
   async function onPhoto(f?: File) { if (!f) return; setBusy(true); setMsg(`Loading photo ${f.name}…`); try { const url = await fileToUrl(f); setPending(url); setTimeout(() => previewRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80); setMsg("Photo ready — check preview, then Approve / Save."); } catch (e) { setPending(""); setMsg(e instanceof Error ? e.message : "Photo could not be opened. Use JPG/PNG."); } finally { setBusy(false); } }
   async function onBulk(files: FileList | File[]) { if (!cur) return; const all = [...files]; const imgs = all.filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(f.name)); if (!imgs.length) { setMsg("No photos found — choose JPG/PNG image files."); return; } setBusy(true); setMsg(`Loading ${imgs.length} photo(s)…`); const missing = cur.students.map((st, i) => st.done || !inScope(st) ? -1 : i).filter(i => i >= 0); const settled = await Promise.allSettled(imgs.map(async f => ({ url: await fileToUrl(f), name: f.name }))); const items = settled.flatMap((r, k) => r.status === "fulfilled" ? [{ ...r.value, assign: missing[k] ?? sel ?? 0 }] : []); const failed = settled.filter(r => r.status === "rejected").length; if (items.length) setBulk(b => [...b, ...items]); setMsg(items.length ? `${items.length} photo(s) ready below — check each student, then Approve All.${failed ? ` ${failed} photo(s) could not open (use JPG/PNG).` : ""}` : "Photos could not open — use JPG/PNG photos."); setBusy(false); }
-  async function approveBulk() { if (!cur || !bulk.length || busy) return; setBusy(true); try { let students = [...cur.students]; for (const b of bulk) { const cropped = await cropPhoto(b.url); students = students.map((st, i) => i === b.assign ? { ...st, done: true, photo: cropped } : st); } await save({ ...cur, students }); setBulk([]); setMsg(`${bulk.length} photo(s) approved, Done and saved on this device.`); } catch { setMsg("Approve did not finish — photos are still below, tap Approve All again."); } finally { setBusy(false); } }
+  async function approveBulk() { if (!getGoogleSession()?.access_token) { needSignIn(); return; } if (!cur || !bulk.length || busy) return; setBusy(true); try { let students = [...cur.students]; for (const b of bulk) { const cropped = await cropPhoto(b.url); students = students.map((st, i) => i === b.assign ? { ...st, done: true, photo: cropped } : st); } await save({ ...cur, students }); setBulk([]); setMsg(`${bulk.length} photo(s) approved, Done and saved on this device.`); } catch { setMsg("Approve did not finish — photos are still below, tap Approve All again."); } finally { setBusy(false); } }
   async function cropPhoto(u: string): Promise<string> { return u; } // Original photo saved as-is; Sir crops later.
-  async function approve() { if (!cur || sel === null || !pending || busy) return; setBusy(true); try { const cropped = await cropPhoto(pending); const s = { ...cur, students: cur.students.map((st, i) => i === sel ? { ...st, done: true, photo: cropped } : st) }; await save(s); setPending(""); setMsg(`✓ Saved renamed copy: ${fileName(s.students[sel], s.students)} — Done. Download all renamed photos anytime with Renamed Photos ZIP.`); const next = s.students.findIndex((st, i) => i > sel && !st.done && inScope(st)); setSel(next >= 0 ? next : null); } catch { setMsg("Save did not finish — photo preview is still here, tap Approve / Save again."); } finally { setBusy(false); } }
+  async function approve() { if (!getGoogleSession()?.access_token) { needSignIn(); return; } if (!cur || sel === null || !pending || busy) return; setBusy(true); try { const cropped = await cropPhoto(pending); const s = { ...cur, students: cur.students.map((st, i) => i === sel ? { ...st, done: true, photo: cropped } : st) }; await save(s); setPending(""); setMsg(`✓ Saved renamed copy: ${fileName(s.students[sel], s.students)} — Done. Download all renamed photos anytime with Renamed Photos ZIP.`); const next = s.students.findIndex((st, i) => i > sel && !st.done && inScope(st)); setSel(next >= 0 ? next : null); } catch { setMsg("Save did not finish — photo preview is still here, tap Approve / Save again."); } finally { setBusy(false); } }
   async function startWebcam() { try { streamRef.current = await navigator.mediaDevices.getUserMedia({ video: true }); setWebcam(true); setTimeout(() => { if (videoRef.current) videoRef.current.srcObject = streamRef.current; }, 50); } catch { setMsg("Webcam not available — use Camera or Choose from Gallery."); } }
   function snapWebcam() { const v = videoRef.current; if (!v) return; const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d")!.drawImage(v, 0, 0); setPending(c.toDataURL("image/jpeg", 0.88)); streamRef.current?.getTracks().forEach(t => t.stop()); setWebcam(false); }
   // Camera flow (Sir, 2 Jan 2027): Camera opens the phone's own camera app
@@ -122,13 +132,20 @@ export function StudentPhotoTrackerTool() {
   return (<section className="card" id="student-photo-tracker" style={{ padding: "clamp(16px,4vw,24px)" }}>
     <h2 style={{ margin: "0 0 6px", fontSize: "clamp(22px,5vw,28px)", lineHeight: 1.2, letterSpacing: "-0.01em" }}>🎓 Student Photo Tracker <span className="hi-only" style={{ fontSize: "0.72em", fontWeight: 600, opacity: 0.75 }}>/ छात्र फ़ोटो ट्रैकर</span></h2>
     <p style={{ margin: "0 0 18px", fontSize: 15, lineHeight: 1.55, opacity: 0.82 }}>Excel list → tap 📷 beside student → click photo → Approve. Camera opens your phone camera, so the clicked photo normally stays in your phone gallery too. Tracker separately keeps a renamed <b>Serial_Name.jpg</b> copy — download all renamed photos together as one ZIP and extract anywhere. Absent today? Continue tomorrow.</p>
+    <div role="status" style={{ border: `2.5px solid ${syncState === "synced" ? "var(--good)" : syncState === "syncing" ? "var(--accent)" : "#C0392B"}`, borderRadius: 16, padding: "16px 18px", margin: "0 0 16px", background: "var(--surface2)" }}>
+      <b style={{ fontSize: 19, lineHeight: 1.35 }}>{syncState === "synced" ? "☁ Saved on the internet — synced to your account" : syncState === "syncing" ? "☁ Syncing to your account…" : syncState === "error" ? "⚠ Not synced — internet save pending" : "🔒 Sign in first — work saves on the internet"}</b>
+      <p style={{ margin: "6px 0 0", fontSize: 15, lineHeight: 1.55 }}>{syncState === "synced" ? "Open this tracker on any phone or computer with the same sign-in and Continue your work. This browser keeps only a temporary cache." : syncState === "syncing" ? "Please wait a few seconds — do not close this page." : syncState === "error" ? "Your latest work is not in your account yet. Check internet, then Retry Sync. Do not clear this browser." : "Without sign-in, work stays only in this browser and will NOT appear on your phone or another computer. Sign in before uploading a list or clicking photos."}</p>
+      {syncState === "out" && <button className="btn" style={{ ...btn, marginTop: 12, fontSize: 16 }} onClick={() => setShowAuth(true)}>🔒 Sign in now</button>}
+      {syncState === "error" && <button className="btn" style={{ ...btn, marginTop: 12, fontSize: 16 }} onClick={() => void syncAll()}>↻ Retry Sync</button>}
+    </div>
+    <AuthModal open={showAuth} onClose={() => setShowAuth(false)} />
     {cloudMsg && <p className="msg" role="status" style={{ fontSize: 15, lineHeight: 1.5 }}>{cloudMsg}</p>}
     {msg && <p className="msg" role="status" style={{ fontSize: 15, lineHeight: 1.5 }}>{msg}</p>}
     {!cur && <>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <button className="btn" style={{ ...btn, background: "var(--saffron-deep)", color: "var(--saffron-deep-ink)" }} onClick={template}>⬇ Download Excel Template</button>
-        <label className="btn" style={{ ...btn, display: "inline-flex", alignItems: "center" }}>⬆ Upload Student Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onChange={e => e.target.files?.[0] && uploadList(e.target.files[0])} /></label>
-        <label className="btn ghost" style={{ ...btn, display: "inline-flex", alignItems: "center" }}>Import Backup<input type="file" accept=".json" hidden onChange={async e => { const f = e.target.files?.[0]; if (!f) return; const s = normSession(JSON.parse(await f.text()) as Session); s.id = crypto.randomUUID(); await save(s); }} /></label>
+        <label className="btn" style={{ ...btn, display: "inline-flex", alignItems: "center", opacity: signedIn ? 1 : 0.55 }} onClick={e => { if (!signedIn) { e.preventDefault(); needSignIn(); } }}>⬆ Upload Student Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onChange={e => e.target.files?.[0] && uploadList(e.target.files[0])} /></label>
+        <label className="btn ghost" style={{ ...btn, display: "inline-flex", alignItems: "center", opacity: signedIn ? 1 : 0.55 }} onClick={e => { if (!signedIn) { e.preventDefault(); needSignIn(); } }}>Import Backup<input type="file" accept=".json" hidden onChange={async e => { const f = e.target.files?.[0]; if (!f) return; const s = normSession(JSON.parse(await f.text()) as Session); s.id = crypto.randomUUID(); await save(s); }} /></label>
       </div>
       <p style={{ margin: "12px 0 0", fontSize: 13.5, lineHeight: 1.5, opacity: 0.75 }}>Columns: Serial · Student · Father's Name · Class · Section (optional)</p>
       {sessions.length > 0 && <><h3 style={{ margin: "22px 0 12px", fontSize: 18, lineHeight: 1.3 }}>Saved lists</h3>{sessions.map(s => <div key={s.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 14, padding: 14, marginBottom: 10 }}>
@@ -204,6 +221,6 @@ export function StudentPhotoTrackerTool() {
           </div></div>}
       </div></div>}
     </>}
-    <p style={{ margin: "18px 0 0", fontSize: 13, lineHeight: 1.55, opacity: 0.72 }}>🔒 {signedIn ? `Saved privately to your account for ${TRACKER_KEEP_DAYS} days, then auto-delete — download the ZIP before that.` : `Saved on this device only. Sign in (top of page) to also save privately to your account for ${TRACKER_KEEP_DAYS} days.`}</p>
+    <p style={{ margin: "18px 0 0", fontSize: 13, lineHeight: 1.55, opacity: 0.72 }}>🔒 {signedIn ? `Saved privately to your account for ${TRACKER_KEEP_DAYS} days, then auto-delete — download the ZIP before that.` : `Sign in first — work must save on the internet in your account for ${TRACKER_KEEP_DAYS} days. This browser is only a temporary cache.`}</p>
   </section>);
 }

@@ -43,7 +43,8 @@ export function StudentPhotoTrackerTool() {
   const [webcam, setWebcam] = useState(false);
   const [ratio, setRatio] = useState<"passport" | "square" | "full">("passport");
   const [zoom, setZoom] = useState(1);
-  const camRef = useRef<HTMLInputElement>(null); const galRef = useRef<HTMLInputElement>(null);
+  const camRef = useRef<HTMLInputElement>(null); const galRef = useRef<HTMLInputElement>(null); const bulkRef = useRef<HTMLInputElement>(null);
+  const [bulk, setBulk] = useState<{ url: string; name: string; assign: number }[]>([]); const [drag, setDrag] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null); const streamRef = useRef<MediaStream | null>(null);
   useEffect(() => { dbAll().then(setSessions).catch(() => setMsg("Storage not available in this browser.")); }, []);
   const save = async (s: Session) => { s.updated = Date.now(); setCur({ ...s }); await dbPut(s); setSessions(await dbAll()); };
@@ -56,12 +57,15 @@ export function StudentPhotoTrackerTool() {
     const students = rows.map((r, i) => ({ serial: pick(r, ["serial"], 0) || String(i + 1), name: pick(r, ["student name", "student", "name"], 1), father: pick(r, ["father"], -1), cls: pick(r, ["class"], 3), section: pick(r, ["section", "sec"], 4), done: false, uploaded: false })).filter(s => s.name);
     if (!students.length) { setMsg("No students found. Use the template: Serial Number, Student Name, Father's Name, Class, Section."); return; }
     const name = `${students[0].cls ? "Class " + students[0].cls : "Students"}${students[0].section ? " " + students[0].section : ""} — ${new Date().toLocaleDateString("en-IN")}`;
-    const s: Session = { id: crypto.randomUUID(), name, created: Date.now(), updated: Date.now(), autoDownload: true, students };
+    const s: Session = { id: crypto.randomUUID(), name, created: Date.now(), updated: Date.now(), autoDownload: false, students };
     await save(s); setMsg(`${students.length} students loaded and saved on this device. Absent students stay Missing — reopen any day and Continue.`);
   }
-  function onPhoto(f?: File) { if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); const scale = Math.min(1, 1200 / Math.max(img.width, img.height)); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale); c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height); setPending(c.toDataURL("image/jpeg", 0.88)); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); }
+  function fileToUrl(f: File): Promise<string> { return new Promise(res => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); const scale = Math.min(1, 1200 / Math.max(img.width, img.height)); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale); c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.88)); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); }); }
+  async function onPhoto(f?: File) { if (f) setPending(await fileToUrl(f)); }
+  async function onBulk(files: FileList | File[]) { if (!cur) return; const imgs = [...files].filter(f => f.type.startsWith("image/")); if (!imgs.length) { setMsg("No photos found — choose image files."); return; } const missing = cur.students.map((st, i) => st.done ? -1 : i).filter(i => i >= 0); const items = await Promise.all(imgs.map(async (f, k) => ({ url: await fileToUrl(f), name: f.name, assign: missing[k] ?? sel ?? 0 }))); setBulk(b => [...b, ...items]); setMsg(`${items.length} photo(s) ready below — check each student, then Approve All.`); }
+  async function approveBulk() { if (!cur || !bulk.length) return; let students = [...cur.students]; const saved: { name: string; url: string }[] = []; for (const b of bulk) { const cropped = await cropPhoto(b.url); students = students.map((st, i) => i === b.assign ? { ...st, done: true, photo: cropped } : st); saved.push({ name: fileName(students[b.assign], students), url: cropped }); } const s2 = { ...cur, students }; await save(s2); setBulk([]); setMsg(`${saved.length} photo(s) approved and saved with renamed files.`); }
   function cropPhoto(u: string): Promise<string> { return new Promise(res => { if (ratio === "full" && zoom === 1) return res(u); const img = new Image(); img.onload = () => { const target = ratio === "passport" ? 35 / 45 : 1; let w = img.width / zoom, h = w / target; if (h > img.height / zoom) { h = img.height / zoom; w = h * target; } const c = document.createElement("canvas"); c.width = 700; c.height = Math.round(700 / target); c.getContext("2d")!.drawImage(img, (img.width - w) / 2, Math.max(0, img.height * 0.02), w, h, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.9)); }; img.src = u; }); }
-  async function approve() { if (!cur || sel === null || !pending) return; const cropped = await cropPhoto(pending); const s = { ...cur, students: cur.students.map((st, i) => i === sel ? { ...st, done: true, photo: cropped } : st) }; await save(s); if (s.autoDownload) download(dataUrlBlob(cropped), fileName(s.students[sel], s.students)); setPending(""); setMsg(`Saved: ${fileName(s.students[sel], s.students)} — Photo Done.`); const next = s.students.findIndex((st, i) => i > sel && !st.done); setSel(next >= 0 ? next : null); }
+  async function approve() { if (!cur || sel === null || !pending) return; const cropped = await cropPhoto(pending); const s = { ...cur, students: cur.students.map((st, i) => i === sel ? { ...st, done: true, photo: cropped } : st) }; await save(s); setPending(""); setMsg(`Saved: ${fileName(s.students[sel], s.students)} — Photo Done.`); const next = s.students.findIndex((st, i) => i > sel && !st.done); setSel(next >= 0 ? next : null); }
   async function startWebcam() { try { streamRef.current = await navigator.mediaDevices.getUserMedia({ video: true }); setWebcam(true); setTimeout(() => { if (videoRef.current) videoRef.current.srcObject = streamRef.current; }, 50); } catch { setMsg("Webcam not available — use Camera or Choose from Gallery."); } }
   function snapWebcam() { const v = videoRef.current; if (!v) return; const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d")!.drawImage(v, 0, 0); setPending(c.toDataURL("image/jpeg", 0.88)); streamRef.current?.getTracks().forEach(t => t.stop()); setWebcam(false); }
   const rows = (list: Student[]) => list.map(st => ({ "Serial Number": st.serial, "Student Name": st.name, "Father's Name": st.father || "", Class: st.cls, Section: st.section, "Photo Done": st.done ? "Yes" : "Missing", "CBSE Uploaded": st.uploaded ? "Yes" : "No", "File Name": st.done ? fileName(st, cur?.students) : "" }));
@@ -88,7 +92,7 @@ export function StudentPhotoTrackerTool() {
       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}><h3 style={{ margin: 0 }}>{cur.name}</h3><button className="btn ghost" style={btn} onClick={() => { setCur(null); setSel(null); }}>← All saved lists</button></div>
       <p style={{ fontSize: 20, fontWeight: 800 }}>{done}/{total} done · {total - done} missing</p>
       <div style={{ height: 14, background: "var(--surface2)", borderRadius: 99, overflow: "hidden" }}><div style={{ height: "100%", width: `${total ? done * 100 / total : 0}%`, background: "var(--good)" }} /></div>
-      <label style={{ display: "flex", gap: 10, alignItems: "center", margin: "14px 0", fontSize: 16 }}><input type="checkbox" checked={cur.autoDownload} onChange={e => save({ ...cur, autoDownload: e.target.checked })} /> Auto-download renamed photo to Downloads</label>
+      <p style={{ margin: "14px 0", fontSize: 15 }}><small>Photos save inside this tracker only — nothing downloads automatically. Use Renamed Photos ZIP / Tracker Excel below when you want files on this computer.</small></p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
         <button className="btn" style={btn} onClick={async () => download(await makeZip(cur.students.filter(s => s.done && s.photo).map(s => ({ name: fileName(s, cur.students), blob: dataUrlBlob(s.photo!) }))), "Student-Photos-Renamed.zip")}>⬇ Renamed Photos ZIP</button>
         <button className="btn ghost" style={btn} onClick={() => sheetDownload(rows(cur.students), "Photo-Tracker.xlsx")}>Tracker Excel</button>
@@ -97,6 +101,20 @@ export function StudentPhotoTrackerTool() {
       </div>
       <input aria-label="Search student" placeholder="Search name, father name, serial, class…" value={q} onChange={e => setQ(e.target.value)} style={{ width: "100%", minHeight: 52, fontSize: 16, padding: "12px 14px", borderRadius: 14, marginBottom: 10 }} />
       <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>{(["all", "missing", "done"] as const).map(f => <button key={f} className={`chip ${filter === f ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 18px", fontSize: 16 }} onClick={() => setFilter(f)}>{f === "all" ? "All" : f === "missing" ? "🔴 Missing" : "✅ Done"}</button>)}</div>
+      <div onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={e => { e.preventDefault(); setDrag(false); void onBulk(e.dataTransfer.files); }} style={{ border: `2px dashed ${drag ? "var(--accent)" : "var(--line)"}`, borderRadius: 16, padding: 16, marginBottom: 14, textAlign: "center", background: drag ? "var(--surface2)" : undefined }}>
+        <b style={{ fontSize: 17 }}>📁 Bulk upload photos from computer / gallery</b><p style={{ margin: "6px 0 10px" }}><small>Drag &amp; drop many photos here, or choose them together. Each photo gets a student — check, then Approve All. No scrolling student by student.</small></p>
+        <input ref={bulkRef} type="file" accept="image/*" multiple hidden onChange={e => e.target.files && onBulk(e.target.files)} />
+        <button className="btn" style={btn} onClick={() => bulkRef.current?.click()}>🖼 Choose Multiple Photos</button>
+        {bulk.length > 0 && <><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 12, marginTop: 14, textAlign: "left" }}>{bulk.map((b, k) => <div key={k} style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 10 }}>
+          <img src={b.url} alt={b.name} style={{ width: "100%", height: 120, objectFit: "cover", objectPosition: "center top", borderRadius: 10 }} />
+          <small style={{ display: "block", overflowWrap: "anywhere", margin: "6px 0" }}>{b.name}</small>
+          <select aria-label="Assign student" value={b.assign} onChange={e => setBulk(bulk.map((x, j) => j === k ? { ...x, assign: Number(e.target.value) } : x))} style={{ width: "100%", minHeight: 48, fontSize: 15, borderRadius: 10 }}>
+            {cur.students.map((st, i) => <option key={i} value={i}>{st.serial}. {st.name}{st.father ? ` (${st.father})` : ""}{st.done ? " — Done" : ""}</option>)}
+          </select>
+          <button className="btn ghost" style={{ ...btn, width: "100%", marginTop: 8, minHeight: 48 }} onClick={() => setBulk(bulk.filter((_, j) => j !== k))}>Remove</button>
+        </div>)}</div>
+        <button className="btn" style={{ ...btn, marginTop: 14, background: "var(--good)", color: "var(--good-ink)" }} onClick={approveBulk}>✅ Approve All ({bulk.length})</button></>}
+      </div>
       {cur.students.map((st, i) => ({ st, i })).filter(({ st }) => (filter === "all" || (filter === "done") === st.done) && `${st.serial} ${st.name} ${st.father || ""} ${st.cls} ${st.section}`.toLowerCase().includes(q.toLowerCase())).map(({ st, i }) =>
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 16, padding: 12, marginBottom: 10, background: sel === i ? "var(--surface2)" : undefined }}>
           {st.photo ? <img src={st.photo} alt="" width={56} height={56} style={{ objectFit: "cover", borderRadius: 12 }} /> : <span style={{ fontSize: 34 }}>{st.done ? "✅" : "🔴"}</span>}
@@ -105,8 +123,16 @@ export function StudentPhotoTrackerTool() {
           <label style={{ fontSize: 14, flex: "none" }}><input type="checkbox" checked={st.uploaded} onChange={e => save({ ...cur, students: cur.students.map((x, j) => j === i ? { ...x, uploaded: e.target.checked } : x) })} /> CBSE Uploaded</label>
           <button aria-label={`Photo for ${st.name}`} className="btn" style={{ ...btn, minWidth: 62, fontSize: 24 }} onClick={() => { setSel(i); setPending(""); }}>📷</button>
         </div>)}
-      {sel !== null && cur.students[sel] && <div style={{ border: "2px solid var(--accent)", borderRadius: 18, padding: 16, marginTop: 16 }}>
+      {sel !== null && cur.students[sel] && <div role="dialog" aria-modal="true" aria-label={`Photo for ${cur.students[sel].name}`} onClick={() => { setSel(null); setPending(""); }} style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+      <div onClick={e => e.stopPropagation()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) void onPhoto(f); }} style={{ background: "var(--surface)", color: "inherit", border: "2px solid var(--accent)", borderRadius: 18, padding: 16, width: "min(560px,100%)", maxHeight: "92dvh", overflowY: "auto", boxShadow: "0 18px 50px rgba(0,0,0,.35)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 10 }}>
         <h3 style={{ marginTop: 0 }}>{cur.students[sel].serial}. {cur.students[sel].name}</h3>
+        <button aria-label="Close" className="btn ghost" style={{ ...btn, minWidth: 52 }} onClick={() => { setSel(null); setPending(""); }}>✕</button></div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+          <button className="btn ghost" style={btn} disabled={sel <= 0} onClick={() => { setSel(sel - 1); setPending(""); }}>⬅ Previous</button>
+          <button className="btn ghost" style={btn} disabled={sel >= cur.students.length - 1} onClick={() => { setSel(sel + 1); setPending(""); }}>Next ➡</button>
+          <button className="btn ghost" style={btn} onClick={() => { const n = cur.students.findIndex((st, i) => i > sel && !st.done); if (n >= 0) { setSel(n); setPending(""); } else setMsg("No more missing students after this one."); }}>Next Missing</button>
+        </div>
         <p style={{ marginTop: -8 }}><small>{cur.students[sel].father ? `Father's Name: ${cur.students[sel].father}` : "Father's Name: —"}{cur.students[sel].cls ? ` · Class ${cur.students[sel].cls}` : ""}{cur.students[sel].section ? `-${cur.students[sel].section}` : ""}</small></p>
         <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={e => onPhoto(e.target.files?.[0])} />
         <input ref={galRef} type="file" accept="image/*" hidden onChange={e => onPhoto(e.target.files?.[0])} />
@@ -124,7 +150,7 @@ export function StudentPhotoTrackerTool() {
             {pending && <button className="btn" style={{ ...btn, background: "var(--good)", color: "var(--good-ink)" }} onClick={approve}>✅ Approve / Save</button>}
             {cur.students[sel].done && <button className="btn ghost" style={btn} onClick={async () => { if (confirm("Remove this photo? Student will become Missing.")) await save({ ...cur, students: cur.students.map((x, j) => j === sel ? { ...x, done: false, photo: undefined } : x) }); }}>Remove Photo</button>}
           </div></div>}
-      </div>}
+      </div></div>}
     </>}
     <p><small>🔒 Photos stay in this browser on this device — nothing is uploaded to a server. Clearing browser data can delete saved lists, so keep the ZIP / Backup safe.</small></p>
   </section>);

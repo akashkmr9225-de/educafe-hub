@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+
 import { SampleImagioPage } from "@/components/sites/educafehub/sample/SampleImagioPage";
 import "./sample-imagio/sample-imagio.css";
 
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <>
+    < >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -61,6 +62,9 @@ export default function Home() {
         }}
       />
       <SampleImagioPage live />
+
+      {/* Top scroll vanish bar */}
+      
     </>
   );
 }

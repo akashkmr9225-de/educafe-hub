@@ -99,7 +99,7 @@ export const SAMPLE_COPY = {
     {
       id: "tools15",
       span: "wide",
-      title: { en: "15 in-browser tools", hi: "15 इन-ब्राउज़र टूल" },
+      title: { en: "16 in-browser tools", hi: "15 इन-ब्राउज़र टूल" },
       desc: {
         en: "Photos, signatures, Aadhaar scans, PDFs, receipts, and marks calculators together in one calm directory.",
         hi: "फ़ोटो, हस्ताक्षर, आधार स्कैन, PDF, रसीद और अंक कैलकुलेटर एक साफ़ सूची में।",

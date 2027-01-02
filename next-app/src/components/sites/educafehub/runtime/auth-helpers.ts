@@ -24,7 +24,10 @@ export function getAuthState(): AuthState {
   // session under this key — the header must read it too, otherwise it
   // keeps showing "Sign in" after a successful login.
   if (typeof window === "undefined") return { profile: null };
-  for (const store of [window.localStorage, window.sessionStorage]) {
+  const stores: Storage[] = [];
+  try { stores.push(window.localStorage); } catch {}
+  try { stores.push(window.sessionStorage); } catch {}
+  for (const store of stores) {
     try {
       const raw = store.getItem("educafe_google_session");
       if (!raw) continue;

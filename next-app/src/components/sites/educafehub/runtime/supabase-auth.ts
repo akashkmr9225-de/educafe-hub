@@ -7,8 +7,9 @@ const SUPABASE_ANON_KEY=(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY??"").trim()||
 export interface GoogleSession{id?:string;name:string;email:string;avatar?:string;provider:"google"|"email";access_token?:string;refresh_token?:string;expires_at?:number;login_at?:number}
 const SESSION_KEY="educafe_google_session";
 export function isGoogleAuthConfigured(){return Boolean(SUPABASE_URL&&SUPABASE_ANON_KEY)}
-export function getGoogleSession():GoogleSession|null{for(const st of [window.localStorage,window.sessionStorage]){try{const r=st.getItem(SESSION_KEY);if(r){const p=JSON.parse(r);if(p&&p.email)return p}}catch{}}return null}
-export function clearGoogleSession(){for(const st of [window.localStorage,window.sessionStorage]){try{st.removeItem(SESSION_KEY)}catch{}}try{window.dispatchEvent(new Event("educafe-auth"))}catch{}}
+function safeStores():Storage[]{const out:Storage[]=[];try{out.push(window.localStorage)}catch{}try{out.push(window.sessionStorage)}catch{}return out}
+export function getGoogleSession():GoogleSession|null{for(const st of safeStores()){try{const r=st.getItem(SESSION_KEY);if(r){const p=JSON.parse(r);if(p&&p.email)return{...p,name:p.name||String(p.email).split("@")[0]}}}catch{}}return null}
+export function clearGoogleSession(){for(const st of safeStores()){try{st.removeItem(SESSION_KEY)}catch{}}try{window.dispatchEvent(new Event("educafe-auth"))}catch{}}
 // Phone-safe save: some phone browsers/PWA shells block localStorage; fall back
 // to sessionStorage (survives the Google redirect in the same tab) instead of
 // throwing after a successful login. Fresh login clears the toast flag so the

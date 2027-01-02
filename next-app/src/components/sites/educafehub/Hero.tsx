@@ -4,7 +4,7 @@ import { Wordmark } from "./Brand";
 import { useState, useEffect, useSyncExternalStore, createContext, useContext, Fragment } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { AuthModal } from "./AuthModal";
-import { watchAuthState } from "./runtime/auth-helpers";
+import { getAuthState, watchAuthState } from "./runtime/auth-helpers";
 import { getGoogleSession } from "./runtime/supabase-auth";
 import { getLang, onLangChange } from "./runtime/state";
 import { TOOLS } from "@/data/tool-registry";
@@ -59,16 +59,24 @@ export function LanguageBar() {
   const auth = useAuth();
   const prefersReduced = useHydratedReducedMotion();
   const activeLang = useSyncExternalStore(onLangChange, getLang, () => "en" as const);
-  const [who, setWho] = useState(""); const [avatar, setAvatar] = useState("");
-  useEffect(
-    () =>
-      watchAuthState((s) => {
-        const g = getGoogleSession();
-        setWho(g?.name || (s.profile ? s.profile.name : ""));
-        setAvatar(g?.avatar || "");
-      }),
-    [],
-  );
+  const [who, setWho] = useState(() => { try { return getGoogleSession()?.name || getAuthState().profile?.name || ""; } catch { return ""; } }); const [avatar, setAvatar] = useState(() => { try { return getGoogleSession()?.avatar || ""; } catch { return ""; } });
+  useEffect(() => {
+    const sync = (s?: { profile: { name: string } | null }) => {
+      let g: ReturnType<typeof getGoogleSession> = null;
+      try { g = getGoogleSession(); } catch {}
+      setWho(g?.name || s?.profile?.name || getAuthState().profile?.name || "");
+      setAvatar(g?.avatar || "");
+    };
+    sync();
+    const off = watchAuthState(sync);
+    const onA = () => sync();
+    window.addEventListener("educafe-auth", onA);
+    window.addEventListener("focus", onA);
+    window.addEventListener("pageshow", onA);
+    document.addEventListener("visibilitychange", onA);
+    const iv = setInterval(sync, 1500);
+    return () => { off(); window.removeEventListener("educafe-auth", onA); window.removeEventListener("focus", onA); window.removeEventListener("pageshow", onA); document.removeEventListener("visibilitychange", onA); clearInterval(iv); };
+  }, []);
   // Compact profile pill: first name only (full name stays in the profile menu),
   // so language + profile fit one neat row on a phone, profile right-aligned.
   const firstName = who.trim().split(/\s+/)[0] || "";

@@ -39,7 +39,7 @@ import { TOOLS } from "@/data/tool-registry";
 import { searchToolsByIntent } from "@/data/tool-search";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
 import { AuthProvider, useAuth } from "@/components/sites/educafehub/Hero";
-import { watchAuthState } from "@/components/sites/educafehub/runtime/auth-helpers";
+import { getAuthState, watchAuthState } from "@/components/sites/educafehub/runtime/auth-helpers";
 import { getGoogleSession } from "@/components/sites/educafehub/runtime/supabase-auth";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import {
@@ -548,8 +548,8 @@ function ThemeSwitcher({ activeLang }: { activeLang: "en" | "hi" }) {
 
 function TopSignInBox({ activeLang }: { activeLang: "en" | "hi" }) {
   const auth = useAuth();
-  const [who, setWho] = useState(""); const [avatar, setAvatar] = useState(""); const [toast, setToast] = useState("");
-  useEffect(() => { const sync=(st?:any)=>{const g=getGoogleSession(); const name=g?.name||st?.profile?.name||""; setWho(name); setAvatar(g?.avatar||""); if(name&&(g as any)?.login_at&&Date.now()-(g as any).login_at<600000&&sessionStorage.getItem("educafe-login-toast")!==String((g as any).login_at)){sessionStorage.setItem("educafe-login-toast",String((g as any).login_at)); setToast(`Login successful — Welcome, ${name.split(/\s+/)[0]}!`); setTimeout(()=>setToast(""),6000)}}; sync(); try{const ae=sessionStorage.getItem("educafe_auth_error"); if(ae){sessionStorage.removeItem("educafe_auth_error"); setToast(ae); setTimeout(()=>setToast(""),8000)}}catch{} const off=watchAuthState(sync); const onA=()=>sync(); window.addEventListener("educafe-auth",onA); const iv=setInterval(sync,1500); return ()=>{off(); window.removeEventListener("educafe-auth",onA); clearInterval(iv)} }, []);
+  const [who, setWho] = useState(() => { try { return getGoogleSession()?.name || getAuthState().profile?.name || ""; } catch { return ""; } }); const [avatar, setAvatar] = useState(() => { try { return getGoogleSession()?.avatar || ""; } catch { return ""; } }); const [toast, setToast] = useState("");
+  useEffect(() => { const sync=(st?:any)=>{let g:any=null; try{g=getGoogleSession()}catch{} const name=g?.name||st?.profile?.name||getAuthState().profile?.name||""; setWho(name); setAvatar(g?.avatar||""); if(name&&(g as any)?.login_at&&Date.now()-(g as any).login_at<600000&&sessionStorage.getItem("educafe-login-toast")!==String((g as any).login_at)){sessionStorage.setItem("educafe-login-toast",String((g as any).login_at)); setToast(`Login successful — Welcome, ${name.split(/\s+/)[0]}!`); setTimeout(()=>setToast(""),6000)}}; sync(); try{const ae=sessionStorage.getItem("educafe_auth_error"); if(ae){sessionStorage.removeItem("educafe_auth_error"); setToast(ae); setTimeout(()=>setToast(""),8000)}}catch{} const off=watchAuthState(sync); const onA=()=>sync(); window.addEventListener("educafe-auth",onA); window.addEventListener("focus",onA); window.addEventListener("pageshow",onA); document.addEventListener("visibilitychange",onA); const iv=setInterval(sync,1500); return ()=>{off(); window.removeEventListener("educafe-auth",onA); window.removeEventListener("focus",onA); window.removeEventListener("pageshow",onA); document.removeEventListener("visibilitychange",onA); clearInterval(iv)} }, []);
   const firstName = who.trim().split(/\s+/)[0] || "";
   return (<>
     {toast?<div role="status" aria-live="polite" style={{position:"fixed",top:76,right:16,zIndex:10000,background:"var(--im-teal,#0B4F4A)",color:"var(--im-btn-ink,#FFFDF8)",padding:"14px 18px",borderRadius:14,fontWeight:800,boxShadow:"var(--im-shadow-lift,0 12px 32px rgba(11,79,74,.35))",maxWidth:"min(90vw,380px)",lineHeight:1.4}}>✓ {toast}</div>:null}

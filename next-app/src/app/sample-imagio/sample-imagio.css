@@ -2806,3 +2806,7 @@ html[data-theme="charcoal-gold"] .im-page .home-heart-btn.is-saved {
 }
 @media (max-width:767px) and (orientation:landscape){.im-page{padding-top:142px}}
 @media (max-width:359px){.im-nav .im-lang-btn{min-width:33px;padding:6px 5px;font-size:12px}.im-nav-search{padding-left:10px}.im-nav-brand-name{font-size:17px}}
+
+/* SEAMLESS-MERGED-BAR: no straight divider lines, one blended pill all themes/systems */
+.im-nav .im-lang-grp,.im-nav .im-theme-btn,.im-nav .im-theme-wrap{border-left:0!important;box-shadow:none!important}
+.im-nav-search,.im-nav-right,.im-nav .im-lang-grp,.im-nav .im-theme-wrap{background:var(--im-surface)!important}

@@ -548,17 +548,18 @@ function ThemeSwitcher({ activeLang }: { activeLang: "en" | "hi" }) {
 
 function TopSignInBox({ activeLang }: { activeLang: "en" | "hi" }) {
   const auth = useAuth();
-  const [who, setWho] = useState(""); const [avatar, setAvatar] = useState("");
-  useEffect(() => watchAuthState((st) => { setWho(st.profile ? st.profile.name : ""); setAvatar(getGoogleSession()?.avatar || ""); const onA=()=>setAvatar(getGoogleSession()?.avatar||""); window.addEventListener("educafe-auth",onA); }), []);
+  const [who, setWho] = useState(""); const [avatar, setAvatar] = useState(""); const [toast, setToast] = useState("");
+  useEffect(() => { const sync=(st?:any)=>{const g=getGoogleSession(); const name=g?.name||st?.profile?.name||""; setWho(name); setAvatar(g?.avatar||""); if(name&&(g as any)?.login_at&&Date.now()-(g as any).login_at<600000&&!sessionStorage.getItem("educafe-login-toast")){sessionStorage.setItem("educafe-login-toast","1"); setToast(`Login successful — Welcome, ${name.split(/\s+/)[0]}!`); setTimeout(()=>setToast(""),6000)}}; sync(); const off=watchAuthState(sync); const onA=()=>sync(); window.addEventListener("educafe-auth",onA); const iv=setInterval(sync,1500); return ()=>{off(); window.removeEventListener("educafe-auth",onA); clearInterval(iv)} }, []);
   const firstName = who.trim().split(/\s+/)[0] || "";
-  return (
+  return (<>
+    {toast?<div role="status" aria-live="polite" style={{position:"fixed",top:76,right:16,zIndex:10000,background:"#0B4F4A",color:"#FFFDF8",padding:"14px 18px",borderRadius:14,fontWeight:800,boxShadow:"0 12px 32px rgba(11,79,74,.35)",maxWidth:"90vw"}}>✓ {toast}</div>:null}
     <button type="button" data-signin-topright="box" aria-haspopup="dialog"
       aria-label={who ? `Profile: ${who}` : "Sign in"} title={who || undefined}
       onClick={() => auth?.openAuth()}
       style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, padding: "9px 16px", borderRadius: 999, border: "1.5px solid var(--teal,#0F766E)", background: "var(--surface,#FFFDF8)", color: "var(--teal-dark,#0B4F4A)", font: "inherit", fontWeight: 700, fontSize: 14.5, boxShadow: "0 2px 10px rgba(11,79,74,.14)", cursor: "pointer", maxWidth: "38vw", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flexShrink: 0 }}>
-{avatar ? <img src={avatar} alt="" width={26} height={26} style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover" }} /> :       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>}
+{avatar ? <img src={avatar} alt="" width={28} height={28} referrerPolicy="no-referrer" style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover", flexShrink:0 }} /> : who ? <span aria-hidden style={{width:28,height:28,borderRadius:"50%",display:"grid",placeItems:"center",background:"var(--teal,#0F766E)",color:"#fff",fontSize:13,fontWeight:800,flexShrink:0}}>{who.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase()}</span> :       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>}
       <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{firstName || (activeLang === "hi" ? "साइन इन" : "Sign in")}</span>
-    </button>
+    </button></>
   );
 }
 

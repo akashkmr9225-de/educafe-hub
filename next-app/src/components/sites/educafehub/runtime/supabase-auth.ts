@@ -4,12 +4,12 @@
 // to a relative /auth/v1/... path on the site itself (generic failure, 2 Jan 2027).
 const SUPABASE_URL=((process.env.NEXT_PUBLIC_SUPABASE_URL??"").trim()||"https://onvrzukyqpqvbuuwpvpe.supabase.co").replace(/\/+$/,"");
 const SUPABASE_ANON_KEY=(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY??"").trim()||"sb_publishable_FysWGl_z2-pdYQVS8W5g3A_QRvIVP-_";
-export interface GoogleSession{id?:string;name:string;email:string;avatar?:string;provider:"google"|"email";access_token?:string;refresh_token?:string;expires_at?:number}
+export interface GoogleSession{id?:string;name:string;email:string;avatar?:string;provider:"google"|"email";access_token?:string;refresh_token?:string;expires_at?:number;login_at?:number}
 const SESSION_KEY="educafe_google_session";
 export function isGoogleAuthConfigured(){return Boolean(SUPABASE_URL&&SUPABASE_ANON_KEY)}
 export function getGoogleSession():GoogleSession|null{try{const r=window.localStorage.getItem(SESSION_KEY);if(!r)return null;const p=JSON.parse(r);if(p&&p.email)return p}catch{}return null}
 export function clearGoogleSession(){try{window.localStorage.removeItem(SESSION_KEY)}catch{}}
-function save(s:GoogleSession){window.localStorage.setItem(SESSION_KEY,JSON.stringify(s));try{window.dispatchEvent(new Event("educafe-auth"))}catch{}return s}
+function save(s:GoogleSession){if(!s.login_at)s.login_at=Date.now();window.localStorage.setItem(SESSION_KEY,JSON.stringify(s));try{window.dispatchEvent(new Event("educafe-auth"))}catch{}return s}
 async function userFromToken(token:string,refresh?:string,expires?:number,provider:"google"|"email"="email"):Promise<GoogleSession|null>{
  const res=await fetch(`${SUPABASE_URL}/auth/v1/user`,{headers:{Authorization:`Bearer ${token}`,apikey:SUPABASE_ANON_KEY}});
  if(!res.ok)return null;const u=await res.json();if(!u.email)return null;

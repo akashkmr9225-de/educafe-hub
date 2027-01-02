@@ -1500,3 +1500,26 @@ html[data-theme="dark"] .home-page .home-heart-btn.is-saved,html[data-theme="cha
   .home-page .home-hero{padding:10px 0 16px}
   .home-page .home-section{padding:28px 0}
 }
+
+/* Mobile header alignment fix: language left, compact profile right, one neat row.
+   Overrides the old column/stretch stacking that made a large profile pill below
+   the English/Hindi pill on tool pages. All themes use the same variables. */
+@media (max-width:767px){
+  .langbar{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:4px 0;width:100%;max-width:100%}
+  .langbar-right{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
+  .langbar .grp{flex:none}
+  .langbar .grp.topbar-actions{margin-left:auto;background:transparent;border:0;padding:0}
+  .langbtn{min-height:44px;padding:8px 12px;font-size:15px;white-space:nowrap}
+  .topbar-actions .langbtn{max-width:42vw}
+  .topbar-actions .langbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .home-page .home-header-controls .langbar{flex:1 1 100%;width:100%}
+  .home-page .langbar-right{flex-wrap:nowrap;justify-content:space-between}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .langbar{flex-direction:row;align-items:center;gap:8px;margin-top:8px;padding:4px 0;width:100%}
+  .langbar-right{flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0}
+  .langbar .grp{flex:none}
+  .langbar .grp.topbar-actions{margin-left:auto}
+  .topbar-actions .langbtn{max-width:32vw}
+  .topbar-actions .langbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

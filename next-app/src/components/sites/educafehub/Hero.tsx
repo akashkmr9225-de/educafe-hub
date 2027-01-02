@@ -63,16 +63,18 @@ export function LanguageBar() {
       }),
     [],
   );
-
-  // Mobile breakpoint: on ≤767px show compact profile button, on desktop show full name
-  const isMobile = typeof window !== "undefined" && window.innerWidth <= 767;
-
+  // Compact profile pill: first name only (full name stays in the profile menu),
+  // so language + profile fit one neat row on a phone, profile right-aligned.
+  const firstName = who.trim().split(/\s+/)[0] || "";
+  const profileIcon = (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>
+  );
   return (
     <MotionConfig reducedMotion="user">
       <div className="langbar" role="group" data-i18n-aria="ariaLangGroup" aria-label="Language">
-        <span className="langbar-left"><span className="grp lang-squash-grp">
+        <span className="langbar-right"><span className="grp lang-squash-grp">
           <button type="button" className="langbtn lang-squash-btn" id="langEn" aria-pressed={activeLang === "en"}>
-            {activeLang === "en" && !prefersReduced && (
+            {activeLang === "en" && !prefersReduced ? (
               <motion.span
                 layoutId="lang-toggle-indicator"
                 className="lang-squash-plate"
@@ -80,7 +82,7 @@ export function LanguageBar() {
                 transition={{ type: "spring", stiffness: 460, damping: 28, mass: 0.55 }}
                 aria-hidden="true"
               />
-            )}
+            ) : null}
             <motion.span
               key={activeLang === "en" ? "en-on" : "en-off"}
               className="lang-squash-lbl"
@@ -92,7 +94,7 @@ export function LanguageBar() {
             </motion.span>
           </button>
           <button type="button" className="langbtn lang-squash-btn" id="langHi" aria-pressed={activeLang === "hi"}>
-            {activeLang === "hi" && !prefersReduced && (
+            {activeLang === "hi" && !prefersReduced ? (
               <motion.span
                 layoutId="lang-toggle-indicator"
                 className="lang-squash-plate"
@@ -100,7 +102,7 @@ export function LanguageBar() {
                 transition={{ type: "spring", stiffness: 460, damping: 28, mass: 0.55 }}
                 aria-hidden="true"
               />
-            )}
+            ) : null}
             <motion.span
               key={activeLang === "hi" ? "hi-on" : "hi-off"}
               className="lang-squash-lbl"
@@ -111,115 +113,7 @@ export function LanguageBar() {
               हिंदी
             </motion.span>
           </button>
-        </span></span>
-        {/* Compact profile/sign-in on the right - mobile wraps to new line, desktop stays inline */}
-        <span className="langbar-profile">
-          {isMobile ? (
-            // Mobile: compact right-aligned profile button with initials
-            <button
-              type="button"
-              className="langbtn lang-profile-btn"
-              aria-pressed={!!who}
-              onClick={auth?.openAuth}
-              style={{
-                minHeight: 44,
-                padding: "0 12px",
-                borderRadius: 12,
-                background: who ? "var(--surface)" : "var(--accent)",
-                color: who ? "var(--ink)" : "var(--accent-ink)",
-                font: "inherit",
-                fontWeight: 700,
-                fontSize: 15,
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                flexShrink: 0,
-              }}
-            >
-              {who ? (
-                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <span style={{ fontWeight: 700, color: "var(--accent)" }}>
-                    {who[0]}
-                  </span>
-                  {who.length > 1 && (
-                    <span style={{ color: "var(--ink2)", fontSize: 12, whiteSpace: "nowrap" }}>
-                      {who.slice(-1)}
-                    </span>
-                  )}
-                </div>
-              ) : (
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
-                </svg>
-              )}
-              {who?.length > 12 && (
-                <span style={{
-                  marginLeft: 4,
-                  fontSize: 10,
-                  color: "var(--ink2)",
-                  background: "var(--surface)",
-                  borderRadius: 8,
-                  padding: "1px 4px",
-                  whiteSpace: "nowrap",
-                }} data-i18n="navTruncated">
-                  …
-                </span>
-              )}
-            </button>
-          ) : (
-            // Desktop: full name + sign-in button inline
-            who ? (
-              <button type="button" className="langbtn signedin" onClick={auth?.openAuth}>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
-                </svg>
-                <span>{who}</span>
-              </button>
-            ) : (
-              <button type="button" className="langbtn" onClick={auth?.openAuth}>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
-                </svg>
-                <span data-i18n="navSignin">Sign in</span>
-              </button>
-            )
-          )}
-        </span>
+        </span><span className="grp topbar-actions">{who ? <button type="button" className="langbtn signedin" data-profile-pill="compact" title={who} aria-haspopup="dialog" aria-label={`Profile: ${who}`} onClick={auth?.openAuth}>{profileIcon}<span>{firstName}</span></button> : <button type="button" className="langbtn" data-profile-pill="compact" aria-haspopup="dialog" onClick={auth?.openAuth}>{profileIcon}<span data-i18n="navSignin">Sign in</span></button>}</span></span>
       </div>
     </MotionConfig>
   );

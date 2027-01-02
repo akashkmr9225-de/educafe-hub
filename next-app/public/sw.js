@@ -1,5 +1,5 @@
-const CACHE = "educafe-hub-v1";
-const CORE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
+const CACHE = "educafe-hub-v2"; // bumped 2 Jan 2027: never serve stale homepage
+const CORE = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"]; // HTML is never precached
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -27,17 +27,8 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match("/")))
-    );
+    // Network-only for HTML: latest deployed page or nothing stale.
+    event.respondWith(fetch(request, { cache: "no-store" }));
     return;
   }
 

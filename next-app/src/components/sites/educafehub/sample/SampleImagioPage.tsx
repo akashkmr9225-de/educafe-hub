@@ -39,6 +39,7 @@ import { TOOLS } from "@/data/tool-registry";
 import { searchToolsByIntent } from "@/data/tool-search";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
 import { AuthProvider, useAuth } from "@/components/sites/educafehub/Hero";
+import { watchAuthState } from "@/components/sites/educafehub/runtime/auth-helpers";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import {
   HomeMotionRoot,
@@ -74,7 +75,7 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
 };
 
 const TRUST_STRIP_ITEMS: { id: string; Icon: LucideIcon; en: string; hi: string }[] = [
-  { id: "tools15", Icon: Layers, en: "15 in-browser tools", hi: "15 इन-ब्राउज़र टूल" },
+  { id: "tools15", Icon: Layers, en: "16 in-browser tools", hi: "15 इन-ब्राउज़र टूल" },
   { id: "bilingual", Icon: Globe, en: "English & Hindi", hi: "अंग्रेज़ी और हिंदी" },
   { id: "privacy", Icon: HardDrive, en: "No-upload privacy", hi: "बिना अपलोड गोपनीयता" },
   { id: "exact", Icon: SlidersHorizontal, en: "Exact-KB & 300 DPI", hi: "ठीक KB और 300 DPI" },
@@ -540,6 +541,22 @@ function ThemeSwitcher({ activeLang }: { activeLang: "en" | "hi" }) {
   );
 }
 
+function TopSignInBox({ activeLang }: { activeLang: "en" | "hi" }) {
+  const auth = useAuth();
+  const [who, setWho] = useState("");
+  useEffect(() => watchAuthState((st) => setWho(st.profile ? st.profile.name : "")), []);
+  const firstName = who.trim().split(/\s+/)[0] || "";
+  return (
+    <button type="button" data-signin-topright="box" aria-haspopup="dialog"
+      aria-label={who ? `Profile: ${who}` : "Sign in"} title={who || undefined}
+      onClick={() => auth?.openAuth()}
+      style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, padding: "9px 16px", borderRadius: 999, border: "1.5px solid var(--teal,#0F766E)", background: "var(--surface,#FFFDF8)", color: "var(--teal-dark,#0B4F4A)", font: "inherit", fontWeight: 700, fontSize: 14.5, boxShadow: "0 2px 10px rgba(11,79,74,.14)", cursor: "pointer", maxWidth: "38vw", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flexShrink: 0 }}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>
+      <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{firstName || (activeLang === "hi" ? "साइन इन" : "Sign in")}</span>
+    </button>
+  );
+}
+
 function FooterSignInTrigger({ activeLang }: { activeLang: "en" | "hi" }) {
   const auth = useAuth();
   return (
@@ -846,6 +863,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               <div className="im-nav-right">
                 <SampleLangToggle />
                 <ThemeSwitcher activeLang={activeLang} />
+                <TopSignInBox activeLang={activeLang} />
               </div>
             </header>
           </div>

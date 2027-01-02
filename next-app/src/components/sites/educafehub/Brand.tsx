@@ -18,9 +18,9 @@ export function Wordmark() {
   return (
     <Link href="/" className="wordmark" aria-label="EduCafe Hub, home">
       <Logo size={42} className="wm-logo" />
-      <h1 className="wm-name">
+      <span className="wm-name">
         Edu<span className="wm-cafe">Cafe</span> Hub
-      </h1>
+      </span>
       <span className="wm-tag" data-i18n="wmTag">One stop for school & cyber cafe work</span>
     </Link>
   );

@@ -85,6 +85,7 @@ export function LanguageBar() {
   );
   return (
     <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#main"><span className="en-only">Skip to main content</span><span className="hi-only">मुख्य सामग्री पर जाएँ</span></a>
       <div className="langbar" role="group" data-i18n-aria="ariaLangGroup" aria-label="Language">
         <span className="langbar-right"><span className="grp lang-squash-grp">
           <button type="button" className="langbtn lang-squash-btn" id="langEn" aria-pressed={activeLang === "en"}>

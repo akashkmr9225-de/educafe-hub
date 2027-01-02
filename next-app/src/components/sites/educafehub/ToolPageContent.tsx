@@ -115,7 +115,7 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
         </Link>
       </div>
 
-      <div className="sec-head" style={{ marginTop: 20 }}>
+      <main id="main" tabIndex={-1}><div className="sec-head" style={{ marginTop: 20 }}>
         <h1><span className="en-only">{tool.titleEn}</span><span className="hi-only">{tool.titleHi}</span></h1>
       </div>
 
@@ -179,6 +179,7 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
           </div>
         </div>
       )}
+      </main>
       <Footer />
 
       <div className="toast" id="toast" role="status" aria-live="polite">

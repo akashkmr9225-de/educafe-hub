@@ -8,7 +8,7 @@ import { SchoolErpApp } from "@/components/sites/educafehub/SchoolErpApp";
 export const metadata: Metadata = {
   title: "School ERP",
   description:
-    "EduCafe School ERP inside the browser: students, admissions, attendance, fees, staff, exams, certificates, timetable, library, transport and UDISE+/APAAR/RTE reports in English and Hindi.",
+    "EduCafe School ERP in your browser: students, admissions, attendance, fees, staff, exams, certificates and UDISE+/APAAR readiness counts. Records save on this device.",
   alternates: { canonical: "https://educafehub.pages.dev/school-erp/" },
   openGraph: {
     type: "website",
@@ -40,7 +40,7 @@ export default function Page() {
     <AuthProvider>
       <div className="wrap" id="top">
         <LanguageBar />
-        <SchoolErpApp />
+        <main id="main" tabIndex={-1}><SchoolErpApp /></main>
         <ToolGrid />
         <section className="finalcta" aria-label="Contact">
           <p className="finalcta-t">

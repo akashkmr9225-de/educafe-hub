@@ -63,7 +63,7 @@ export default function Page() {
             <span className="hi-only">स्कूल ERP खोलें →</span>
           </a>
         </div>
-        <ToolGrid />
+        <main id="main" tabIndex={-1}><ToolGrid /></main>
         <Footer />
         <EduCafeRuntime />
       </div>

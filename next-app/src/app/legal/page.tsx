@@ -38,7 +38,7 @@ export default function LegalPage() {
     <AuthProvider>
       <div className="wrap" id="top">
         <LanguageBar />
-        <LegalSection />
+        <main id="main" tabIndex={-1}><LegalSection /></main>
         <Footer />
         <EduCafeRuntime />
       </div>

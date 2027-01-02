@@ -38,7 +38,7 @@ export default function Page() {
     <AuthProvider>
       <div className="wrap" id="top">
         <LanguageBar />
-        <LegalDoc doc="refund" />
+        <main id="main" tabIndex={-1}><LegalDoc doc="refund" /></main>
         <Footer />
         <EduCafeRuntime />
       </div>

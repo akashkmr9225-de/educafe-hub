@@ -373,6 +373,13 @@
   footer{margin-top:48px;border-top:1px solid var(--line);padding-top:20px;color:var(--ink2);font-size:14px}
   footer p{margin:4px 0}
 
+  /* ---------- professional back button (tool pages) ---------- */
+  .back-home-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-size:16px;font-weight:700;line-height:1.2;text-decoration:none;box-shadow:var(--shadow);transition:transform 160ms ease-out,border-color 160ms ease-out,background-color 160ms ease-out}
+  .back-home-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+  .back-home-btn:active{transform:scale(.97)}
+  .back-home-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  @media (prefers-reduced-motion: reduce){.back-home-btn{transition:none}.back-home-btn:hover,.back-home-btn:active{transform:none}}
+
   /* ---------- back to top ---------- */
   .flegal{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:14.5px}.flegal a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600;text-decoration:none;transition:transform 150ms ease-out,opacity 150ms ease-out}.flegal a:hover{text-decoration:underline;opacity:.8}.flegal a:active{transform:scale(.97);opacity:.75}.flegal span{color:#b6c2bd}
 .totop{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;text-decoration:none;box-shadow:var(--shadow);transition:transform 150ms ease-out,opacity 150ms ease-out}

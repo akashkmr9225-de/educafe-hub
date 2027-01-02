@@ -105,8 +105,8 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
       <AuthProvider><LanguageBar /></AuthProvider>
 
       <div style={{ margin: "20px 0 10px 0", display: "flex", alignItems: "center", gap: 10 }}>
-        <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, textDecoration: "none", color: "var(--brand)", fontWeight: 600 }}>
-          <Logo size={26} />
+        <Link href="/" className="back-home-btn" data-professional-back-button="true">
+          <Logo size={30} />
           <span data-i18n="backHome">← Back to EduCafe Hub Home</span>
         </Link>
       </div>

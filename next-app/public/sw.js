@@ -1,4 +1,4 @@
-const CACHE = "educafe-hub-v3"; // bumped 2 Jan 2027: 16-tool counts, never serve stale homepage
+const CACHE = "educafe-hub-v4"; // bumped 2 Jan 2027: 16-tool counts, never serve stale homepage
 const CORE = ["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"]; // HTML is never precached
 
 self.addEventListener("install", (event) => {

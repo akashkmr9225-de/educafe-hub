@@ -23,7 +23,8 @@ export function getAuthState(): AuthState {
   // Real sign-in (Google / email / OTP / redirect) stores the Supabase
   // session under this key — the header must read it too, otherwise it
   // keeps showing "Sign in" after a successful login.
-  for (const store of [localStorage, sessionStorage]) {
+  if (typeof window === "undefined") return { profile: null };
+  for (const store of [window.localStorage, window.sessionStorage]) {
     try {
       const raw = store.getItem("educafe_google_session");
       if (!raw) continue;

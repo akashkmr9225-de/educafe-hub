@@ -178,7 +178,6 @@ export function StudentPhotoTrackerTool() {
             {cur.students[sel].done && <button className="btn ghost" style={btn} onClick={async () => { if (confirm("Remove this photo? Student will become Missing.")) await save({ ...cur, students: cur.students.map((x, j) => j === sel ? { ...x, done: false, photo: undefined } : x) }); }}>Remove Photo</button>}
           </div></div>}
       </div></div>}
-      </div></div>}
     </>}
     <p style={{ margin: "18px 0 0", fontSize: 13, lineHeight: 1.55, opacity: 0.72 }}>🔒 {signedIn ? `Saved privately to your account for ${TRACKER_KEEP_DAYS} days, then auto-delete — download the ZIP before that.` : `Saved on this device only. Sign in (top of page) to also save privately to your account for ${TRACKER_KEEP_DAYS} days.`}</p>
   </section>);

@@ -11,7 +11,8 @@ const DAY = 86400000;
 export const trackerExpiry = (s: { created: number; expires?: number }) => s.expires || s.created + TRACKER_KEEP_DAYS * DAY;
 export const daysLeft = (s: { created: number; expires?: number }) => Math.ceil((trackerExpiry(s) - Date.now()) / DAY);
 
-type AnySession = { id: string; name: string; created: number; updated: number; expires?: number; students: { done: boolean; photo?: string; [k: string]: unknown }[]; [k: string]: unknown };
+type AnySession = { id: string; name: string; created: number; updated: number; expires?: number; lastSynced?: number; students: { done: boolean; photo?: string; sync?: "synced" | "pending" | "failed"; photoSize?: number; [k: string]: unknown }[]; [k: string]: unknown };
+export type TrackerSyncResult = { ok: boolean; photoOk: boolean[]; syncedAt: number };
 
 async function freshToken(): Promise<{ id: string; token: string } | null> {
   const s = getGoogleSession();
@@ -31,24 +32,33 @@ async function freshToken(): Promise<{ id: string; token: string } | null> {
 }
 const H = (token: string) => ({ apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` });
 
-export async function syncTrackerSession(session: AnySession, blobOf: (dataUrl: string) => Blob): Promise<boolean> {
-  const auth = await freshToken(); if (!auth) return false;
+export async function syncTrackerSessionDetailed(session: AnySession, blobOf: (dataUrl: string) => Blob): Promise<TrackerSyncResult> {
+  const none = session.students.map(() => false);
+  const auth = await freshToken(); if (!auth) return { ok: false, photoOk: none, syncedAt: 0 };
   const expires = trackerExpiry(session);
-  if (expires < Date.now()) return false;
+  if (expires < Date.now()) return { ok: false, photoOk: none, syncedAt: 0 };
   // Upload each done photo to the private bucket under own folder.
+  // Per-photo results drive the Synced / Pending / Failed badge per student.
+  const blobs = session.students.map(st => st.done && st.photo ? blobOf(st.photo) : null);
   const uploads = await Promise.all(session.students.map(async (st, i) => {
-    if (!st.done || !st.photo) return true;
+    if (!st.done || !st.photo || !blobs[i]) return true;
     const path = `${auth.id}/${session.id}/${i}.jpg`;
-    try { const r = await fetch(`${SUPABASE_URL}/storage/v1/object/tracker-photos/${path}`, { method: "POST", headers: { ...H(auth.token), "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobOf(st.photo) }); return r.ok; } catch { return false; }
+    try { const r = await fetch(`${SUPABASE_URL}/storage/v1/object/tracker-photos/${path}`, { method: "POST", headers: { ...H(auth.token), "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobs[i] }); return r.ok; } catch { return false; }
   }));
-  if (uploads.some(ok => !ok)) return false;
-  const data = { ...session, expires, students: session.students.map((st, i) => ({ ...st, photo: undefined, photoPath: st.done && st.photo ? `${auth.id}/${session.id}/${i}.jpg` : undefined })) };
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/tracker_sessions?on_conflict=id`, {
-    method: "POST",
-    headers: { ...H(auth.token), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
-    body: JSON.stringify({ id: session.id, user_id: auth.id, name: session.name, data, created_at: new Date(session.created).toISOString(), updated_at: new Date(session.updated).toISOString(), expires_at: new Date(expires).toISOString() }),
-  });
-  return res.ok;
+  if (uploads.some(ok => !ok)) return { ok: false, photoOk: uploads, syncedAt: 0 };
+  const syncedAt = Date.now();
+  const data = { ...session, expires, lastSynced: syncedAt, students: session.students.map((st, i) => ({ ...st, photo: undefined, sync: st.done && st.photo ? "synced" : st.sync, photoSize: blobs[i]?.size ?? st.photoSize, photoPath: st.done && st.photo ? `${auth.id}/${session.id}/${i}.jpg` : undefined })) };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/tracker_sessions?on_conflict=id`, {
+      method: "POST",
+      headers: { ...H(auth.token), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ id: session.id, user_id: auth.id, name: session.name, data, created_at: new Date(session.created).toISOString(), updated_at: new Date(session.updated).toISOString(), expires_at: new Date(expires).toISOString() }),
+    });
+    return { ok: res.ok, photoOk: uploads, syncedAt: res.ok ? syncedAt : 0 };
+  } catch { return { ok: false, photoOk: uploads, syncedAt: 0 }; }
+}
+export async function syncTrackerSession(session: AnySession, blobOf: (dataUrl: string) => Blob): Promise<boolean> {
+  return (await syncTrackerSessionDetailed(session, blobOf)).ok;
 }
 
 async function deleteCloud(auth: { id: string; token: string }, id: string, photoPaths: string[]) {
@@ -79,8 +89,9 @@ export async function fetchTrackerCloudSessions(): Promise<AnySession[]> {
       if (!p) return;
       try {
         const r = await fetch(`${SUPABASE_URL}/storage/v1/object/tracker-photos/${p}`, { headers: H(auth.token) });
-        if (r.ok) st.photo = await blobToDataUrl(await r.blob());
-      } catch { /* photo stays missing on this device; list still loads */ }
+        if (r.ok) { const b = await r.blob(); st.photo = await blobToDataUrl(b); st.photoSize = b.size; st.sync = "synced"; }
+        else st.sync = "failed";
+      } catch { st.sync = "failed"; /* photo stays missing on this device; list still loads */ }
     }));
     out.push(s);
   }

@@ -40,6 +40,7 @@ export function StudentPhotoTrackerTool() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [cur, setCur] = useState<Session | null>(null);
   const [q, setQ] = useState(""); const [filter, setFilter] = useState<"all" | "missing" | "done">("all");
+  const [clsSel, setClsSel] = useState("all"); const [secSel, setSecSel] = useState("all");
   const [sel, setSel] = useState<number | null>(null); const [pending, setPending] = useState("");
   const [msg, setMsg] = useState(""); const [cloudMsg, setCloudMsg] = useState(""); const signedIn = typeof window !== "undefined" && !!getGoogleSession()?.access_token;
   const [webcam, setWebcam] = useState(false);
@@ -58,7 +59,22 @@ export function StudentPhotoTrackerTool() {
     if (getGoogleSession()?.access_token) { const ok = await syncTrackerSession(s as never, dataUrlBlob).catch(() => false);
       const dl = daysLeft(s); const exp = new Date(trackerExpiry(s)).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
       setCloudMsg(ok ? `☁ Saved to your account. Auto-delete: ${exp} (${dl} day${dl === 1 ? "" : "s"} left).${dl <= 7 ? " ⚠ Download Renamed Photos ZIP soon — account copy will be deleted." : " Download ZIP anytime."}` : "☁ Account save did not finish — device copy is safe. Check internet and save again."); } };
-  const done = cur?.students.filter(s => s.done).length || 0; const total = cur?.students.length || 0;
+  // Class / Section selectors built from the Excel data itself.
+  const norm = (v: string) => (v || "").trim();
+  const keyOf = (v: string) => norm(v).toLowerCase() || "__none";
+  const uniq = (vals: string[]) => [...new Map(vals.map(v => [keyOf(v), norm(v)])).values()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const classes = cur ? uniq(cur.students.map(st => st.cls)) : [];
+  const inClass = (st: Student) => clsSel === "all" || keyOf(st.cls) === clsSel;
+  const sections = cur ? uniq(cur.students.filter(inClass).map(st => st.section)) : [];
+  const inScope = (st: Student) => inClass(st) && (secSel === "all" || keyOf(st.section) === secSel);
+  const scoped = cur ? cur.students.map((st, i) => ({ st, i })).filter(({ st }) => inScope(st)) : [];
+  const scopedStudents = scoped.map(x => x.st);
+  const done = scopedStudents.filter(st => st.done).length; const total = scopedStudents.length;
+  const allTotal = cur?.students.length || 0;
+  const scopeLabel = [clsSel !== "all" ? `Class ${classes.find(c => keyOf(c) === clsSel) || clsSel}` : "", secSel !== "all" ? (secSel === "__none" ? "No section" : `Section ${sections.find(x => keyOf(x) === secSel) || secSel}`) : ""].filter(Boolean).join(" · ");
+  const scopeFile = scopeLabel ? "-" + scopeLabel.replace(/[^\w]+/g, "-") : "";
+  const counts = (list: Student[]) => `${list.filter(st => st.done).length}/${list.length}`;
+  const openSession = (s: Session) => { setClsSel("all"); setSecSel("all"); setFilter("all"); setQ(""); setSel(null); setCur(s); };
 
   async function template() { await sheetDownload([{ "Serial Number": "1", "Student Name": "Example Student", "Father's Name": "Example Father", Class: "10", Section: "A" }, { "Serial Number": "2", "Student Name": "", "Father's Name": "", Class: "", Section: "" }], "Student-Photo-Template.xlsx"); }
   async function uploadList(f: File) {
@@ -68,14 +84,14 @@ export function StudentPhotoTrackerTool() {
     if (!students.length) { setMsg("No students found. Use the template: Serial Number, Student Name, Father's Name, Class, Section."); return; }
     const name = `${students[0].cls ? "Class " + students[0].cls : "Students"}${students[0].section ? " " + students[0].section : ""} — ${new Date().toLocaleDateString("en-IN")}`;
     const s: Session = { id: crypto.randomUUID(), name, created: Date.now(), updated: Date.now(), autoDownload: false, students };
-    await save(s); setMsg(`${students.length} students loaded and saved on this device. Absent students stay Missing — reopen any day and Continue.`);
+    setClsSel("all"); setSecSel("all"); setFilter("all"); setQ(""); await save(s); setMsg(`${students.length} students loaded. Absent students stay Missing — Continue any day.`);
   }
   function fileToUrl(f: File): Promise<string> { return new Promise(res => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); const scale = Math.min(1, 1200 / Math.max(img.width, img.height)); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale); c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.88)); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); }); }
   async function onPhoto(f?: File) { if (f) setPending(await fileToUrl(f)); }
-  async function onBulk(files: FileList | File[]) { if (!cur) return; const imgs = [...files].filter(f => f.type.startsWith("image/")); if (!imgs.length) { setMsg("No photos found — choose image files."); return; } const missing = cur.students.map((st, i) => st.done ? -1 : i).filter(i => i >= 0); const items = await Promise.all(imgs.map(async (f, k) => ({ url: await fileToUrl(f), name: f.name, assign: missing[k] ?? sel ?? 0 }))); setBulk(b => [...b, ...items]); setMsg(`${items.length} photo(s) ready below — check each student, then Approve All.`); }
+  async function onBulk(files: FileList | File[]) { if (!cur) return; const imgs = [...files].filter(f => f.type.startsWith("image/")); if (!imgs.length) { setMsg("No photos found — choose image files."); return; } const missing = cur.students.map((st, i) => st.done || !inScope(st) ? -1 : i).filter(i => i >= 0); const items = await Promise.all(imgs.map(async (f, k) => ({ url: await fileToUrl(f), name: f.name, assign: missing[k] ?? sel ?? 0 }))); setBulk(b => [...b, ...items]); setMsg(`${items.length} photo(s) ready below — check each student, then Approve All.`); }
   async function approveBulk() { if (!cur || !bulk.length) return; let students = [...cur.students]; const saved: { name: string; url: string }[] = []; for (const b of bulk) { const cropped = await cropPhoto(b.url); students = students.map((st, i) => i === b.assign ? { ...st, done: true, photo: cropped } : st); saved.push({ name: fileName(students[b.assign], students), url: cropped }); } const s2 = { ...cur, students }; await save(s2); setBulk([]); setMsg(`${saved.length} photo(s) approved and saved with renamed files.`); }
   function cropPhoto(u: string): Promise<string> { return new Promise(res => { if (ratio === "full" && zoom === 1) return res(u); const img = new Image(); img.onload = () => { const target = ratio === "passport" ? 35 / 45 : 1; let w = img.width / zoom, h = w / target; if (h > img.height / zoom) { h = img.height / zoom; w = h * target; } const c = document.createElement("canvas"); c.width = 700; c.height = Math.round(700 / target); c.getContext("2d")!.drawImage(img, (img.width - w) / 2, Math.max(0, img.height * 0.02), w, h, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.9)); }; img.src = u; }); }
-  async function approve() { if (!cur || sel === null || !pending) return; const cropped = await cropPhoto(pending); const s = { ...cur, students: cur.students.map((st, i) => i === sel ? { ...st, done: true, photo: cropped } : st) }; await save(s); setPending(""); setMsg(`Saved: ${fileName(s.students[sel], s.students)} — Photo Done.`); const next = s.students.findIndex((st, i) => i > sel && !st.done); setSel(next >= 0 ? next : null); }
+  async function approve() { if (!cur || sel === null || !pending) return; const cropped = await cropPhoto(pending); const s = { ...cur, students: cur.students.map((st, i) => i === sel ? { ...st, done: true, photo: cropped } : st) }; await save(s); setPending(""); setMsg(`Saved: ${fileName(s.students[sel], s.students)} — Photo Done.`); const next = s.students.findIndex((st, i) => i > sel && !st.done && inScope(st)); setSel(next >= 0 ? next : null); }
   async function startWebcam() { try { streamRef.current = await navigator.mediaDevices.getUserMedia({ video: true }); setWebcam(true); setTimeout(() => { if (videoRef.current) videoRef.current.srcObject = streamRef.current; }, 50); } catch { setMsg("Webcam not available — use Camera or Choose from Gallery."); } }
   function snapWebcam() { const v = videoRef.current; if (!v) return; const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d")!.drawImage(v, 0, 0); setPending(c.toDataURL("image/jpeg", 0.88)); streamRef.current?.getTracks().forEach(t => t.stop()); setWebcam(false); }
   const rows = (list: Student[]) => list.map(st => ({ "Serial Number": st.serial, "Student Name": st.name, "Father's Name": st.father || "", Class: st.cls, Section: st.section, "Photo Done": st.done ? "Yes" : "Missing", "CBSE Uploaded": st.uploaded ? "Yes" : "No", "File Name": st.done ? fileName(st, cur?.students) : "" }));
@@ -95,22 +111,28 @@ export function StudentPhotoTrackerTool() {
       <p style={{ margin: "12px 0 0", fontSize: 13.5, lineHeight: 1.5, opacity: 0.75 }}>Columns: Serial · Student · Father's Name · Class · Section (optional)</p>
       {sessions.length > 0 && <><h3 style={{ margin: "22px 0 12px", fontSize: 18, lineHeight: 1.3 }}>Saved lists</h3>{sessions.map(s => <div key={s.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 14, padding: 14, marginBottom: 10 }}>
         <div><b>{s.name}</b><br /><small>{s.students.filter(x => x.done).length}/{s.students.length} done · {s.students.filter(x => !x.done).length} missing · {new Date(s.updated).toLocaleDateString("en-IN")}{signedIn && s.expires ? ` · ☁ auto-delete ${new Date(trackerExpiry(s)).toLocaleDateString("en-IN")} (${daysLeft(s)} days left)${daysLeft(s) <= 7 ? " ⚠ download ZIP soon" : ""}` : ""}</small></div>
-        <div style={{ display: "flex", gap: 8 }}><button className="btn" style={btn} onClick={() => setCur(s)}>▶ Continue</button>
+        <div style={{ display: "flex", gap: 8 }}><button className="btn" style={btn} onClick={() => openSession(s)}>▶ Continue</button>
         <button className="btn ghost" style={btn} onClick={async () => { if (confirm("Delete this saved list and its photos from this device and your account?")) { await deleteTrackerCloudSession(s as never).catch(() => {}); await dbDel(s.id); setSessions(await dbAll()); } }}>Delete</button></div></div>)}</>}
     </>}
     {cur && <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}><h3 style={{ margin: 0, fontSize: 20, lineHeight: 1.3 }}>{cur.name}</h3><button className="btn ghost" style={btn} onClick={() => { setCur(null); setSel(null); }}>← All saved lists</button></div>
-      <p style={{ margin: "14px 0 8px", fontSize: 22, fontWeight: 800, lineHeight: 1.25 }}>{done}/{total} done <span style={{ fontSize: 15, fontWeight: 600, opacity: 0.7 }}>· {total - done} missing</span></p>
+      {classes.length > 1 && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 16 }}><b style={{ fontSize: 14.5 }}>Class</b>
+        <button className={`chip ${clsSel === "all" ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 16px", fontSize: 15.5 }} onClick={() => { setClsSel("all"); setSecSel("all"); setSel(null); }}>All · {counts(cur.students)}</button>
+        {classes.map(c => <button key={c || "__none"} className={`chip ${clsSel === keyOf(c) ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 16px", fontSize: 15.5 }} onClick={() => { setClsSel(keyOf(c)); setSecSel("all"); setSel(null); }}>{c || "No class"} · {counts(cur.students.filter(st => keyOf(st.cls) === keyOf(c)))}</button>)}</div>}
+      {sections.length > 1 && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 10 }}><b style={{ fontSize: 14.5 }}>Section</b>
+        <button className={`chip ${secSel === "all" ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 16px", fontSize: 15.5 }} onClick={() => { setSecSel("all"); setSel(null); }}>All · {counts(cur.students.filter(inClass))}</button>
+        {sections.map(x => <button key={x || "__none"} className={`chip ${secSel === keyOf(x) ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 16px", fontSize: 15.5 }} onClick={() => { setSecSel(keyOf(x)); setSel(null); }}>{x || "No section"} · {counts(cur.students.filter(st => inClass(st) && keyOf(st.section) === keyOf(x)))}</button>)}</div>}
+      <p style={{ margin: "16px 0 8px", fontSize: 22, fontWeight: 800, lineHeight: 1.25 }}>{scopeLabel ? `${scopeLabel} — ` : ""}{done}/{total} done <span style={{ fontSize: 15, fontWeight: 600, opacity: 0.7 }}>· {total - done} missing{scopeLabel ? ` · of ${allTotal} total` : ""}</span></p>
       <div role="progressbar" aria-label="Photos done" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} style={{ height: 14, background: "var(--surface2)", border: "1px solid var(--line)", borderRadius: 99, overflow: "hidden" }}><div style={{ height: "100%", width: `${total ? done * 100 / total : 0}%`, background: "var(--good)", borderRadius: 99, transition: "width .45s ease" }} /></div>
       <p style={{ margin: "10px 0 12px", fontSize: 13.5, lineHeight: 1.5, opacity: 0.75 }}>Files download only when you tap a button below.</p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
-        <button className="btn" style={btn} onClick={async () => download(await makeZip(cur.students.filter(s => s.done && s.photo).map(s => ({ name: fileName(s, cur.students), blob: dataUrlBlob(s.photo!) }))), "Student-Photos-Renamed.zip")}>⬇ Renamed Photos ZIP</button>
-        <button className="btn ghost" style={btn} onClick={() => sheetDownload(rows(cur.students), "Photo-Tracker.xlsx")}>Tracker Excel</button>
-        <button className="btn ghost" style={btn} onClick={() => sheetDownload(rows(cur.students.filter(s => !s.done)), "Missing-Students.xlsx")}>Missing List</button>
+        <button className="btn" style={btn} onClick={async () => download(await makeZip(scopedStudents.filter(s => s.done && s.photo).map(s => ({ name: fileName(s, cur.students), blob: dataUrlBlob(s.photo!) }))), `Student-Photos-Renamed${scopeFile}.zip`)}>⬇ Renamed Photos ZIP</button>
+        <button className="btn ghost" style={btn} onClick={() => sheetDownload(rows(scopedStudents), `Photo-Tracker${scopeFile}.xlsx`)}>Tracker Excel</button>
+        <button className="btn ghost" style={btn} onClick={() => sheetDownload(rows(scopedStudents.filter(s => !s.done)), `Missing-Students${scopeFile}.xlsx`)}>Missing List</button>
         <button className="btn ghost" style={btn} onClick={() => download(new Blob([JSON.stringify(cur)], { type: "application/json" }), "Photo-Tracker-Backup.json")}>Export Backup</button>
       </div>
       <input aria-label="Search student" placeholder="Search name, father name, serial, class…" value={q} onChange={e => setQ(e.target.value)} style={{ width: "100%", boxSizing: "border-box", minHeight: 52, fontSize: 16, padding: "12px 14px", borderRadius: 14, marginBottom: 10, border: "1.5px solid var(--line)", background: "var(--surface)", color: "inherit" }} />
-      <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>{(["all", "missing", "done"] as const).map(f => <button key={f} className={`chip ${filter === f ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 18px", fontSize: 16 }} onClick={() => setFilter(f)}>{f === "all" ? "All" : f === "missing" ? "🔴 Missing" : "✅ Done"}</button>)}</div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>{(["all", "missing", "done"] as const).map(f => <button key={f} className={`chip ${filter === f ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 18px", fontSize: 16 }} onClick={() => setFilter(f)}>{f === "all" ? `All · ${total}` : f === "missing" ? `🔴 Missing · ${total - done}` : `✅ Done · ${done}`}</button>)}</div>
       <div onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={e => { e.preventDefault(); setDrag(false); void onBulk(e.dataTransfer.files); }} style={{ border: `2px dashed ${drag ? "var(--accent)" : "var(--line)"}`, borderRadius: 16, padding: 16, marginBottom: 14, textAlign: "center", background: drag ? "var(--surface2)" : undefined }}>
         <b style={{ fontSize: 16 }}>📁 Bulk upload</b><p style={{ margin: "6px 0 12px", fontSize: 13.5, lineHeight: 1.5, opacity: 0.78 }}>Drop many photos here, assign each student, then Approve All.</p>
         <input ref={bulkRef} type="file" accept="image/*" multiple hidden onChange={e => e.target.files && onBulk(e.target.files)} />
@@ -119,13 +141,13 @@ export function StudentPhotoTrackerTool() {
           <img src={b.url} alt={b.name} style={{ width: "100%", height: 120, objectFit: "cover", objectPosition: "center top", borderRadius: 10 }} />
           <small style={{ display: "block", overflowWrap: "anywhere", margin: "6px 0" }}>{b.name}</small>
           <select aria-label="Assign student" value={b.assign} onChange={e => setBulk(bulk.map((x, j) => j === k ? { ...x, assign: Number(e.target.value) } : x))} style={{ width: "100%", boxSizing: "border-box", minHeight: 48, fontSize: 15, borderRadius: 10, border: "1.5px solid var(--line)", background: "var(--surface)", color: "inherit", padding: "0 10px" }}>
-            {cur.students.map((st, i) => <option key={i} value={i}>{st.serial}. {st.name}{st.father ? ` (${st.father})` : ""}{st.done ? " — Done" : ""}</option>)}
+            {scoped.map(({ st, i }) => <option key={i} value={i}>{st.serial}. {st.name}{st.father ? ` (${st.father})` : ""}{st.done ? " — Done" : ""}</option>)}
           </select>
           <button className="btn ghost" style={{ ...btn, width: "100%", marginTop: 8, minHeight: 48 }} onClick={() => setBulk(bulk.filter((_, j) => j !== k))}>Remove</button>
         </div>)}</div>
         <button className="btn" style={{ ...btn, marginTop: 14, background: "var(--good)", color: "var(--good-ink)" }} onClick={approveBulk}>✅ Approve All ({bulk.length})</button></>}
       </div>
-      {cur.students.map((st, i) => ({ st, i })).filter(({ st }) => (filter === "all" || (filter === "done") === st.done) && `${st.serial} ${st.name} ${st.father || ""} ${st.cls} ${st.section}`.toLowerCase().includes(q.toLowerCase())).map(({ st, i }) =>
+      {scoped.filter(({ st }) => (filter === "all" || (filter === "done") === st.done) && `${st.serial} ${st.name} ${st.father || ""} ${st.cls} ${st.section}`.toLowerCase().includes(q.toLowerCase())).map(({ st, i }) =>
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 16, padding: 12, marginBottom: 10, background: sel === i ? "var(--surface2)" : undefined }}>
           {st.photo ? <img src={st.photo} alt="" width={56} height={56} style={{ objectFit: "cover", objectPosition: "center top", borderRadius: 12, border: "1px solid var(--line)", flexShrink: 0 }} /> : <span aria-hidden style={{ width: 56, height: 56, borderRadius: 12, background: "var(--surface2)", border: "1px solid var(--line)", display: "grid", placeItems: "center", fontSize: 26, flexShrink: 0 }}>{st.done ? "✅" : "🔴"}</span>}
           <button onClick={() => { setSel(i); setPending(""); }} style={{ flex: "1 1 140px", minWidth: 0, overflowWrap: "anywhere", textAlign: "left", background: "none", border: 0, cursor: "pointer", color: "inherit", minHeight: 52 }}>
@@ -139,9 +161,9 @@ export function StudentPhotoTrackerTool() {
         <h3 style={{ margin: 0, fontSize: 20, lineHeight: 1.3 }}>{cur.students[sel].serial}. {cur.students[sel].name}</h3>
         <button aria-label="Close" className="btn ghost" style={{ ...btn, minWidth: 52 }} onClick={() => { setSel(null); setPending(""); }}>✕</button></div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-          <button className="btn ghost" style={btn} disabled={sel <= 0} onClick={() => { setSel(sel - 1); setPending(""); }}>⬅ Previous</button>
-          <button className="btn ghost" style={btn} disabled={sel >= cur.students.length - 1} onClick={() => { setSel(sel + 1); setPending(""); }}>Next ➡</button>
-          <button className="btn ghost" style={btn} onClick={() => { const n = cur.students.findIndex((st, i) => i > sel && !st.done); if (n >= 0) { setSel(n); setPending(""); } else setMsg("No more missing students after this one."); }}>Next Missing</button>
+          <button className="btn ghost" style={btn} disabled={!scoped.some(x => x.i < sel)} onClick={() => { const prev = [...scoped].reverse().find(x => x.i < sel); if (prev) { setSel(prev.i); setPending(""); } }}>⬅ Previous</button>
+          <button className="btn ghost" style={btn} disabled={!scoped.some(x => x.i > sel)} onClick={() => { const nx = scoped.find(x => x.i > sel); if (nx) { setSel(nx.i); setPending(""); } }}>Next ➡</button>
+          <button className="btn ghost" style={btn} onClick={() => { const n = cur.students.findIndex((st, i) => i > sel && !st.done && inScope(st)); if (n >= 0) { setSel(n); setPending(""); } else setMsg("No more missing students after this one."); }}>Next Missing</button>
         </div>
         <p style={{ margin: "4px 0 14px", fontSize: 14, lineHeight: 1.5, opacity: 0.8 }}>{cur.students[sel].father ? `Father: ${cur.students[sel].father}` : "Father: —"}{cur.students[sel].cls ? ` · Class ${cur.students[sel].cls}` : ""}{cur.students[sel].section ? `-${cur.students[sel].section}` : ""}</p>
         <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={e => onPhoto(e.target.files?.[0])} />

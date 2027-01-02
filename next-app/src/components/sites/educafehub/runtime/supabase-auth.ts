@@ -20,10 +20,11 @@ export function startGoogleSignIn(){if(!isGoogleAuthConfigured())return false;co
 export async function completeGoogleSignInFromHash():Promise<GoogleSession|null>{if(!isGoogleAuthConfigured()||!window.location.hash.includes("access_token="))return null;const p=new URLSearchParams(window.location.hash.slice(1));const t=p.get("access_token");if(!t)return null;if(p.get("type")==="recovery"){window.sessionStorage.setItem("educafe_recovery_token",t);return null}const s=await userFromToken(t,p.get("refresh_token")||undefined,Number(p.get("expires_in")||0),"google");if(s)window.history.replaceState(null,"",window.location.pathname+window.location.search);return s}
 async function authPost(path:string,body:object){const res=await fetch(`${SUPABASE_URL}${path}`,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await res.json().catch(()=>({}));return{res,data}}
 function errMsg(d:any,fallback:string,status?:number){const code=(d?.error_code||d?.code||"").toString();const m=(d?.msg||d?.message||d?.error_description||d?.error||"").toString();
- if(code==="over_email_send_rate_limit"||/rate limit/i.test(m))return"Too many code emails sent. Wait 1 hour and try again, or sign in with password.";
+ if(code==="over_email_send_rate_limit"||/rate limit/i.test(m))return"Email code limit reached for this hour (free email sender allows only 2 code emails per hour for the whole site). Please sign in with Google or email + password now, or try the code again after 1 hour. This limit will rise once our own email sender is connected.";
  if(code==="email_address_not_authorized"||/not authorized/i.test(m))return"This email cannot receive a code yet — email sending setup is pending. Try Google sign-in, or tell the site owner.";
  if(code==="otp_expired"||/expired/i.test(m))return"Code expired. Tap Send code again for a new code.";
  if(code==="invalid_otp"||/invalid.*(otp|code|token)/i.test(m))return"Wrong code. Check the 6-digit code in your email and try again.";
+ if(/audience|nonce|id_token|unacceptable/i.test(m))return"Google sign-in could not be verified. Tap Continue with Google (other way) below.";
  if(/invalid login/i.test(m))return"Wrong email or password.";
  if(/email not confirmed/i.test(m))return"Email not confirmed yet. Use the email code sign-in instead — no password needed.";
  if(/already registered|already exists/i.test(m))return"This email already has an account. Sign in instead.";

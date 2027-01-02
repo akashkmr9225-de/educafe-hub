@@ -8,7 +8,7 @@ export interface GoogleSession{id?:string;name:string;email:string;avatar?:strin
 const SESSION_KEY="educafe_google_session";
 export function isGoogleAuthConfigured(){return Boolean(SUPABASE_URL&&SUPABASE_ANON_KEY)}
 export function getGoogleSession():GoogleSession|null{for(const st of [window.localStorage,window.sessionStorage]){try{const r=st.getItem(SESSION_KEY);if(r){const p=JSON.parse(r);if(p&&p.email)return p}}catch{}}return null}
-export function clearGoogleSession(){for(const st of [window.localStorage,window.sessionStorage]){try{st.removeItem(SESSION_KEY)}catch{}}}
+export function clearGoogleSession(){for(const st of [window.localStorage,window.sessionStorage]){try{st.removeItem(SESSION_KEY)}catch{}}try{window.dispatchEvent(new Event("educafe-auth"))}catch{}}
 // Phone-safe save: some phone browsers/PWA shells block localStorage; fall back
 // to sessionStorage (survives the Google redirect in the same tab) instead of
 // throwing after a successful login. Fresh login clears the toast flag so the

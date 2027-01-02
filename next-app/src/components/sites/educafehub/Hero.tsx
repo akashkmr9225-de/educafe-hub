@@ -60,7 +60,9 @@ export function LanguageBar() {
   useEffect(
     () =>
       watchAuthState((s) => {
-        setWho(s.profile ? s.profile.name : ""); setAvatar(getGoogleSession()?.avatar || ""); const onA=()=>setAvatar(getGoogleSession()?.avatar||""); window.addEventListener("educafe-auth",onA);
+        const g = getGoogleSession();
+        setWho(g?.name || (s.profile ? s.profile.name : ""));
+        setAvatar(g?.avatar || "");
       }),
     [],
   );

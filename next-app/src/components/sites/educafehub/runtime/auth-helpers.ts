@@ -17,9 +17,28 @@ export function getAuthState(): AuthState {
     const v = localStorage.getItem(PK);
     if (v) {
       const p = JSON.parse(v) as Profile;
-      return { profile: p };
+      if (p?.name) return { profile: p };
     }
   } catch {}
+  // Real sign-in (Google / email / OTP / redirect) stores the Supabase
+  // session under this key — the header must read it too, otherwise it
+  // keeps showing "Sign in" after a successful login.
+  for (const store of [localStorage, sessionStorage]) {
+    try {
+      const raw = store.getItem("educafe_google_session");
+      if (!raw) continue;
+      const s = JSON.parse(raw);
+      if (s?.email) {
+        return {
+          profile: {
+            name: s.name || String(s.email).split("@")[0],
+            contact: s.email,
+            kind: "school",
+          },
+        };
+      }
+    } catch {}
+  }
   return { profile: null };
 }
 
@@ -44,7 +63,20 @@ export function getAuthProfile(): Profile | null {
 export function watchAuthState(fn: (state: AuthState) => void): () => void {
   listeners.push(fn);
   fn(getAuthState());
+  // Supabase sign-in/out fires "educafe-auth"; another tab fires "storage".
+  // Re-read immediately so every header flips Sign in <-> profile at once.
+  const sync = () => fn(getAuthState());
+  try {
+    window.addEventListener("educafe-auth", sync);
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
+  } catch {}
   return () => {
     listeners = listeners.filter((l) => l !== fn);
+    try {
+      window.removeEventListener("educafe-auth", sync);
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
+    } catch {}
   };
 }

@@ -64,7 +64,7 @@ export function LanguageBar() {
     const sync = (s?: { profile: { name: string } | null }) => {
       let g: ReturnType<typeof getGoogleSession> = null;
       try { g = getGoogleSession(); } catch {}
-      setWho(g?.name || s?.profile?.name || getAuthState().profile?.name || "");
+      setWho(g?.name || s?.profile?.name || getAuthState().profile?.name || (g?.email ? String(g.email).split("@")[0] : ""));
       setAvatar(g?.avatar || "");
     };
     sync();
@@ -80,7 +80,7 @@ export function LanguageBar() {
   // Compact profile pill: first name only (full name stays in the profile menu),
   // so language + profile fit one neat row on a phone, profile right-aligned.
   const firstName = who.trim().split(/\s+/)[0] || "";
-  const profileIcon = avatar ? (<img src={avatar} alt="" width={26} height={26} style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover" }} />) : (
+  const profileIcon = avatar ? (<img src={avatar} alt="" width={26} height={26} referrerPolicy="no-referrer" style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />) : who ? (<span aria-hidden style={{width:26,height:26,borderRadius:"50%",display:"grid",placeItems:"center",background:"var(--teal,#0F766E)",color:"#FFFDF8",fontSize:11,fontWeight:800,flexShrink:0}}>{who.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase()}</span>) : (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>
   );
   return (
@@ -127,7 +127,7 @@ export function LanguageBar() {
               हिंदी
             </motion.span>
           </button>
-        </span><span className="grp topbar-actions" style={{marginLeft:"auto"}}>{who ? <button type="button" className="langbtn signedin" data-profile-pill="compact" data-signin-topright="box" style={{display:"inline-flex",alignItems:"center",gap:7,minHeight:44,padding:"9px 18px",borderRadius:999,border:"1.5px solid var(--teal,#0F766E)",background:"var(--surface,#FFFDF8)",color:"var(--teal-dark,#0B4F4A)",fontWeight:700,fontSize:15,boxShadow:"0 2px 10px rgba(11,79,74,.14)",cursor:"pointer",maxWidth:"42vw",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}} title={who} aria-haspopup="dialog" aria-label={`Profile: ${who}`} onClick={auth?.openAuth}>{profileIcon}<span>{firstName}</span></button> : <button type="button" className="langbtn" data-profile-pill="compact" data-signin-topright="box" style={{display:"inline-flex",alignItems:"center",gap:7,minHeight:44,padding:"9px 18px",borderRadius:999,border:"1.5px solid var(--teal,#0F766E)",background:"var(--surface,#FFFDF8)",color:"var(--teal-dark,#0B4F4A)",fontWeight:700,fontSize:15,boxShadow:"0 2px 10px rgba(11,79,74,.14)",cursor:"pointer",maxWidth:"42vw",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}} aria-haspopup="dialog" onClick={auth?.openAuth}>{profileIcon}<span data-i18n="navSignin">Sign in</span></button>}</span></span>
+        </span><span className="grp topbar-actions" style={{marginLeft:"auto"}}>{who ? <button type="button" className="langbtn signedin" data-profile-pill="compact" data-signin-topright="box" style={{display:"inline-flex",alignItems:"center",gap:7,minHeight:44,padding:"9px 18px",borderRadius:999,border:"1.5px solid var(--teal,#0F766E)",background:"var(--surface,#FFFDF8)",color:"var(--teal-dark,#0B4F4A)",fontWeight:700,fontSize:15,boxShadow:"0 2px 10px rgba(11,79,74,.14)",cursor:"pointer",maxWidth:"min(52vw,240px)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}} title={who} aria-haspopup="dialog" aria-label={`Profile: ${who}`} onClick={auth?.openAuth}>{profileIcon}<span style={{overflow:"hidden",textOverflow:"ellipsis"}}>{who}</span><span aria-hidden style={{fontSize:11,opacity:.65}}>▾</span></button> : <button type="button" className="langbtn" data-profile-pill="compact" data-signin-topright="box" style={{display:"inline-flex",alignItems:"center",gap:7,minHeight:44,padding:"9px 18px",borderRadius:999,border:"1.5px solid var(--teal,#0F766E)",background:"var(--surface,#FFFDF8)",color:"var(--teal-dark,#0B4F4A)",fontWeight:700,fontSize:15,boxShadow:"0 2px 10px rgba(11,79,74,.14)",cursor:"pointer",maxWidth:"min(52vw,240px)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}} aria-haspopup="dialog" onClick={auth?.openAuth}>{profileIcon}<span data-i18n="navSignin">Sign in</span></button>}</span></span>
       </div>
     </MotionConfig>
   );

@@ -1,4 +1,4 @@
-import { drawCanvasFooterWatermark } from "./watermark";
+﻿import { drawCanvasFooterWatermark } from "./watermark";
 import {
   $,
   c2b,
@@ -241,7 +241,7 @@ export function initPassport(): void {
         pp.bgRemoved = false;
         ($("ppDropImg") as HTMLImageElement).src = r.url;
         $("ppDrop").classList.add("hasimg");
-        $("ppName").textContent = `✔ ${f.name}`;
+        $("ppName").textContent = `âœ” ${f.name}`;
         (input("ppDownload") as HTMLButtonElement).disabled = false;
         syncDocButtons();
         $("ppMsg").textContent = "";
@@ -310,7 +310,7 @@ export function initPassport(): void {
       const spRaw = (input("ppStripDate") as HTMLInputElement).value;
       const spDate = spRaw ? spRaw.split("-").reverse().join("/") : "";
       const parts = [spName || label, spDate].filter(Boolean);
-      if (parts.length) label = parts.join("  •  ");
+      if (parts.length) label = parts.join("  â€¢  ");
     }
     let n = 0;
     for (let r = 0; r < rows; r++) {
@@ -364,10 +364,10 @@ export function initPassport(): void {
       alpha: 0.45,
     });
     const paperNames: Record<string, string> = {
-      "4x6": "4×6 inch",
-      "5x7": "5×7 inch",
-      "6x8": "6×8 inch",
-      "8x10": "8×10 inch",
+      "4x6": "4Ã—6 inch",
+      "5x7": "5Ã—7 inch",
+      "6x8": "6Ã—8 inch",
+      "8x10": "8Ã—10 inch",
       a5: "A5",
       a6: "A6",
       a4: "A4",
@@ -379,7 +379,7 @@ export function initPassport(): void {
     const typeLabel = T("ppType" + (input("ppPaperType").value || "glossy").replace(/^./, (c) => c.toUpperCase()));
     setHTML(
       "ppStat",
-      `<span>${T("ppSheetWord").replace("{paper}", paperLabel)}</span><span class='good'>${T("bkPhotosN").replace("{n}", String(copies))}</span><span>${pp.wmm}×${pp.hmm} mm · ${DPI} DPI · ${W}×${H} px</span><span>${typeLabel}</span>${pp.quality > DPI ? `<span>${T("ppQualityCapped")}</span>` : ""}${pp.copies > L.cap ? `<span>${T("ppMaxFit").replace("{cap}", String(L.cap)).replace("{paper}", paperLabel)}</span>` : ""}`,
+      `<span>${T("ppSheetWord").replace("{paper}", paperLabel)}</span><span class='good'>${T("bkPhotosN").replace("{n}", String(copies))}</span><span>${pp.wmm}Ã—${pp.hmm} mm Â· ${DPI} DPI Â· ${W}Ã—${H} px</span><span>${typeLabel}</span>${pp.quality > DPI ? `<span>${T("ppQualityCapped")}</span>` : ""}${pp.copies > L.cap ? `<span>${T("ppMaxFit").replace("{cap}", String(L.cap)).replace("{paper}", paperLabel)}</span>` : ""}`,
     );
     const copiesInputEl = input("ppCopiesInput");
     copiesInputEl.max = String(L.cap);
@@ -656,7 +656,7 @@ export function initPassportBulk(): void {
       rb.className = "btn ghost small";
       rb.style.fontSize = "12px";
       rb.style.padding = "2px 8px";
-      rb.textContent = "✕ " + T("ppThumbRemove");
+      rb.textContent = "âœ• " + T("ppThumbRemove");
       rb.addEventListener("click", () => {
         const ix = pb.items.indexOf(it);
         if (ix >= 0) {
@@ -756,10 +756,10 @@ export function initPassportBulk(): void {
     targetCv.height = cv.height;
     targetCtx.drawImage(cv, 0, 0);
     const paperNames: Record<string, string> = {
-      "4x6": "4×6 inch",
-      "5x7": "5×7 inch",
-      "6x8": "6×8 inch",
-      "8x10": "8×10 inch",
+      "4x6": "4Ã—6 inch",
+      "5x7": "5Ã—7 inch",
+      "6x8": "6Ã—8 inch",
+      "8x10": "8Ã—10 inch",
       a5: "A5",
       a6: "A6",
       a4: "A4",
@@ -772,7 +772,7 @@ export function initPassportBulk(): void {
     const typeLabelB = T("ppType" + (input("ppPaperType").value || "glossy").replace(/^./, (c) => c.toUpperCase()));
     setHTML(
       "ppBulkStat",
-      `<span>${T("ppSheetWord").replace("{paper}", paperLabel)}</span><span class='good'>${T("ppBulkStatPage").replace("{p}", String(pb.currentPage + 1)).replace("{n}", String(pb.sheets.length))}</span><span>${T("bkPhotosN").replace("{n}", String(pb.items.length))} · ${pb.wmm}×${pb.hmm} mm · ${effDpiBulk} DPI</span><span>${typeLabelB}</span>${pb.quality > effDpiBulk ? `<span>${T("ppQualityCapped")}</span>` : ""}`,
+      `<span>${T("ppSheetWord").replace("{paper}", paperLabel)}</span><span class='good'>${T("ppBulkStatPage").replace("{p}", String(pb.currentPage + 1)).replace("{n}", String(pb.sheets.length))}</span><span>${T("bkPhotosN").replace("{n}", String(pb.items.length))} Â· ${pb.wmm}Ã—${pb.hmm} mm Â· ${effDpiBulk} DPI</span><span>${typeLabelB}</span>${pb.quality > effDpiBulk ? `<span>${T("ppQualityCapped")}</span>` : ""}`,
     );
     const pageInfo = $("ppBulkPageInfo");
     pageInfo.textContent = T("ppPageInfo").replace("{p}", String(pb.currentPage + 1)).replace("{n}", String(pb.sheets.length)).replace("{c}", String(pb.items.length));
@@ -1010,7 +1010,7 @@ export function initPassportBulk(): void {
   input("ppBulkXlTemplate").addEventListener("click", async () => {
     try {
       if (!window.XLSX) {
-        await loadScriptOnce("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
+        await loadScriptOnce("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js");
       }
       const XLSX = window.XLSX as XlsxNamespace;
       const wb = XLSX.utils.book_new();
@@ -1035,7 +1035,7 @@ export function initPassportBulk(): void {
     status.className = "hint";
     try {
       if (!window.XLSX) {
-        await loadScriptOnce("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
+        await loadScriptOnce("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js");
       }
       const XLSX = window.XLSX as XlsxNamespace;
       const buf = await file.arrayBuffer();
@@ -1392,7 +1392,7 @@ export function initKb(): void {
     $("kbPreview").classList.add("show");
     setHTML(
       "kbStat",
-      `<span>${T("kbStatBefore")}: ${fmtKB(kb.file ? kb.file.size : 0)}</span><span class='good'>${T("kbStatNow")}: ${fmtKB(blob.size)}</span><span>${T("kbStatRule")}: ${ruleTxt}</span><span>${cw}×${ch} px</span>`,
+      `<span>${T("kbStatBefore")}: ${fmtKB(kb.file ? kb.file.size : 0)}</span><span class='good'>${T("kbStatNow")}: ${fmtKB(blob.size)}</span><span>${T("kbStatRule")}: ${ruleTxt}</span><span>${cw}Ã—${ch} px</span>`,
     );
     const dl = $("kbDownload") as HTMLAnchorElement;
     const ext = format === "png" ? "png" : format === "webp" ? "webp" : "jpg";
@@ -1664,7 +1664,7 @@ export function initSignature(): void {
     scheduleSgRender();
   });
   function sgLevelLabel(v: number): string {
-    return `(${v < 160 ? T("sgLevelLight") : v < 215 ? T("sgLevelMedium") : T("sgLevelStrong")} · ${v})`;
+    return `(${v < 160 ? T("sgLevelLight") : v < 215 ? T("sgLevelMedium") : T("sgLevelStrong")} Â· ${v})`;
   }
   let sgTimer: ReturnType<typeof setTimeout> | null = null;
   let sgPrevUrl = "";
@@ -1687,7 +1687,7 @@ export function initSignature(): void {
     loadImg(f)
       .then((r) => {
         sg.img = r.img;
-        $("sgName").textContent = `✔ ${f.name}`;
+        $("sgName").textContent = `âœ” ${f.name}`;
         (input("sgGo") as HTMLButtonElement).disabled = false;
         sgRender();
       })
@@ -1724,7 +1724,7 @@ export function initSignature(): void {
     sgPrevUrl = url;
     ($("sgImg") as HTMLImageElement).src = url;
     $("sgPreview").classList.add("show");
-    setHTML("sgStat", `<span class='good'>${fmtKB(blob.size)}</span><span>${out.width}×${out.height} px</span>`);
+    setHTML("sgStat", `<span class='good'>${fmtKB(blob.size)}</span><span>${out.width}Ã—${out.height} px</span>`);
     const dl = $("sgDownload") as HTMLAnchorElement;
     dl.href = url;
     dl.download = `${sg.file ? sg.file.name.replace(/\.[^.]+$/, "") : "signature"}-signature.jpg`;
@@ -1809,7 +1809,7 @@ export function initJoiner(): void {
   });
   function jnThLabel(): void {
     const v = parseInt(input("jnTh").value, 10) || 205;
-    $("jnThVal").textContent = `(${v < 160 ? T("sgLevelLight") : v < 215 ? T("sgLevelMedium") : T("sgLevelStrong")} · ${v})`;
+    $("jnThVal").textContent = `(${v < 160 ? T("sgLevelLight") : v < 215 ? T("sgLevelMedium") : T("sgLevelStrong")} Â· ${v})`;
   }
   input("jnTh").addEventListener("input", jnThLabel);
   jnThLabel();
@@ -1833,7 +1833,7 @@ export function initJoiner(): void {
     loadImg(f)
       .then((r) => {
         jn.photo = r.img;
-        $("jnPhotoName").textContent = `✔ ${f.name}`;
+        $("jnPhotoName").textContent = `âœ” ${f.name}`;
         jnReady();
       })
       .catch(() => {
@@ -1845,7 +1845,7 @@ export function initJoiner(): void {
     loadImg(f)
       .then((r) => {
         jn.sign = r.img;
-        $("jnSignName").textContent = `✔ ${f.name}`;
+        $("jnSignName").textContent = `âœ” ${f.name}`;
         jnReady();
       })
       .catch(() => {
@@ -1896,7 +1896,7 @@ export function initJoiner(): void {
     jnPrevUrl = url;
     ($("jnImg") as HTMLImageElement).src = url;
     $("jnPreview").classList.add("show");
-    setHTML("jnStat", `<span class='good'>${fmtKB(blob.size)}</span><span>${out.width}×${out.height} px</span>`);
+    setHTML("jnStat", `<span class='good'>${fmtKB(blob.size)}</span><span>${out.width}Ã—${out.height} px</span>`);
     const dl = $("jnDownload") as HTMLAnchorElement;
     dl.href = url;
     dl.download = `${jn.photoFile ? jn.photoFile.name.replace(/\.[^.]+$/, "") : "photo"}-with-signature.jpg`;
@@ -1926,7 +1926,7 @@ export function initCompressor(): void {
     cpRender();
   });
   input("cpQ").addEventListener("input", function (this: HTMLInputElement) {
-    $("cpQVal").textContent = `— ${this.value}%`;
+    $("cpQVal").textContent = `â€” ${this.value}%`;
     cpRender();
   });
   let cpTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1959,7 +1959,7 @@ export function initCompressor(): void {
       const saved = cp.file ? Math.round((1 - blob.size / cp.file.size) * 100) : 0;
       setHTML(
         "cpStat",
-        `<span>${T("kbStatBefore")}: ${cp.file ? fmtSize(cp.file.size) : "—"}</span><span class='good'>${T("kbStatNow")}: ${fmtSize(blob.size)}</span>${cp.file ? (blob.size > cp.file.size ? `<span style="color:var(--warn)">${T("cpLarger")}</span>` : saved > 0 ? `<span class='good'>${T("pcSmaller").replace("{p}", String(saved))}</span>` : "") : ""}<span>${cv.width}×${cv.height} px</span>`,
+        `<span>${T("kbStatBefore")}: ${cp.file ? fmtSize(cp.file.size) : "â€”"}</span><span class='good'>${T("kbStatNow")}: ${fmtSize(blob.size)}</span>${cp.file ? (blob.size > cp.file.size ? `<span style="color:var(--warn)">${T("cpLarger")}</span>` : saved > 0 ? `<span class='good'>${T("pcSmaller").replace("{p}", String(saved))}</span>` : "") : ""}<span>${cv.width}Ã—${cv.height} px</span>`,
       );
       const dl = $("cpDownload") as HTMLAnchorElement;
       dl.href = url;
@@ -1973,7 +1973,7 @@ export function initCompressor(): void {
     loadImg(f)
       .then((r) => {
         cp.img = r.img;
-        $("cpName").textContent = `✔ ${f.name} · ${fmtKB(f.size)}`;
+        $("cpName").textContent = `âœ” ${f.name} Â· ${fmtKB(f.size)}`;
         $("cpMsg").textContent = "";
         cpRender();
       })
@@ -1990,3 +1990,4 @@ const EX: Record<string, { w: number; h: number; min: number; max: number }> = {
   bank: { w: 200, h: 230, min: 20, max: 50 },
   bpsc: { w: 250, h: 350, min: 20, max: 50 },
 };
+

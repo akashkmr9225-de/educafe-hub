@@ -79,7 +79,7 @@ const STEPS: Record<string, [string, string, string]> = {
   "document-auto-crop": ["Upload a photo of the document — Aadhaar, certificate, any paper page, taken from above.", "Check the four corners — they are found automatically; drag any dot that is off the edge.", "Pick the look (original or B&W scan) and download the straightened page as JPG or PDF."],
   "photo-to-text": ["Upload a clear photo of the page, notice or document — straight, in good light.", "Pick the printed language (English, Hindi, or both) and press Extract text.", "Copy the text or download the .txt file — read it once before using it."],
   "document-scanner": ["Upload a photo of the document — straight, in good light, whole page in frame.", "Pick scan mode (B&W Scan, Grey, Colour Enhanced) and paper size (A4, A3, A5, Letter, Legal).", "Download the scan as JPG or PDF, or print at 300 DPI — exact paper size, white margins if needed."],
-  "student-photo-tracker": ["Download the Excel template (Serial Number, Student Name, Class, Section), fill it, and upload the list.", "Tap a student, then Camera or Choose from Gallery, check the preview and Approve — photo auto-saves renamed Serial_Name.jpg.", "Absent students stay Missing. Reopen any day, press Continue, finish, then download the renamed ZIP and tracker Excel."],
+  "student-photo-tracker": ["Download the Excel template (Serial Number, Student Name, Father's Name, Class, Section optional), fill it, and upload the list.", "Tap a student, then Camera or Choose from Gallery, check the preview and Approve — photo auto-saves renamed Serial_Name.jpg. Nothing downloads automatically.", "Absent students stay Missing. Reopen any day, press Continue, finish, then tap Download for the renamed ZIP and tracker Excel."],
   "document-scan-text-size": ["Upload a photo of the document — Aadhaar card front, certificate, any page, taken from above on a plain background.", "Check the four corners (found automatically — drag any dot that is off), pick the look, and add the back side if needed.", "Read the text in English+Hindi if you want it, pick the size and KB your form asks, and download JPG or PDF — nothing leaves your device."],
 };
 
@@ -125,7 +125,9 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
       {/* Privacy strip */}
       <div className="privacy-strip">
         <p style={{ fontWeight: 600, color: "var(--good)", margin: 0, fontSize: 16 }} data-i18n="privacyStrip">
-          🔒 Your file never leaves your device — everything is processed in your browser.
+          {tool.slug === "student-photo-tracker"
+            ? "🔒 Photos save on this device. Sign in to also save them privately to your account for 30 days, then they auto-delete — download the ZIP before that."
+            : "🔒 Your file never leaves your device — everything is processed in your browser."}
         </p>
       </div>
 

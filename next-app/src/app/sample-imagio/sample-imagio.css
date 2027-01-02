@@ -601,7 +601,7 @@ html[lang="hi"] .im-h3 {
   padding: 16px 16px 14px;
   text-decoration: none;
   color: var(--im-ink);
-  box-shadow: 0 10px 24px rgba(11,79,74,0.16), inset 0 1px 0 #fff, inset 0 -14px 22px rgba(15,118,110,0.08);
+  box-shadow: var(--im-shadow-lift, 0 10px 24px rgba(11,79,74,0.16));
   text-align: center;
 }
 .v8-card a::after {
@@ -609,8 +609,8 @@ html[lang="hi"] .im-h3 {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(115deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 38%, rgba(230,242,239,0.35) 62%, rgba(255,255,255,0) 100%);
-  opacity: 0.5;
+  background: linear-gradient(115deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 38%, rgba(var(--im-ring-rgb,15,118,110),0.10) 62%, rgba(255,255,255,0) 100%);
+  opacity: 0.45;
 }
 .v8-card a > * { position: relative; z-index: 1; }
 
@@ -618,6 +618,11 @@ html[lang="hi"] .im-h3 {
   .v8-card a:hover {
     border-color: var(--im-teal);
   }
+}
+.v8-card a:focus-visible {
+  outline: 3px solid rgba(var(--im-ring-rgb, 15, 118, 110), 0.55);
+  outline-offset: 3px;
+  border-color: var(--im-teal);
 }
 
 .v8-iconwrap {
@@ -660,8 +665,9 @@ html[lang="hi"] .im-h3 {
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: var(--im-ink);
-  background: #E6F2EF;
+  color: var(--im-teal);
+  background: var(--im-teal-tint);
+  border: 1px solid var(--im-teal-line);
   border-radius: 999px;
   padding: 3px 10px;
   margin-bottom: 7px;
@@ -682,7 +688,7 @@ html[lang="hi"] .im-h3 {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #6B6459;
+  color: var(--im-muted);
   margin-top: 4px;
   line-height: 1.35;
 }
@@ -1019,7 +1025,9 @@ html[lang="hi"] .im-h3 {
   }
   .v8-title {
     font-size: clamp(12.5px, 3.8vw, 15px);
+    line-height: 1.25;
   }
+  .v8-card a { gap: 9px; }
   .v8-sub {
     display: none;
   }

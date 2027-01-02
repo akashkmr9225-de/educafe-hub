@@ -2749,3 +2749,7 @@ html[data-theme="charcoal-gold"] .im-page .home-heart-btn.is-saved {
   .im-nav [data-signin-topright] { padding: 8px 12px !important; font-size: 13.5px !important; }
   .im-nav-brand-name { font-size: 18px; }
 }
+@media (max-width: 640px) {
+  .im-nav-right { flex-wrap: wrap; justify-content: flex-end; max-width: 64vw; }
+  .im-nav [data-signin-topright] { order: -1; }
+}

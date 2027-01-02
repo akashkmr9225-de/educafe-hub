@@ -41,9 +41,9 @@ export async function signOutSupabase(){const s=getGoogleSession();if(s?.access_
 // Email OTP (primary sign-in): Supabase emails a 6-digit code; verifying it
 // creates the account/profile on first use. create_user defaults to true.
 export async function sendEmailOtp(email:string,name?:string){
- const{res,data}=await authPost(`/auth/v1/otp`,{email,create_user:true,data:name?{full_name:name}:{}});
+ const{res,data}=await authPost(`/auth/v1/otp?redirect_to=${encodeURIComponent(window.location.origin+window.location.pathname)}`,{email,create_user:true,data:name?{full_name:name}:{}});
  if(!res.ok)throw new Error(errMsg(data,"Could not send code.",res.status));
- return"Code sent. Check your email inbox (and spam) for the 6-digit code."}
+ return"Email sent. Enter the 6-digit code from the email — or tap the sign-in link in that email."}
 export async function verifyEmailOtp(email:string,code:string){
  const{res,data}=await authPost(`/auth/v1/verify`,{type:"email",email,token:code.trim()});
  if(!res.ok)throw new Error(errMsg(data,"Could not verify code.",res.status));

@@ -625,9 +625,9 @@
       },
       "features": [
         {
-          "id": "tools15",
+          "id": "tools16",
           "span": "wide",
-          "title": { "en": "16 in-browser tools", "hi": "15 इन-ब्राउज़र टूल" },
+          "title": { "en": "16 in-browser tools", "hi": "16 इन-ब्राउज़र टूल" },
           "desc": {
             "en": "Photos, signatures, Aadhaar scans, PDFs, receipts, and marks calculators together in one calm directory.",
             "hi": "फ़ोटो, हस्ताक्षर, आधार स्कैन, PDF, रसीद और अंक कैलकुलेटर एक साफ़ सूची में।"
@@ -674,8 +674,8 @@
           "span": "wide",
           "title": { "en": "School ERP entry", "hi": "स्कूल ERP प्रवेश" },
           "desc": {
-            "en": "Jump straight into EduCafe School ERP for student records while keeping all 15 utility tools one click away.",
-            "hi": "छात्र रिकॉर्ड के लिए सीधे स्कूल ERP खोलें और सभी 15 उपयोगी टूल एक क्लिक की दूरी पर रखें।"
+            "en": "Jump straight into EduCafe School ERP for student records while keeping all 16 utility tools one click away.",
+            "hi": "छात्र रिकॉर्ड के लिए सीधे स्कूल ERP खोलें और सभी 16 उपयोगी टूल एक क्लिक की दूरी पर रखें।"
           }
         }
       ],

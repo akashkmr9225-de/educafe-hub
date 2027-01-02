@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { getGoogleSession } from "./runtime/supabase-auth";
+import { syncTrackerSession, fetchTrackerCloudSessions, deleteTrackerCloudSession, trackerExpiry, daysLeft, TRACKER_KEEP_DAYS } from "./runtime/tracker-cloud";
 
 type Student = { serial: string; name: string; father: string; cls: string; section: string; done: boolean; uploaded: boolean; photo?: string };
 // Old saved sessions have no father field — restore them with father blank, never crash or lose data.
 const normSession = (s: Session): Session => ({ ...s, students: (s.students || []).map(st => ({ ...st, father: st.father || "" })) });
-type Session = { id: string; name: string; created: number; updated: number; autoDownload: boolean; students: Student[] };
+type Session = { id: string; name: string; created: number; updated: number; expires?: number; autoDownload: boolean; students: Student[] };
 const DB = "educafe-photo-tracker";
 function idb(): Promise<IDBDatabase> { return new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore("sessions", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function dbAll(): Promise<Session[]> { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction("sessions").objectStore("sessions").getAll(); q.onsuccess = () => res((q.result as Session[]).map(normSession).sort((a, b) => b.updated - a.updated)); q.onerror = () => rej(q.error); }); }
@@ -39,15 +41,23 @@ export function StudentPhotoTrackerTool() {
   const [cur, setCur] = useState<Session | null>(null);
   const [q, setQ] = useState(""); const [filter, setFilter] = useState<"all" | "missing" | "done">("all");
   const [sel, setSel] = useState<number | null>(null); const [pending, setPending] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState(""); const [cloudMsg, setCloudMsg] = useState(""); const signedIn = typeof window !== "undefined" && !!getGoogleSession()?.access_token;
   const [webcam, setWebcam] = useState(false);
   const [ratio, setRatio] = useState<"passport" | "square" | "full">("passport");
   const [zoom, setZoom] = useState(1);
   const camRef = useRef<HTMLInputElement>(null); const galRef = useRef<HTMLInputElement>(null); const bulkRef = useRef<HTMLInputElement>(null);
   const [bulk, setBulk] = useState<{ url: string; name: string; assign: number }[]>([]); const [drag, setDrag] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null); const streamRef = useRef<MediaStream | null>(null);
-  useEffect(() => { dbAll().then(setSessions).catch(() => setMsg("Storage not available in this browser.")); }, []);
-  const save = async (s: Session) => { s.updated = Date.now(); setCur({ ...s }); await dbPut(s); setSessions(await dbAll()); };
+  useEffect(() => { (async () => { try { let local = await dbAll(); setSessions(local);
+    if (getGoogleSession()?.access_token) { const cloud = await fetchTrackerCloudSessions() as Session[];
+      for (const cs of cloud) { const ls = local.find(x => x.id === cs.id); if (!ls || cs.updated >= ls.updated) await dbPut(normSession(cs)); }
+      local = await dbAll(); setSessions(local);
+      setCloudMsg(cloud.length ? `☁ ${cloud.length} saved list(s) loaded from your account. Account copies auto-delete after ${TRACKER_KEEP_DAYS} days — download the ZIP anytime.` : `☁ Signed in: lists and photos also save to your account for ${TRACKER_KEEP_DAYS} days, then auto-delete.`);
+    } } catch { setMsg("Storage not available in this browser."); } })(); }, []);
+  const save = async (s: Session) => { s.updated = Date.now(); if (!s.expires) s.expires = Date.now() + TRACKER_KEEP_DAYS * 86400000; setCur({ ...s }); await dbPut(s); setSessions(await dbAll());
+    if (getGoogleSession()?.access_token) { const ok = await syncTrackerSession(s as never, dataUrlBlob).catch(() => false);
+      const dl = daysLeft(s); const exp = new Date(trackerExpiry(s)).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      setCloudMsg(ok ? `☁ Saved to your account. Auto-delete: ${exp} (${dl} day${dl === 1 ? "" : "s"} left).${dl <= 7 ? " ⚠ Download Renamed Photos ZIP soon — account copy will be deleted." : " Download ZIP anytime."}` : "☁ Account save did not finish — device copy is safe. Check internet and save again."); } };
   const done = cur?.students.filter(s => s.done).length || 0; const total = cur?.students.length || 0;
 
   async function template() { await sheetDownload([{ "Serial Number": "1", "Student Name": "Example Student", "Father's Name": "Example Father", Class: "10", Section: "A" }, { "Serial Number": "2", "Student Name": "", "Father's Name": "", Class: "", Section: "" }], "Student-Photo-Template.xlsx"); }
@@ -74,7 +84,8 @@ export function StudentPhotoTrackerTool() {
   return (<section className="card" id="student-photo-tracker" style={{ padding: 20 }}>
     <h2 style={{ marginTop: 0 }}>📷 Tool 16 — Student Photo Tracker <span className="hi-only">/ छात्र फ़ोटो ट्रैकर</span></h2>
     <p style={{ fontSize: 16 }}>Excel list → tap student → Camera or Gallery → Approve. Photo auto-saves and renames <b>Serial_Name.jpg</b>. Absent today? Reopen tomorrow and <b>Continue</b> — nothing is lost.</p>
-    <p style={{ margin: "8px 0", fontSize: 14 }}><small>Records are saved on this device. Use Export Backup to move to another device.</small></p>
+    <p style={{ margin: "8px 0", fontSize: 14 }}><small>{signedIn ? `Signed in: records also save privately to your account for ${TRACKER_KEEP_DAYS} days, then auto-delete. Device copy stays as fallback.` : `Records save on this device. Sign in (top of page) to also save privately to your account for ${TRACKER_KEEP_DAYS} days on any phone/computer.`} Use Export Backup to move to another device.</small></p>
+    {cloudMsg && <p className="msg" role="status" style={{ fontSize: 15 }}>{cloudMsg}</p>}
     {msg && <p className="msg" role="status" style={{ fontSize: 16 }}>{msg}</p>}
     {!cur && <>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -84,9 +95,9 @@ export function StudentPhotoTrackerTool() {
       </div>
       <p><small>Template columns only: Serial Number, Student Name, Father's Name, Class, Section (Section optional). Father's Name helps tell same-name students apart.</small></p>
       {sessions.length > 0 && <><h3>Saved on this device — Continue any day</h3>{sessions.map(s => <div key={s.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 14, padding: 14, marginBottom: 10 }}>
-        <div><b>{s.name}</b><br /><small>{s.students.filter(x => x.done).length}/{s.students.length} done · {s.students.filter(x => !x.done).length} missing · {new Date(s.updated).toLocaleString("en-IN")}</small></div>
+        <div><b>{s.name}</b><br /><small>{s.students.filter(x => x.done).length}/{s.students.length} done · {s.students.filter(x => !x.done).length} missing · {new Date(s.updated).toLocaleString("en-IN")}{signedIn && s.expires ? ` · ☁ account auto-delete ${new Date(trackerExpiry(s)).toLocaleDateString("en-IN")} (${daysLeft(s)} days left)${daysLeft(s) <= 7 ? " ⚠ download ZIP soon" : ""}` : ""}</small></div>
         <div style={{ display: "flex", gap: 8 }}><button className="btn" style={btn} onClick={() => setCur(s)}>▶ Continue</button>
-        <button className="btn ghost" style={btn} onClick={async () => { if (confirm("Delete this saved list and its photos from this device?")) { await dbDel(s.id); setSessions(await dbAll()); } }}>Delete</button></div></div>)}</>}
+        <button className="btn ghost" style={btn} onClick={async () => { if (confirm("Delete this saved list and its photos from this device and your account?")) { await deleteTrackerCloudSession(s as never).catch(() => {}); await dbDel(s.id); setSessions(await dbAll()); } }}>Delete</button></div></div>)}</>}
     </>}
     {cur && <>
       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}><h3 style={{ margin: 0 }}>{cur.name}</h3><button className="btn ghost" style={btn} onClick={() => { setCur(null); setSel(null); }}>← All saved lists</button></div>
@@ -152,6 +163,6 @@ export function StudentPhotoTrackerTool() {
           </div></div>}
       </div></div>}
     </>}
-    <p><small>🔒 Photos stay in this browser on this device — nothing is uploaded to a server. Clearing browser data can delete saved lists, so keep the ZIP / Backup safe.</small></p>
+    <p><small>🔒 Without sign-in, photos stay only in this browser on this device. Signed in, they save privately to your own account (only you can open them) for 30 days, then auto-delete — download the ZIP before that date. Clearing browser data can delete the device copy, so keep the ZIP / Backup safe.</small></p>
   </section>);
 }

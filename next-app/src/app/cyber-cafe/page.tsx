@@ -7,7 +7,7 @@ import { Footer } from "@/components/sites/educafehub/Legal";
 export const metadata: Metadata = {
   title: "Cyber Cafe Tools",
   description:
-    "All 15 free cyber cafe tools: passport photo sheets, exact-KB photo and signature resize, document scans, OCR, image to PDF, PDF compress, receipts and marks calculator.",
+    "All 16 free cyber cafe tools: passport photo sheets, exact-KB photo and signature resize, document scans, OCR, image to PDF, PDF compress, receipts and marks calculator.",
   alternates: { canonical: "https://educafehub.pages.dev/cyber-cafe/" },
   openGraph: {
     type: "website",
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     url: "https://educafehub.pages.dev/cyber-cafe/",
     title: "Cyber Cafe Tools | EduCafe Hub",
     description:
-      "All 15 free cyber cafe tools: passport photo sheets, exact-KB resize, signatures, document scans, OCR, PDFs, receipts and marks calculator.",
+      "All 16 free cyber cafe tools: passport photo sheets, exact-KB resize, signatures, document scans, OCR, PDFs, receipts and marks calculator.",
     images: [
       {
         url: "https://educafehub.pages.dev/og-image.png",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Cyber Cafe Tools | EduCafe Hub",
     description:
-      "All 15 free cyber cafe tools: passport photo sheets, exact-KB resize, signatures, document scans, OCR, PDFs, receipts and marks calculator.",
+      "All 16 free cyber cafe tools: passport photo sheets, exact-KB resize, signatures, document scans, OCR, PDFs, receipts and marks calculator.",
     images: ["https://educafehub.pages.dev/og-image.png"],
   },
 };

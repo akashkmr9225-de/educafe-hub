@@ -1,6 +1,6 @@
 # EduCafe Hub
 
-> 15 free in-browser tools for schools and cyber cafes — passport photo sheets, exact-KB photo & signature resize, document scans, OCR, image to PDF, PDF compress, receipts and a marks calculator. Every tool runs in the visitor's browser; files are never uploaded. Available in English and Hindi.
+> 16 free in-browser tools for schools and cyber cafes — passport photo sheets, exact-KB photo & signature resize, document scans, OCR, image to PDF, PDF compress, receipts and a marks calculator. Every tool runs in the visitor's browser; files are never uploaded. Available in English and Hindi.
 
 ## Tools (15)
 
@@ -22,7 +22,7 @@
 
 ## Pages
 
-- [EduCafe Hub — Home](https://educafehub.pages.dev/): All 15 free browser tools on one fast, installable bilingual page.
+- [EduCafe Hub — Home](https://educafehub.pages.dev/): All 16 free browser tools on one fast, installable bilingual page.
 - [Cyber Cafe Tools](https://educafehub.pages.dev/cyber-cafe/): Full 15-tool counter workspace.
 - [School ERP](https://educafehub.pages.dev/school-erp/): Browser-based School ERP (students, attendance, fees, exams, certificates, UDISE+/APAAR/RTE reports).
 

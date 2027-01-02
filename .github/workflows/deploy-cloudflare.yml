@@ -49,12 +49,14 @@ jobs:
             echo "GUARD FAIL: out/index.html contains legacy 'My Tasks'"
             exit 1
           fi
-          if grep -q "16 free" out/index.html; then
-            echo "GUARD FAIL: out/index.html contains stale '16 free'"
+          if grep -q "15 free" out/index.html; then
+            echo "GUARD FAIL: out/index.html contains stale '15 free'"
             exit 1
           fi
           grep -q "Document Auto Crop" out/index.html || { echo "GUARD FAIL: out/index.html missing 'Document Auto Crop'"; exit 1; }
-          grep -q "15 free" out/index.html || { echo "GUARD FAIL: out/index.html missing '15 free'"; exit 1; }
+          grep -q "16 free" out/index.html || { echo "GUARD FAIL: out/index.html missing '16 free'"; exit 1; }
+          grep -q "1 of 16" out/index.html || { echo "GUARD FAIL: Ready outputs carousel is not 16 cards"; exit 1; }
+          grep -q "Student Photo Tracker" out/index.html || { echo "GUARD FAIL: tracker missing from homepage"; exit 1; }
           for f in out/sw.js out/sitemap.xml out/robots.txt; do
             test -s "$f" || { echo "GUARD FAIL: $f missing or empty"; exit 1; }
             if grep -qiE "<!doctype|<html" "$f"; then

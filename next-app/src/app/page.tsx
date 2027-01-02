@@ -6,7 +6,7 @@ import "./sample-imagio/sample-imagio.css";
 export const metadata: Metadata = {
   title: { absolute: "EduCafe Hub | Free Tools for Schools and Cyber Cafes" },
   description:
-    "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
+    "16 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
   alternates: { canonical: "https://educafehub.pages.dev/" },
   openGraph: {
     type: "website",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     url: "https://educafehub.pages.dev/",
     title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
     description:
-      "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
+      "16 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
     images: [
       {
         url: "https://educafehub.pages.dev/og-image.png",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "EduCafe Hub | Free Tools for Schools and Cyber Cafes",
     description:
-      "15 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
+      "16 free browser tools for schools and cyber cafes: passport photos, exact-KB resize, signatures, document scans, PDFs, receipts and marks calculator.",
     images: ["https://educafehub.pages.dev/og-image.png"],
   },
 };

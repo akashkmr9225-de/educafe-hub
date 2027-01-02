@@ -6,7 +6,7 @@ import { LegalDoc, Footer } from "@/components/sites/educafehub/Legal";
 export const metadata: Metadata = {
   title: "Terms of Use",
   description:
-    "The terms for using EduCafe Hub — 15 free browser tools for schools, cyber cafes and students, provided as they are.",
+    "The terms for using EduCafe Hub — 16 free browser tools for schools, cyber cafes and students, provided as they are.",
   alternates: { canonical: "https://educafehub.pages.dev/terms/" },
   openGraph: {
     type: "website",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     url: "https://educafehub.pages.dev/terms/",
     title: "Terms of Use | EduCafe Hub",
     description:
-      "The terms for using EduCafe Hub — 15 free browser tools for schools, cyber cafes and students, provided as they are.",
+      "The terms for using EduCafe Hub — 16 free browser tools for schools, cyber cafes and students, provided as they are.",
     images: [
       {
         url: "https://educafehub.pages.dev/og-image.png",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Terms of Use | EduCafe Hub",
     description:
-      "The terms for using EduCafe Hub — 15 free browser tools for schools, cyber cafes and students, provided as they are.",
+      "The terms for using EduCafe Hub — 16 free browser tools for schools, cyber cafes and students, provided as they are.",
     images: ["https://educafehub.pages.dev/og-image.png"],
   },
 };

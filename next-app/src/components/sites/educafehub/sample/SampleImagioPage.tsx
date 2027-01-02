@@ -73,10 +73,11 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   "file-tools": Files,
   "receipt-bill-maker": Receipt,
   "marks-percentage-calculator": Scale,
+  "student-photo-tracker": Camera,
 };
 
 const TRUST_STRIP_ITEMS: { id: string; Icon: LucideIcon; en: string; hi: string }[] = [
-  { id: "tools15", Icon: Layers, en: "16 in-browser tools", hi: "15 इन-ब्राउज़र टूल" },
+  { id: "tools16", Icon: Layers, en: "16 in-browser tools", hi: "16 इन-ब्राउज़र टूल" },
   { id: "bilingual", Icon: Globe, en: "English & Hindi", hi: "अंग्रेज़ी और हिंदी" },
   { id: "privacy", Icon: HardDrive, en: "No-upload privacy", hi: "बिना अपलोड गोपनीयता" },
   { id: "exact", Icon: SlidersHorizontal, en: "Exact-KB & 300 DPI", hi: "ठीक KB और 300 DPI" },
@@ -99,6 +100,7 @@ const ARC_TOOL_ICONS: Record<string, string> = {
   "photo-to-text": "🔤",
   "document-scanner": "📠",
   "document-scan-text-size": "🪪",
+  "student-photo-tracker": "📷",
 };
 
 export const ARC_TOOL_SUBS: Record<string, { en: string; hi: string }> = {
@@ -117,6 +119,7 @@ export const ARC_TOOL_SUBS: Record<string, { en: string; hi: string }> = {
   "photo-to-text": { en: "English + Hindi OCR", hi: "अंग्रेज़ी + हिंदी OCR" },
   "document-scanner": { en: "B&W grey colour", hi: "B&W ग्रे रंगीन" },
   "document-scan-text-size": { en: "Crop text exact KB", hi: "क्रॉप टेक्स्ट ठीक KB" },
+  "student-photo-tracker": { en: "Class photos renamed", hi: "कक्षा फ़ोटो नाम सहित" },
 };
 
 function HeroToolArc({
@@ -312,6 +315,7 @@ const READY_ITEMS: {
   { kind: "ocr", slug: "photo-to-text", t: { en: "Photo to Text", hi: "फ़ोटो से टेक्स्ट" }, m: { en: "English + Hindi OCR", hi: "अंग्रेज़ी + हिंदी OCR" } },
   { kind: "scanner", slug: "document-scanner", t: { en: "Doc Scanner", hi: "डॉक स्कैनर" }, m: { en: "B&W · Gray · Colour", hi: "B&W · ग्रे · रंगीन" } },
   { kind: "scanTextSize", slug: "document-scan-text-size", t: { en: "Scan Text & KB", hi: "स्कैन टेक्स्ट और KB" }, m: { en: "Crop · OCR · Exact KB", hi: "क्रॉप · OCR · ठीक KB" } },
+  { kind: "tracker", slug: "student-photo-tracker", t: { en: "Student Photo Tracker", hi: "छात्र फ़ोटो ट्रैकर" }, m: { en: "Excel list · Serial_Name ZIP", hi: "Excel सूची · Serial_Name ZIP" } },
 ];
 
 function SampleLangToggle() {
@@ -926,7 +930,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
               </div>
             </section>
 
-            {/* Ready outputs — React Bits CircularCarousel (cylinder/rise, 15 local SVG items); static grid fallback for phone/reduced-motion */}
+            {/* Ready outputs — React Bits CircularCarousel (cylinder/rise, 16 local SVG items); static grid fallback for phone/reduced-motion */}
             <section
               ref={readyRef}
               id="ready-outputs"

@@ -15,7 +15,8 @@ export type OutputKind =
   | "autoCrop"
   | "ocr"
   | "scanner"
-  | "scanTextSize";
+  | "scanTextSize"
+  | "tracker";
 
 const bgStyle = { fill: "var(--im-soft)" };
 const cardStyle = { fill: "var(--im-surface)", stroke: "var(--im-line)", strokeWidth: 1.2 };
@@ -263,6 +264,28 @@ export function HomeOutputArt({ kind = "passport" }: { kind?: OutputKind }) {
         <text x="80" y="89" textAnchor="middle" style={inkStyle} fontSize="7.5" fontWeight="700" fontFamily="system-ui, sans-serif">OCR</text>
         <rect x="106" y="76" width="38" height="20" rx="5" style={accentStyle} />
         <text x="125" y="89" textAnchor="middle" style={btnInkStyle} fontSize="7.5" fontWeight="700" fontFamily="system-ui, sans-serif">KB</text>
+      </svg>
+    );
+  }
+  if (kind === "tracker") {
+    return (
+      <svg viewBox="0 0 160 112" width="160" height="112" aria-hidden="true">
+        <rect width="160" height="112" rx="10" style={bgStyle} />
+        <rect x="16" y="14" width="128" height="84" rx="7" style={cardStyle} />
+        {[24, 48, 72].map((y, i) => (
+          <g key={y}>
+            <rect x="24" y={y} width="26" height="18" rx="4" fill="var(--im-teal-tint)" stroke="var(--im-line)" strokeWidth="1" />
+            <circle cx="37" cy={y + 7} r="3.5" style={accentStyle} />
+            <path d={`M31 ${y + 16}c1-3.5 11-3.5 12 0`} style={accentStyle} />
+            <rect x="56" y={y + 3} width={i === 1 ? 44 : 58} height="5" rx="2.5" fill="var(--im-line)" />
+            <rect x="56" y={y + 11} width="34" height="4" rx="2" fill="var(--im-line)" opacity="0.7" />
+            {i < 2 ? (
+              <path d={`M122 ${y + 9}l4 4 7-8`} fill="none" stroke="var(--im-teal)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            ) : (
+              <circle cx="128" cy={y + 9} r="6" fill="none" stroke="var(--im-line)" strokeWidth="2" />
+            )}
+          </g>
+        ))}
       </svg>
     );
   }

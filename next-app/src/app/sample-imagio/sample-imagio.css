@@ -2742,3 +2742,10 @@ html[data-theme="charcoal-gold"] .im-page .home-heart-btn.is-saved {
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 768px) {
   .im-page { padding-top: 76px; }
 }
+
+/* Top-right Sign in box must fit phones (2 Jan 2027) */
+@media (max-width: 640px) {
+  .im-nav-right { gap: 6px; }
+  .im-nav [data-signin-topright] { padding: 8px 12px !important; font-size: 13.5px !important; }
+  .im-nav-brand-name { font-size: 18px; }
+}

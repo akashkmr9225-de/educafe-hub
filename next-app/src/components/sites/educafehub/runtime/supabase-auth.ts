@@ -1,80 +1,24 @@
-// Optional Google Sign-In helper (Supabase Auth REST/OAuth, zero bundled keys).
-// Tools are never gated behind sign-in. Until NEXT_PUBLIC_SUPABASE_URL and
-// NEXT_PUBLIC_SUPABASE_ANON_KEY are configured in hosting env vars, the UI
-// honestly reports setup pending and never simulates a logged-in session.
-
-const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
-const SUPABASE_ANON_KEY = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
-
-export interface GoogleSession {
-  name: string;
-  email: string;
-  provider: "google";
-}
-
-const SESSION_KEY = "educafe_google_session";
-
-export function isGoogleAuthConfigured(): boolean {
-  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-}
-
-export function getGoogleSession(): GoogleSession | null {
-  try {
-    const raw = window.localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as GoogleSession;
-    if (parsed && parsed.email && parsed.provider === "google") return parsed;
-  } catch {
-    // ignore storage errors
-  }
-  return null;
-}
-
-export function clearGoogleSession(): void {
-  try {
-    window.localStorage.removeItem(SESSION_KEY);
-  } catch {
-    // ignore
-  }
-}
-
-export function startGoogleSignIn(): boolean {
-  if (!isGoogleAuthConfigured() || typeof window === "undefined") return false;
-  const redirectTo = `${window.location.origin}${window.location.pathname}`;
-  const url = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
-  window.location.assign(url);
-  return true;
-}
-
-export async function completeGoogleSignInFromHash(): Promise<GoogleSession | null> {
-  if (!isGoogleAuthConfigured() || typeof window === "undefined") return null;
-  if (!window.location.hash.includes("access_token=")) return null;
-  const params = new URLSearchParams(window.location.hash.slice(1));
-  const token = params.get("access_token");
-  if (!token) return null;
-
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        apikey: SUPABASE_ANON_KEY,
-      },
-    });
-    if (!res.ok) return null;
-    const user = (await res.json()) as {
-      email?: string;
-      user_metadata?: { full_name?: string; name?: string };
-    };
-    if (!user.email) return null;
-    const session: GoogleSession = {
-      name: user.user_metadata?.full_name || user.user_metadata?.name || user.email.split("@")[0],
-      email: user.email,
-      provider: "google",
-    };
-    window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    return session;
-  } catch {
-    return null;
-  }
-}
+const SUPABASE_URL=(process.env.NEXT_PUBLIC_SUPABASE_URL??"").trim().replace(/\/+$/,"");
+const SUPABASE_ANON_KEY=(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY??"").trim();
+export interface GoogleSession{id?:string;name:string;email:string;avatar?:string;provider:"google"|"email";access_token?:string;refresh_token?:string;expires_at?:number}
+const SESSION_KEY="educafe_google_session";
+export function isGoogleAuthConfigured(){return Boolean(SUPABASE_URL&&SUPABASE_ANON_KEY)}
+export function getGoogleSession():GoogleSession|null{try{const r=window.localStorage.getItem(SESSION_KEY);if(!r)return null;const p=JSON.parse(r);if(p&&p.email)return p}catch{}return null}
+export function clearGoogleSession(){try{window.localStorage.removeItem(SESSION_KEY)}catch{}}
+function save(s:GoogleSession){window.localStorage.setItem(SESSION_KEY,JSON.stringify(s));return s}
+async function userFromToken(token:string,refresh?:string,expires?:number,provider:"google"|"email"="email"):Promise<GoogleSession|null>{
+ const res=await fetch(`${SUPABASE_URL}/auth/v1/user`,{headers:{Authorization:`Bearer ${token}`,apikey:SUPABASE_ANON_KEY}});
+ if(!res.ok)return null;const u=await res.json();if(!u.email)return null;
+ const s:GoogleSession={id:u.id,name:u.user_metadata?.full_name||u.user_metadata?.name||u.email.split("@")[0],email:u.email,avatar:u.user_metadata?.avatar_url||u.user_metadata?.picture||"",provider:u.app_metadata?.provider==="google"?"google":provider,access_token:token,refresh_token:refresh,expires_at:expires?Date.now()+expires*1000:undefined};
+ save(s);void upsertProfile(s);return s}
+async function upsertProfile(s:GoogleSession){if(!s.id||!s.access_token)return;try{await fetch(`${SUPABASE_URL}/rest/v1/profiles`,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${s.access_token}`,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify({id:s.id,full_name:s.name,email:s.email,avatar_url:s.avatar||null})})}catch{}}
+export function startGoogleSignIn(){if(!isGoogleAuthConfigured())return false;const r=`${window.location.origin}${window.location.pathname}`;window.location.assign(`${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(r)}`);return true}
+export async function completeGoogleSignInFromHash():Promise<GoogleSession|null>{if(!isGoogleAuthConfigured()||!window.location.hash.includes("access_token="))return null;const p=new URLSearchParams(window.location.hash.slice(1));const t=p.get("access_token");if(!t)return null;if(p.get("type")==="recovery"){window.sessionStorage.setItem("educafe_recovery_token",t);return null}const s=await userFromToken(t,p.get("refresh_token")||undefined,Number(p.get("expires_in")||0),"google");if(s)window.history.replaceState(null,"",window.location.pathname+window.location.search);return s}
+async function authPost(path:string,body:object){const res=await fetch(`${SUPABASE_URL}${path}`,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await res.json().catch(()=>({}));return{res,data}}
+function errMsg(d:any,fallback:string){const m=(d?.msg||d?.message||d?.error_description||d?.error||"").toString();if(/invalid login/i.test(m))return"Wrong email or password.";if(/email not confirmed/i.test(m))return"Email not confirmed yet. Open your email and click the confirm link, then sign in.";if(/already registered/i.test(m))return"This email already has an account. Sign in instead.";return m||fallback}
+export async function emailSignUp(name:string,email:string,password:string){const{res,data}=await authPost(`/auth/v1/signup?redirect_to=${encodeURIComponent(window.location.origin+window.location.pathname)}`,{email,password,data:{full_name:name}});if(!res.ok)throw new Error(errMsg(data,"Could not create account."));if(data.access_token){const s=await userFromToken(data.access_token,data.refresh_token,data.expires_in,"email");return{session:s,message:"Account created. You are signed in."}}return{session:null,message:"Account created. Check your email, click the confirm link, then sign in here."}}
+export async function emailSignIn(email:string,password:string){const{res,data}=await authPost(`/auth/v1/token?grant_type=password`,{email,password});if(!res.ok)throw new Error(errMsg(data,"Could not sign in."));const s=await userFromToken(data.access_token,data.refresh_token,data.expires_in,"email");if(!s)throw new Error("Signed in, but profile could not load. Try again.");return s}
+export async function forgotPassword(email:string){const{res,data}=await authPost(`/auth/v1/recover?redirect_to=${encodeURIComponent(window.location.origin+window.location.pathname)}`,{email});if(!res.ok)throw new Error(errMsg(data,"Could not send reset email."));return"Check your email for the password reset link."}
+export async function setNewPassword(password:string){const t=window.sessionStorage.getItem("educafe_recovery_token");if(!t)throw new Error("Reset link expired. Use Forgot password again.");const res=await fetch(`${SUPABASE_URL}/auth/v1/user`,{method:"PUT",headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${t}`,"Content-Type":"application/json"},body:JSON.stringify({password})});if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(errMsg(d,"Could not set new password."))}window.sessionStorage.removeItem("educafe_recovery_token");window.history.replaceState(null,"",window.location.pathname);return"Password changed. Sign in with your new password."}
+export function hasRecoveryToken(){try{return Boolean(window.sessionStorage.getItem("educafe_recovery_token"))||window.location.hash.includes("type=recovery")}catch{return false}}
+export async function signOutSupabase(){const s=getGoogleSession();if(s?.access_token){try{await fetch(`${SUPABASE_URL}/auth/v1/logout`,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${s.access_token}`}})}catch{}}clearGoogleSession()}

@@ -26,7 +26,7 @@ export default function NotFound() {
               Go to the home page
             </Link>
             <Link className="btn ghost" href="/#tools" data-i18n="nfTools">
-              See all 15 tools
+              See all 16 tools
             </Link>
           </div>
         </div>

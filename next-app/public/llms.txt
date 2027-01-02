@@ -33,3 +33,5 @@
 - [Terms of Use](https://educafehub.pages.dev/terms/)
 - [Cookie Policy](https://educafehub.pages.dev/cookies/)
 - [Refund Policy](https://educafehub.pages.dev/refund/)
+
+- Student Photo Tracker: https://educafehub.pages.dev/tools/student-photo-tracker/ — Excel list, camera/gallery photo, auto rename Serial_Name.jpg, continue any day, ZIP + tracker.

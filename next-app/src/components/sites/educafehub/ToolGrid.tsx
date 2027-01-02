@@ -19,6 +19,7 @@ const ICONS: Record<string, string> = {
   "photo-to-text": "🔤",
   "document-scanner": "📠",
   "document-scan-text-size": "🪪",
+  "student-photo-tracker": "📷",
 };
 
 const COLORS: Record<string, string> = {
@@ -37,6 +38,7 @@ const COLORS: Record<string, string> = {
   "photo-to-text": "#7C3AED",
   "document-scanner": "#0B3D2E",
   "document-scan-text-size": "#0F766E",
+  "student-photo-tracker": "#EA580C",
 };
 
 

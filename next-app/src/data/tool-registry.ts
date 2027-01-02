@@ -210,6 +210,19 @@ export const TOOLS: Tool[] = [
     initFunction: "initDocScanTextSize",
     sectionId: "doc-scan-text-size",
   },
+  {
+    slug: "student-photo-tracker",
+    nameEn: "Student Photo Tracker",
+    nameHi: "छात्र फ़ोटो ट्रैकर",
+    titleEn: "Student Photo Tracker — Excel List, Click or Gallery Photo, Auto Rename Serial_Name, Continue Any Day",
+    titleHi: "छात्र फ़ोटो ट्रैकर — Excel सूची, कैमरा या गैलरी फ़ोटो, ऑटो रीनेम, किसी भी दिन जारी रखें",
+    descriptionEn: "Student photo tracker for schools and CBSE: download the Excel template (Serial Number, Student Name, Class, Section), tap a student, click with camera or choose from gallery, approve, and the photo auto-saves renamed Serial_Name.jpg. Absent students stay Missing — reopen any day and Continue. ZIP and tracker Excel download. Saved on this device, nothing uploaded.",
+    descriptionHi: "स्कूल और CBSE के लिए छात्र फ़ोटो ट्रैकर: Excel टेम्पलेट डाउनलोड करें, छात्र पर टैप करें, कैमरा या गैलरी से फ़ोटो चुनें, Approve करें — फ़ोटो Serial_Name.jpg नाम से ऑटो-सेव। अनुपस्थित छात्र Missing रहेंगे, किसी भी दिन Continue करें।",
+    category: "photo",
+    component: "StudentPhotoTrackerTool",
+    initFunction: "initStudentPhotoTracker",
+    sectionId: "student-photo-tracker",
+  },
 ];
 
 export function getToolBySlug(slug: string): Tool | undefined {

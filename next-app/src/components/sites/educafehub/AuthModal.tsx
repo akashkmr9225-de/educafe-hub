@@ -174,8 +174,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               ) : (
                 <p style={{ margin: 0, color: "var(--ink2)" }}>
                   {lang === "hi"
-                    ? "Google साइन-इन अभी सेटअप प्रतीक्षित है (मुफ़्त Supabase कुंजी अभी नहीं जोड़ी गई)। सभी 15 टूल बिना साइन-इन के पूरी तरह मुफ़्त और खुले हैं।"
-                    : "Google sign-in setup is pending (free Supabase keys not yet added). All 15 tools remain free and open without signing in."}
+                    ? "Google साइन-इन अभी सेटअप प्रतीक्षित है (मुफ़्त Supabase कुंजी अभी नहीं जोड़ी गई)। सभी 16 टूल बिना साइन-इन के पूरी तरह मुफ़्त और खुले हैं।"
+                    : "Google sign-in setup is pending (free Supabase keys not yet added). All 16 tools remain free and open without signing in."}
                 </p>
               )}
             </div>

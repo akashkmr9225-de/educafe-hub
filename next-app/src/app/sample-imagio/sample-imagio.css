@@ -2767,6 +2767,12 @@ html[data-theme="charcoal-gold"] .im-footer-shell {
   color: var(--im-ink);
 }
 
+/* School / Cyber Cafe / Install App buttons: readable contrast in all 10 themes */
+.im-page .v7-btn { background: var(--im-surface); color: var(--im-ink); border-color: var(--im-teal); }
+.im-page .v7-btn.primary { background: var(--im-teal); color: var(--im-btn-ink); border-color: var(--im-teal); }
+.im-page .v7-btn:hover, .im-page .v7-btn:focus-visible { color: var(--im-ink); }
+.im-page .v7-btn.primary:hover, .im-page .v7-btn.primary:focus-visible { color: var(--im-btn-ink); }
+
 @media (prefers-reduced-motion: reduce) {
   .im-page::before,
   .im-hero::before,

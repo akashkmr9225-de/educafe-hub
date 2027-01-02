@@ -5,6 +5,7 @@ import { useState, useEffect, useSyncExternalStore, createContext, useContext, F
 import { MotionConfig, motion } from "motion/react";
 import { AuthModal } from "./AuthModal";
 import { watchAuthState } from "./runtime/auth-helpers";
+import { getGoogleSession } from "./runtime/supabase-auth";
 import { getLang, onLangChange } from "./runtime/state";
 import { TOOLS } from "@/data/tool-registry";
 import { useHydratedReducedMotion } from "./HomeMotion";
@@ -55,18 +56,18 @@ export function LanguageBar() {
   const auth = useAuth();
   const prefersReduced = useHydratedReducedMotion();
   const activeLang = useSyncExternalStore(onLangChange, getLang, () => "en" as const);
-  const [who, setWho] = useState("");
+  const [who, setWho] = useState(""); const [avatar, setAvatar] = useState("");
   useEffect(
     () =>
       watchAuthState((s) => {
-        setWho(s.profile ? s.profile.name : "");
+        setWho(s.profile ? s.profile.name : ""); setAvatar(getGoogleSession()?.avatar || ""); const onA=()=>setAvatar(getGoogleSession()?.avatar||""); window.addEventListener("educafe-auth",onA);
       }),
     [],
   );
   // Compact profile pill: first name only (full name stays in the profile menu),
   // so language + profile fit one neat row on a phone, profile right-aligned.
   const firstName = who.trim().split(/\s+/)[0] || "";
-  const profileIcon = (
+  const profileIcon = avatar ? (<img src={avatar} alt="" width={26} height={26} style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover" }} />) : (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>
   );
   return (

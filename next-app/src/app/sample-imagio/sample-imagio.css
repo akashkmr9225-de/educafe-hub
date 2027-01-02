@@ -2753,3 +2753,4 @@ html[data-theme="charcoal-gold"] .im-page .home-heart-btn.is-saved {
   .im-nav-right { flex-wrap: wrap; justify-content: flex-end; max-width: 64vw; }
   .im-nav [data-signin-topright] { order: -1; }
 }
+@media (max-width: 640px) { .im-nav-right { max-width: 58vw; } }

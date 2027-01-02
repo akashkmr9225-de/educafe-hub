@@ -9,7 +9,7 @@ const SESSION_KEY="educafe_google_session";
 export function isGoogleAuthConfigured(){return Boolean(SUPABASE_URL&&SUPABASE_ANON_KEY)}
 export function getGoogleSession():GoogleSession|null{try{const r=window.localStorage.getItem(SESSION_KEY);if(!r)return null;const p=JSON.parse(r);if(p&&p.email)return p}catch{}return null}
 export function clearGoogleSession(){try{window.localStorage.removeItem(SESSION_KEY)}catch{}}
-function save(s:GoogleSession){window.localStorage.setItem(SESSION_KEY,JSON.stringify(s));return s}
+function save(s:GoogleSession){window.localStorage.setItem(SESSION_KEY,JSON.stringify(s));try{window.dispatchEvent(new Event("educafe-auth"))}catch{}return s}
 async function userFromToken(token:string,refresh?:string,expires?:number,provider:"google"|"email"="email"):Promise<GoogleSession|null>{
  const res=await fetch(`${SUPABASE_URL}/auth/v1/user`,{headers:{Authorization:`Bearer ${token}`,apikey:SUPABASE_ANON_KEY}});
  if(!res.ok)return null;const u=await res.json();if(!u.email)return null;
@@ -55,3 +55,30 @@ export async function setPasswordForSession(accessToken:string,password:string){
  const res=await fetch(`${SUPABASE_URL}/auth/v1/user`,{method:"PUT",headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${accessToken}`,"Content-Type":"application/json"},body:JSON.stringify({password})});
  if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(errMsg(d,"Could not set password.",res.status))}
  return"Password set."}
+
+// Google Identity Services (free, no custom domain): consent runs on
+// educafehub.pages.dev, ID token exchanged with Supabase directly.
+export const GOOGLE_CLIENT_ID="865521173412-1rrqk04aakcrkq51pt9oc4b2ba5fjoqi.apps.googleusercontent.com";
+export async function signInWithGoogleIdToken(credential:string){
+ const{res,data}=await authPost(`/auth/v1/token?grant_type=id_token`,{provider:"google",id_token:credential});
+ if(!res.ok)throw new Error(errMsg(data,"Google sign-in failed.",res.status));
+ const s=await userFromToken(data.access_token,data.refresh_token,data.expires_in,"google");
+ if(!s)throw new Error("Google sign-in worked, but profile could not load. Try again.");return s}
+// Profile picture: square-crop in browser, upload to public-read "avatars"
+// bucket under the user's own folder (write restricted by storage policies),
+// then save the public URL on the profile row + local session.
+export async function uploadAvatar(file:File):Promise<GoogleSession>{
+ const s=getGoogleSession();if(!s?.id||!s.access_token)throw new Error("Sign in first, then add a profile picture.");
+ const bmp=await createImageBitmap(file);const side=Math.min(bmp.width,bmp.height);
+ const c=document.createElement("canvas");c.width=c.height=256;const ctx=c.getContext("2d")!;
+ ctx.drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,256,256);
+ const blob=await new Promise<Blob|null>(r=>c.toBlob(r,"image/jpeg",0.88));if(!blob)throw new Error("Could not read that image. Try another photo.");
+ const path=`${s.id}/avatar.jpg`;
+ const res=await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${path}`,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${s.access_token}`,"Content-Type":"image/jpeg","x-upsert":"true"},body:blob});
+ if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(errMsg(d,"Could not upload picture.",res.status))}
+ const url=`${SUPABASE_URL}/storage/v1/object/public/avatars/${path}?v=${Date.now()}`;
+ const next={...s,avatar:url};save(next);void upsertProfile(next);return next}
+export async function removeAvatar():Promise<GoogleSession|null>{
+ const s=getGoogleSession();if(!s?.id||!s.access_token)return s;
+ try{await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${s.id}/avatar.jpg`,{method:"DELETE",headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${s.access_token}`}})}catch{}
+ const next={...s,avatar:""};save(next);void upsertProfile(next);return next}

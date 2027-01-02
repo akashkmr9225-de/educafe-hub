@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/hooks/useLang";
 import { getAuthState, clearAuthState, watchAuthState } from "./runtime/auth-helpers";
-import { isGoogleAuthConfigured,getGoogleSession,startGoogleSignIn,completeGoogleSignInFromHash,emailSignIn,sendEmailOtp,verifyEmailOtp,setPasswordForSession,forgotPassword,setNewPassword,hasRecoveryToken,signOutSupabase,type GoogleSession } from "./runtime/supabase-auth";
+import { isGoogleAuthConfigured,getGoogleSession,startGoogleSignIn,completeGoogleSignInFromHash,emailSignIn,sendEmailOtp,verifyEmailOtp,setPasswordForSession,forgotPassword,setNewPassword,uploadAvatar,removeAvatar,hasRecoveryToken,signOutSupabase,GOOGLE_CLIENT_ID,signInWithGoogleIdToken,type GoogleSession } from "./runtime/supabase-auth";
 import { T } from "./runtime/state";
 // Sir's exact flow (2 Jan 2027):
 // Sign in click -> two options: Create account / Sign in.
@@ -18,6 +18,14 @@ export function AuthModal({open,onClose}:{open:boolean;onClose:()=>void}){
  const backdropRef=useRef<HTMLDivElement>(null);const lang=useLang();const ready=isGoogleAuthConfigured();
  useEffect(()=>{setUser(getGoogleSession());void completeGoogleSignInFromHash().then(s=>{if(s)setUser(s);setRecovery(hasRecoveryToken())});return watchAuthState(setAuth)},[]);
  useEffect(()=>{if(open){setErr("");setMsg("");setRecovery(hasRecoveryToken())}},[open]);
+ const gisRef=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(!open||user)return;let dead=false;
+  const init=()=>{const g=(window as any).google;if(dead||!g?.accounts?.id||!gisRef.current)return;
+   g.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:(r:any)=>{if(r?.credential)void run(async()=>{setUser(await signInWithGoogleIdToken(r.credential));setMsg("Signed in with Google.")})}});
+   gisRef.current.innerHTML="";g.accounts.id.renderButton(gisRef.current,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"pill",width:340});};
+  if((window as any).google?.accounts?.id)init();
+  else{const sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=init;document.head.appendChild(sc)}
+  return()=>{dead=true}},[open,user]);
  if(!open)return null;
  const run=async(fn:()=>Promise<void>)=>{setBusy(true);setErr("");setMsg("");try{await fn()}catch(e:any){setErr(e?.message||"Something went wrong. Try again.")}finally{setBusy(false)}};
  const switchTab=(t:"in"|"up")=>{setTab(t);setStep(1);setErr("");setMsg("")};
@@ -45,7 +53,12 @@ export function AuthModal({open,onClose}:{open:boolean;onClose:()=>void}){
    {user?(<div className="auth-profile">
      {user.avatar?<img src={user.avatar} alt="" width={64} height={64} style={{borderRadius:"50%"}}/>:<div aria-hidden style={{width:64,height:64,borderRadius:"50%",display:"grid",placeItems:"center",background:"var(--surface2)",fontWeight:800,fontSize:24}}>{user.name.slice(0,1).toUpperCase()}</div>}
      <p>Signed in with {user.provider==="google"?"Google":"Email"}</p><h3 id="authTitle">{user.name}</h3><p className="auth-meta">{user.email}</p>
-     {msg&&<p className="msg" role="status">{msg}</p>}
+     {msg&&<p className="msg" role="status">{msg}</p>}{err&&<p className="msg warn" role="alert">{err}</p>}
+     <div style={{display:"flex",gap:8,justifyContent:"center",flexWrap:"wrap",margin:"10px 0"}}>
+      <label className="btn ghost small" style={{cursor:"pointer",minHeight:44,display:"inline-flex",alignItems:"center",padding:"0 16px",borderRadius:12}}>{busy?"Please wait…":user.avatar?"Change picture":"Add profile picture"}
+       <input type="file" accept="image/*" hidden disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void run(async()=>{setUser(await uploadAvatar(f));setMsg("Profile picture saved.")})}}/></label>
+      {user.avatar&&<button className="btn ghost small" disabled={busy} onClick={()=>void run(async()=>{setUser(await removeAvatar());setMsg("Profile picture removed.")})}>Remove</button>}
+     </div>
      <button className="btn ghost small" onClick={signOut}>{T("authOut")}</button></div>)
    :auth.profile?(<div className="auth-profile"><p>Signed in as</p><h3 id="authTitle">{auth.profile.name}</h3><p className="auth-meta">{auth.profile.contact}</p><button className="btn ghost small" onClick={signOut}>{T("authOut")}</button></div>)
    :(<form onSubmit={submit}>
@@ -53,7 +66,7 @@ export function AuthModal({open,onClose}:{open:boolean;onClose:()=>void}){
      {!recovery&&<><div className="chips" role="tablist">
        <button type="button" className={`chip ${tab==="in"?"active":""}`} onClick={()=>switchTab("in")}>Sign in</button>
        <button type="button" className={`chip saf ${tab==="up"?"active":""}`} onClick={()=>switchTab("up")}>Create account</button></div>
-     {ready&&<div style={{margin:"12px 0"}}><button type="button" className="btn ghost" style={{width:"100%",minHeight:50,borderRadius:14,fontWeight:700}} onClick={()=>startGoogleSignIn()}>Continue with Google</button></div>}
+     {ready&&<div style={{margin:"12px 0",display:"flex",flexDirection:"column",alignItems:"center",gap:6}}><div ref={gisRef} data-gis-button="true"></div><button type="button" onClick={()=>startGoogleSignIn()} style={{background:"none",border:0,color:"inherit",opacity:.65,fontSize:12.5,textDecoration:"underline",cursor:"pointer"}}>Continue with Google (backup way)</button></div>}
      <p className="hint" style={{textAlign:"center"}}>{tab==="up"?`Step ${step} of 3 — ${step===1?"name & email":step===2?"enter OTP code":"set password"}`:"Email ID + password"}</p></>}
      {tab==="up"&&step===1&&!recovery&&<div className="field" style={{margin:"0 0 14px"}}><label className="fl" style={{display:"block",margin:"0 0 6px",fontSize:14,fontWeight:700}} htmlFor="authName">Your name</label><input id="authName" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} style={inp}/></div>}
      {!recovery&&step!==3&&<div className="field" style={{margin:"0 0 14px"}}><label className="fl" style={{display:"block",margin:"0 0 6px",fontSize:14,fontWeight:700}} htmlFor="authEmail">Email ID</label><input id="authEmail" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} style={inp}/></div>}

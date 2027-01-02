@@ -40,6 +40,7 @@ import { searchToolsByIntent } from "@/data/tool-search";
 import { EduCafeRuntime } from "@/components/sites/educafehub/EduCafeRuntime";
 import { AuthProvider, useAuth } from "@/components/sites/educafehub/Hero";
 import { watchAuthState } from "@/components/sites/educafehub/runtime/auth-helpers";
+import { getGoogleSession } from "@/components/sites/educafehub/runtime/supabase-auth";
 import { Footer } from "@/components/sites/educafehub/Legal";
 import {
   HomeMotionRoot,
@@ -543,15 +544,15 @@ function ThemeSwitcher({ activeLang }: { activeLang: "en" | "hi" }) {
 
 function TopSignInBox({ activeLang }: { activeLang: "en" | "hi" }) {
   const auth = useAuth();
-  const [who, setWho] = useState("");
-  useEffect(() => watchAuthState((st) => setWho(st.profile ? st.profile.name : "")), []);
+  const [who, setWho] = useState(""); const [avatar, setAvatar] = useState("");
+  useEffect(() => watchAuthState((st) => { setWho(st.profile ? st.profile.name : ""); setAvatar(getGoogleSession()?.avatar || ""); const onA=()=>setAvatar(getGoogleSession()?.avatar||""); window.addEventListener("educafe-auth",onA); }), []);
   const firstName = who.trim().split(/\s+/)[0] || "";
   return (
     <button type="button" data-signin-topright="box" aria-haspopup="dialog"
       aria-label={who ? `Profile: ${who}` : "Sign in"} title={who || undefined}
       onClick={() => auth?.openAuth()}
       style={{ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 44, padding: "9px 16px", borderRadius: 999, border: "1.5px solid var(--teal,#0F766E)", background: "var(--surface,#FFFDF8)", color: "var(--teal-dark,#0B4F4A)", font: "inherit", fontWeight: 700, fontSize: 14.5, boxShadow: "0 2px 10px rgba(11,79,74,.14)", cursor: "pointer", maxWidth: "38vw", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flexShrink: 0 }}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>
+{avatar ? <img src={avatar} alt="" width={26} height={26} style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover" }} /> :       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>}
       <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{firstName || (activeLang === "hi" ? "साइन इन" : "Sign in")}</span>
     </button>
   );

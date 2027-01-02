@@ -2762,7 +2762,7 @@ html[data-theme="charcoal-gold"] .im-footer-shell {
   cursor: pointer;
 }
 
-.im-install-close:hover {
+.im-nav-outer { transition: opacity .35s ease, transform .35s ease, visibility .35s; } .im-nav-outer.bar-vanished { opacity: 0; transform: translateY(-10px); visibility: hidden; } .im-nav-outer.bar-vanished * { pointer-events: none !important; } @media (prefers-reduced-motion: reduce) { .im-nav-outer { transition: none; } .im-nav-outer.bar-vanished { transform: none; } } .im-install-close:hover {
   background: var(--im-soft);
   color: var(--im-ink);
 }

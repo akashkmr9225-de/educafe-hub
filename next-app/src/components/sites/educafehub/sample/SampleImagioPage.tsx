@@ -579,7 +579,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [isNarrowPhone, setIsNarrowPhone] = useState(false);
+  const [isNarrowPhone, setIsNarrowPhone] = useState(false); const [barVanished, setBarVanished] = useState(false); useEffect(() => { const onScroll = () => setBarVanished(window.scrollY > 120 && !(document.activeElement instanceof HTMLInputElement)); onScroll(); window.addEventListener('scroll', onScroll, { passive: true }); return () => window.removeEventListener('scroll', onScroll); }, []);
   const searchBoxRef = useRef<HTMLFormElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const listboxId = useId();
@@ -657,7 +657,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
           </noscript>
         ) : null}
 
-        <div className="im-nav-outer">
+        <div data-scroll-vanish-bar className={barVanished ? 'im-nav-outer bar-vanished' : 'im-nav-outer'} aria-hidden={barVanished || undefined}>
           <div className="im-wrap">
             <header className="im-nav">
               <Link

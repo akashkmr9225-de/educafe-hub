@@ -13,11 +13,11 @@ export function LegalSection() {
     <section id="legal">
       <div className="sec-head">
         <span className="no">§</span>
-        <h2 data-i18n="legalTitle">Legal pages — Privacy, Terms, Disclaimer, About & Contact</h2>
+        <h1 data-i18n="legalTitle">Legal pages — Privacy, Terms, Disclaimer, About & Contact</h1>
       </div>
       <p className="sec-sub" data-i18n="legalDesc">
         The plain-language pages every real website needs — and the ones Google AdSense asks for.
-        Last updated: 1 January 2027.
+        Last updated: 2 January 2027.
       </p>
       <div className="card">
         <div className="tablist" role="tablist" data-i18n-aria="ariaLegal" aria-label="Legal pages">
@@ -368,7 +368,7 @@ export function LegalDoc({ doc }: { doc: keyof typeof DOCS }) {
     <section>
       <div className="sec-head">
         <span className="no">§</span>
-        <h2 data-i18n={d.titleKey}>{EN[d.titleKey]}</h2>
+        <h1 data-i18n={d.titleKey}>{EN[d.titleKey]}</h1>
       </div>
       <p className="sec-sub" data-i18n="docUpdated">
         {EN.docUpdated}

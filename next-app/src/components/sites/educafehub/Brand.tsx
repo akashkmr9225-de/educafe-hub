@@ -4,7 +4,7 @@ export function Logo({ size = 42, className }: { size?: number; className?: stri
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/logo.jpg"
+      src="/logo-160.webp"
       alt="EduCafe Hub logo"
       width={size}
       height={size}
@@ -39,7 +39,7 @@ export function PreviewWatermark() {
   return (
     <div className="ec-wm-badge" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.jpg" alt="" width={14} height={14} />
+      <img src="/logo-160.webp" alt="" width={14} height={14} />
       <span>EduCafe Hub · Preview</span>
     </div>
   );

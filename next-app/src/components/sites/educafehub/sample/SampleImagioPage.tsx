@@ -692,7 +692,7 @@ export function SampleImagioPage({ live = false }: { live?: boolean }) {
                 <span className="im-nav-logo-wrap" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/logo.jpg"
+                    src="/logo-160.webp"
                     alt=""
                     width={34}
                     height={34}

@@ -3,6 +3,7 @@ import {
   $,
   selGroup,
   ctx2d,
+  ensureLibs,
   downloadBlob,
   fmtKB,
   fmtSize,
@@ -106,6 +107,7 @@ export function initImageToPdf(): void {
 
   input("pdfGo").addEventListener("click", async function (this: HTMLButtonElement, e: Event) {
     if (!pdf.files.length) return;
+    await ensureLibs("jspdf");
     if (!window.jspdf) {
       setMsg("pdfMsg", T("libPdfMissing"), "warn");
       return;
@@ -218,6 +220,7 @@ export function initPdfCompress(): void {
   });
   input("pcGo").addEventListener("click", async function (this: HTMLButtonElement, e: Event) {
     if (!pc.file) return;
+    await ensureLibs("pdfjs", "jspdf");
     if (!window.pdfjsLib || !window.jspdf) {
       setMsg(
         "pcMsg",
@@ -299,6 +302,7 @@ async function renderPdfPages(
   pagesWanted: ((total: number) => number[]) | null,
   docRef: { out: JsPdfDoc | null },
 ): Promise<JsPdfDoc> {
+  await ensureLibs("pdfjs", "jspdf");
   if (!window.pdfjsLib || !window.jspdf) throw new Error("PDF library missing");
   window.pdfjsLib.GlobalWorkerOptions.workerSrc =
     "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -343,7 +347,7 @@ export function initFileTools(): void {
     (input("fsGo") as HTMLButtonElement).disabled = false;
   });
   input("fsGo").addEventListener("click", async () => {
-    if (!fsFileObj || !window.pdfjsLib || !window.jspdf) {
+    if (!fsFileObj) {
       setMsg("fsMsg", T("libPdfMissingShort"));
       return;
     }
@@ -368,7 +372,7 @@ export function initFileTools(): void {
   }
   wireDropMulti("fmDrop", "fmFiles", fmSetFiles);
   input("fmGo").addEventListener("click", async () => {
-    if (!fmFilesArr.length || !window.pdfjsLib || !window.jspdf) {
+    if (!fmFilesArr.length) {
       setMsg("fmMsg", T("libPdfMissingShort"));
       return;
     }

@@ -22,12 +22,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: tool.titleEn,
-    description: tool.descriptionEn,
+    title: tool.seoTitleEn,
+    description: tool.seoDescriptionEn,
     alternates: { canonical: `https://educafehub.pages.dev/tools/${tool.slug}/` },
     openGraph: {
-      title: `${tool.titleEn} | EduCafe Hub`,
-      description: tool.descriptionEn,
+      title: `${tool.seoTitleEn} | EduCafe Hub`,
+      description: tool.seoDescriptionEn,
       type: "website",
       siteName: "EduCafe Hub",
       url: `https://educafehub.pages.dev/tools/${tool.slug}/`,
@@ -42,8 +42,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: "summary_large_image",
-      title: `${tool.titleEn} | EduCafe Hub`,
-      description: tool.descriptionEn,
+      title: `${tool.seoTitleEn} | EduCafe Hub`,
+      description: tool.seoDescriptionEn,
       images: ["https://educafehub.pages.dev/og-image.png"],
     },
   };
@@ -57,5 +57,34 @@ export default async function ToolPage({ params }: PageProps) {
     notFound();
   }
 
-  return <ToolPageContent tool={tool} />;
+  const url = `https://educafehub.pages.dev/tools/${tool.slug}/`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        name: tool.nameEn,
+        url,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
+        inLanguage: ["en", "hi"],
+        description: tool.seoDescriptionEn,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "EduCafe Hub", item: "https://educafehub.pages.dev/" },
+          { "@type": "ListItem", position: 2, name: tool.nameEn, item: url },
+        ],
+      },
+    ],
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ToolPageContent tool={tool} />
+    </>
+  );
 }

@@ -39,6 +39,7 @@ export default function Page() {
     <AuthProvider>
       <div className="wrap" id="top">
         <LanguageBar />
+        <h1 className="sr-only">Cyber Cafe Tools — 16 Free Tools</h1>
         <div
           style={{
             display: "flex",

@@ -586,18 +586,18 @@ const filteredStudents = useMemo(() =>
   if (!auth) {
     return (
       <div style={{ maxWidth: 440, margin: "48px auto", padding: 24, border: "1.5px solid var(--line, #DFD8CD)", borderRadius: 18, background: "var(--surface, #FFFDF8)" }}>
-        <h2 style={{ textAlign: "center", marginBottom: 12 }}>
+        <h1 style={{ textAlign: "center", marginBottom: 12, fontSize: "clamp(22px,3.4vw,30px)" }}>
           <span className="en-only">EduCafe School ERP — Access</span>
           <span className="hi-only">EduCafe स्कूल ERP — प्रवेश</span>
-        </h2>
+        </h1>
         {pbState === "unconfigured" && (
           <div style={{ textAlign: "center" }}>
             <p style={{ color: "var(--ink2, #50625a)", fontSize: 15, margin: "0 0 14px" }}>
               <span className="en-only">
-                No remote PocketBase server URL is configured for this Cloudflare Pages build (NEXT_PUBLIC_PB_URL). You can open the full ERP in Local Browser Mode right now — all records stay saved on this device.
+                Online sync is not switched on yet. You can open the full ERP on this device right now — all records stay saved here.
               </span>
               <span className="hi-only">
-                इस Cloudflare Pages बिल्ड के लिए कोई रिमोट PocketBase सर्वर URL (NEXT_PUBLIC_PB_URL) सेट नहीं है। आप अभी लोकल ब्राउज़र मोड में पूरा ERP खोल सकते हैं — सभी रिकॉर्ड इसी डिवाइस पर सहेजे जाएँगे।
+                ऑनलाइन सिंक अभी चालू नहीं है। आप अभी इसी डिवाइस पर पूरा ERP खोल सकते हैं — सभी रिकॉर्ड यहीं सहेजे जाएँगे।
               </span>
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -606,8 +606,8 @@ const filteredStudents = useMemo(() =>
                 <span className="hi-only">लोकल ब्राउज़र मोड में जारी रखें</span>
               </button>
               <button className="btn ghost" type="button" style={{ width: "100%" }} onClick={() => setCheckNonce((n) => n + 1)}>
-                <span className="en-only">Retry backend check</span>
-                <span className="hi-only">बैकएंड दोबारा जाँचें</span>
+                <span className="en-only">Check again</span>
+                <span className="hi-only">दोबारा जाँचें</span>
               </button>
             </div>
           </div>
@@ -616,10 +616,10 @@ const filteredStudents = useMemo(() =>
           <div style={{ textAlign: "center" }}>
             <p style={{ color: "#b3261e", margin: "0 0 14px", fontSize: 15 }}>
               <span className="en-only">
-                Back end server ({pbUrl}) is not reachable right now. Start the server and retry, or continue in Local Browser Mode on this device.
+                Online sync is not reachable right now. Try again, or continue on this device.
               </span>
               <span className="hi-only">
-                बैकएंड सर्वर ({pbUrl}) अभी उपलब्ध नहीं है। सर्वर चालू करके दोबारा जाँचें, या इसी डिवाइस पर लोकल ब्राउज़र मोड में जारी रखें।
+                ऑनलाइन सिंक अभी उपलब्ध नहीं है। दोबारा कोशिश करें, या इसी डिवाइस पर जारी रखें।
               </span>
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

@@ -1,4 +1,3 @@
-import { ensureCoreLibs } from "./helpers";
 import { setLang, store } from "./state";
 import { initAppShell } from "./app-shell";
 import { initDocCrop } from "./tool-doccrop";
@@ -27,6 +26,21 @@ function run(name: string, fn: () => void): void {
   }
 }
 
+
+// Accessibility: give every visible input/select/textarea a programmatic
+// name from its nearby visible label or placeholder (no visual change).
+function labelInputs(root: HTMLElement): void {
+  root.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input,select,textarea").forEach((el) => {
+    if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby")) return;
+    if (el.id && root.querySelector(`label[for="${CSS.escape(el.id)}"]`)) return;
+    if (el.closest("label")) return;
+    const field = el.closest(".field,.row,div");
+    const lab = field?.querySelector("label,.fl,.lbl");
+    const text = (lab?.textContent || (el as HTMLInputElement).placeholder || el.id || "").trim().replace(/\s+/g, " ");
+    if (text) el.setAttribute("aria-label", text);
+  });
+}
+
 export function initEduCafe(): Promise<void> {
   const root = document.getElementById("top");
   if (!root) return Promise.resolve();
@@ -41,10 +55,6 @@ export function initEduCafe(): Promise<void> {
     } catch {
       // language application must never block the tools
     }
-    await Promise.race([
-      ensureCoreLibs(),
-      new Promise((resolve) => setTimeout(resolve, 8000)),
-    ]);
     const runIf = (id: string, name: string, fn: () => void): void => {
       if (document.getElementById(id)) run(name, fn);
     };
@@ -64,6 +74,9 @@ export function initEduCafe(): Promise<void> {
     runIf("converter", "converter", initConverter);
     runIf("receipt", "receipt", initReceipt);
     run("app-shell", initAppShell);
+    labelInputs(root);
+    let labelTimer = 0;
+    new MutationObserver(() => { window.clearTimeout(labelTimer); labelTimer = window.setTimeout(() => labelInputs(root), 300); }).observe(root, { childList: true, subtree: true });
   })();
 
   inits.set(root, promise);

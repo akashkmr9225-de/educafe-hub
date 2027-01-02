@@ -3,6 +3,7 @@ import {
   $,
   chipGroup,
   ctx2d,
+  ensureLibs,
   downloadBlob,
   fmtSize,
   input,
@@ -260,7 +261,9 @@ export function initDocScan(): void {
   });
 
   input("dsPdf").addEventListener("click", async () => {
-    if (!ds.outCanvas || !window.jspdf) {
+    if (!ds.outCanvas) return;
+    await ensureLibs("jspdf");
+    if (!window.jspdf) {
       setMsg("dsMsg", T("libPdfMissing"), "warn");
       return;
     }

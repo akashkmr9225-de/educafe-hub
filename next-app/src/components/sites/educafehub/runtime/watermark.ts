@@ -25,7 +25,7 @@ export function preloadWatermarkLogo(): void {
       // ignore canvas taint
     }
   };
-  img.src = "/logo.jpg";
+  img.src = "/logo-160.webp";
 }
 
 if (typeof window !== "undefined") {

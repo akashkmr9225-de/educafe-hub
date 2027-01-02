@@ -53,9 +53,9 @@ export function loadImg(file: Blob): Promise<LoadedImage> {
   const name = file instanceof File ? file.name : "";
   const type = file.type || "";
   const isHeic = /\.hei[cf]$/i.test(name) || /hei[cf]/i.test(type);
-  if (isHeic && window.heic2any) {
-    return window
-      .heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 })
+  if (isHeic) {
+    return ensureLibs("heic2any")
+      .then(() => window.heic2any!({ blob: file, toType: "image/jpeg", quality: 0.92 }))
       .then((b) => fromBlob(Array.isArray(b) ? b[0] : b))
       .catch(() => fromBlob(file));
   }
@@ -377,21 +377,19 @@ export function loadScriptOnce(src: string): Promise<void> {
   return loaded[src];
 }
 
+export type CoreLib = "jspdf" | "pdfjs" | "jszip" | "heic2any";
+const CORE_LIBS: Record<CoreLib, [string, () => boolean]> = {
+  jspdf: ["https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", () => !!window.jspdf],
+  pdfjs: ["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", () => !!window.pdfjsLib],
+  jszip: ["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", () => !!window.JSZip],
+  heic2any: ["https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js", () => !!window.heic2any],
+};
+// Lazy: a library downloads only on first use inside the tool that needs it.
+export function ensureLibs(...libs: CoreLib[]): Promise<unknown[]> {
+  return Promise.allSettled(libs.map((l) => (CORE_LIBS[l][1]() ? Promise.resolve() : loadScriptOnce(CORE_LIBS[l][0])))).then(() => []);
+}
 export function ensureCoreLibs(): Promise<unknown[]> {
-  return Promise.allSettled([
-    window.jspdf
-      ? Promise.resolve()
-      : loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"),
-    window.pdfjsLib
-      ? Promise.resolve()
-      : loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"),
-    window.JSZip
-      ? Promise.resolve()
-      : loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"),
-    window.heic2any
-      ? Promise.resolve()
-      : loadScriptOnce("https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"),
-  ]).then(() => []);
+  return ensureLibs("jspdf", "pdfjs", "jszip", "heic2any");
 }
 
 export function setMsg(id: string, text: string, cls = ""): void {

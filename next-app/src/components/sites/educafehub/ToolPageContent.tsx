@@ -116,8 +116,7 @@ export function ToolPageContent({ tool }: { tool: Tool }) {
       </div>
 
       <div className="sec-head" style={{ marginTop: 20 }}>
-        <h1 className="en-only">{tool.titleEn}</h1>
-        <h1 className="hi-only">{tool.titleHi}</h1>
+        <h1><span className="en-only">{tool.titleEn}</span><span className="hi-only">{tool.titleHi}</span></h1>
       </div>
 
       <ScrollReveal>{renderToolComponent(tool.slug)}</ScrollReveal>

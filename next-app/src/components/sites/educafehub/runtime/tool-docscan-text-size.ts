@@ -6,7 +6,7 @@ import {
   c2b,
   ctx2d,
   downloadBlob,
-  ensureCoreLibs,
+  ensureLibs,
   input,
   loadImg,
   loadScriptOnce,
@@ -700,7 +700,7 @@ export function initDocScanTextSize(): void {
       busy = true;
       syncButtons();
       try {
-        await ensureCoreLibs();
+        await ensureLibs("jspdf");
         if (!window.jspdf) {
           setMsg("dsMsg", T("libPdfMissing"), "warn");
           return;

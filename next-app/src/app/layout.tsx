@@ -95,7 +95,7 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Halant:wght@400;500;600&family=Hind:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Halant:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap"
         />
         <SplashCursor />
         {children}

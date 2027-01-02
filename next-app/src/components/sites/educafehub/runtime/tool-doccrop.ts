@@ -5,6 +5,7 @@ import {
   chipGroup,
   c2b,
   ctx2d,
+  ensureLibs,
   downloadBlob,
   fmtSize,
   loadImg,
@@ -714,8 +715,9 @@ export function initDocCrop(): void {
     );
   });
 
-  $("dcPdf").addEventListener("click", () => {
+  $("dcPdf").addEventListener("click", async () => {
     if (!st.out) return;
+    await ensureLibs("jspdf");
     if (!window.jspdf) {
       setMsg("dcMsg", T("libPdfMissing"), "warn");
       return;

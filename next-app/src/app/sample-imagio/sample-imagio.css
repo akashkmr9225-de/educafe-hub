@@ -93,8 +93,15 @@
   text-decoration: none;
 }
 
-.im-skip:focus {
+.im-skip:focus,.im-skip:focus-visible {
   left: 16px;
+  top: 8px;
+  width: auto;
+  height: auto;
+  clip: auto;
+  overflow: visible;
+  outline: 3px solid var(--im-ink, #1F2937);
+  outline-offset: 2px;
 }
 
 .im-preview-note {

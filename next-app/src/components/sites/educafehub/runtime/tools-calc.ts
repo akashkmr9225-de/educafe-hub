@@ -23,16 +23,27 @@ export function initMarks(): void {
     let totO = 0;
     let used = 0;
     let fail = false;
+    let invalid = false;
     rows.forEach((tr) => {
-      const mx = parseFloat((tr.querySelector(".mkMax") as HTMLInputElement).value);
-      const ob = parseFloat((tr.querySelector(".mkObt") as HTMLInputElement).value);
-      if (!isNaN(mx) && !isNaN(ob) && mx > 0) {
-        totM += mx;
-        totO += ob;
-        used++;
-        if (ob < mx * 0.33) fail = true;
+      const mxRaw = (tr.querySelector(".mkMax") as HTMLInputElement).value.trim();
+      const obRaw = (tr.querySelector(".mkObt") as HTMLInputElement).value.trim();
+      if (!mxRaw && !obRaw) return;
+      const mx = parseFloat(mxRaw);
+      const ob = parseFloat(obRaw);
+      if (isNaN(mx) || isNaN(ob) || mx <= 0 || ob < 0 || ob > mx) {
+        invalid = true;
+        return;
       }
+      totM += mx;
+      totO += ob;
+      used++;
+      if (ob < mx * 0.33) fail = true;
     });
+    if (invalid) {
+      setMsg("mkMsg", T("mkInvalid"), "warn");
+      $("mkResult").style.display = "none";
+      return;
+    }
     if (!used || totM === 0) {
       setMsg("mkMsg", T("mkNeedRow"), "warn");
       $("mkResult").style.display = "none";

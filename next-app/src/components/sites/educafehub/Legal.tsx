@@ -233,25 +233,6 @@ export function Footer() {
               </a>
             </li>
             <li>
-              <a href="/#links" className="qlink">
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                </svg>{" "}
-                <span data-i18n="navLinks">Daily Links</span>
-              </a>
-            </li>
-            <li>
               <a href="/legal/#contact" className="qlink">
                 <svg
                   width="16"
@@ -293,7 +274,7 @@ export function Footer() {
         </div>
         <div>
           <details className="foot-tools-details">
-            <summary><h3 style={{ display: "inline" }}>All tools</h3></summary>
+            <summary><h3 style={{ display: "inline" }}>All tools (16)</h3></summary>
           <ul>
             <li>
               <a href="/tools/passport-photo/">Passport Photo</a>
@@ -339,6 +320,9 @@ export function Footer() {
             </li>
             <li>
               <a href="/tools/document-scan-text-size/">Document Scan, Text & Size</a>
+            </li>
+            <li>
+              <a href="/tools/student-photo-tracker/">Student Photo Tracker</a>
             </li>
           </ul>
           </details>

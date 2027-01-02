@@ -1397,10 +1397,13 @@ export function initKb(): void {
     const dl = $("kbDownload") as HTMLAnchorElement;
     const ext = format === "png" ? "png" : format === "webp" ? "webp" : "jpg";
     const base = kb.file ? kb.file.name.replace(/\.[^.]+$/, "") : "resized-photo";
-    dl.href = url;
+    if (ok) dl.href = url;
+    else dl.removeAttribute("href");
     dl.download = `${base}-resized.${ext}`;
     dl.style.opacity = ok ? "1" : "0.5";
     dl.style.pointerEvents = ok ? "auto" : "none";
+    dl.setAttribute("aria-disabled", String(!ok));
+    dl.tabIndex = ok ? 0 : -1;
     setMsg(
       "kbMsg",
       ok

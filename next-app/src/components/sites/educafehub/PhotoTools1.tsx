@@ -526,8 +526,9 @@ export function ExactKbTool() {
                 <a
                   className="btn"
                   id="kbDownload"
-                  href="#"
                   download
+                  aria-disabled="true"
+                  tabIndex={-1}
                   style={{ opacity: 0.5, pointerEvents: "none" }}
                   data-i18n="kbDownloadBtn"
                 >

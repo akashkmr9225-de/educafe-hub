@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/hooks/useLang";
 import { getAuthState, clearAuthState, watchAuthState } from "./runtime/auth-helpers";
-import { isGoogleAuthConfigured,getGoogleSession,startGoogleSignIn,completeGoogleSignInFromHash,emailSignIn,sendEmailOtp,verifyEmailOtp,setPasswordForSession,forgotPassword,setNewPassword,uploadAvatar,removeAvatar,hasRecoveryToken,signOutSupabase,GOOGLE_CLIENT_ID,signInWithGoogleIdToken,type GoogleSession } from "./runtime/supabase-auth";
+import { isGoogleAuthConfigured,getGoogleSession,startGoogleSignIn,completeGoogleSignInFromHash,emailSignIn,sendEmailOtp,verifyEmailOtp,setPasswordForSession,forgotPassword,setNewPassword,uploadAvatar,removeAvatar,hasRecoveryToken,signOutSupabase,GOOGLE_CLIENT_ID,signInWithGoogleIdToken,takeAuthError,refreshGoogleSession,type GoogleSession } from "./runtime/supabase-auth";
 import { T } from "./runtime/state";
 // Sir's exact flow (2 Jan 2027):
 // Sign in click -> two options: Create account / Sign in.
@@ -16,16 +16,18 @@ export function AuthModal({open,onClose}:{open:boolean;onClose:()=>void}){
  const [name,setName]=useState("");const [email,setEmail]=useState("");const [pass,setPass]=useState("");const [code,setCode]=useState("");const [show,setShow]=useState(false);
  const [err,setErr]=useState("");const [msg,setMsg]=useState("");const [busy,setBusy]=useState(false);const [recovery,setRecovery]=useState(false);
  const backdropRef=useRef<HTMLDivElement>(null);const lang=useLang();const ready=isGoogleAuthConfigured();
- useEffect(()=>{setUser(getGoogleSession());void completeGoogleSignInFromHash().then(s=>{if(s)setUser(s);setRecovery(hasRecoveryToken())});return watchAuthState(setAuth)},[]);
+ const [mobile,setMobile]=useState(false);
+ useEffect(()=>{try{setMobile(window.matchMedia("(pointer:coarse)").matches||window.innerWidth<820||/Android|iPhone|iPad/i.test(navigator.userAgent))}catch{}},[]);
+ useEffect(()=>{setUser(getGoogleSession());void completeGoogleSignInFromHash().then(async s=>{if(s){setUser(s);setMsg(`✓ Login successful — Welcome, ${s.name.split(/\s+/)[0]}!`)}else{const e=takeAuthError();if(e)setErr(e);const r=await refreshGoogleSession();if(r)setUser(r)}setRecovery(hasRecoveryToken())});return watchAuthState(setAuth)},[]);
  useEffect(()=>{if(open){setErr("");setMsg("");setRecovery(hasRecoveryToken())}},[open]);
  const gisRef=useRef<HTMLDivElement>(null);
- useEffect(()=>{if(!open||user)return;let dead=false;
+ useEffect(()=>{if(!open||user||mobile)return;let dead=false;
   const init=()=>{const g=(window as any).google;if(dead||!g?.accounts?.id||!gisRef.current)return;
-   g.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,ux_mode:"popup",use_fedcm_for_button:false,use_fedcm_for_prompt:false,callback:(r:any)=>{if(r?.credential)void run(async()=>{setUser(await signInWithGoogleIdToken(r.credential));setMsg("Signed in with Google.")});else setErr("Google sign-in did not finish. Try again, or use the other Google button below.")}});
+   g.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,ux_mode:"popup",use_fedcm_for_button:false,use_fedcm_for_prompt:false,callback:(r:any)=>{if(r?.credential)void run(async()=>{const s=await signInWithGoogleIdToken(r.credential);setUser(s);setMsg(`✓ Login successful — Welcome, ${s.name.split(/\s+/)[0]}!`)});else setErr("Google sign-in did not finish. Try again, or use the other Google button below.")}});
    gisRef.current.innerHTML="";const gw=Math.min(378,Math.max(240,gisRef.current.clientWidth||340));g.accounts.id.renderButton(gisRef.current,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"pill",width:gw,logo_alignment:"center"});};
   if((window as any).google?.accounts?.id)init();
   else{const sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=init;document.head.appendChild(sc)}
-  return()=>{dead=true}},[open,user]);
+  return()=>{dead=true}},[open,user,mobile]);
  if(!open)return null;
  const run=async(fn:()=>Promise<void>)=>{setBusy(true);setErr("");setMsg("");try{await fn()}catch(e:any){setErr(e?.message||"Something went wrong. Try again.")}finally{setBusy(false)}};
  const switchTab=(t:"in"|"up")=>{setTab(t);setStep(1);setErr("");setMsg("")};
@@ -44,7 +46,7 @@ export function AuthModal({open,onClose}:{open:boolean;onClose:()=>void}){
    void run(async()=>{if(pending?.access_token)await setPasswordForSession(pending.access_token,pass);setUser(pending);setPending(null);setPass("");setMsg("Account created. Next time sign in with your email and this password, on any phone or computer.")});return}
   // Sign in: email + password
   if(!email.trim()||!pass){setErr("Enter email and password.");return}
-  void run(async()=>{setUser(await emailSignIn(email.trim(),pass));setMsg("Signed in.")})};
+  void run(async()=>{const s=await emailSignIn(email.trim(),pass);setUser(s);setMsg(`✓ Login successful — Welcome, ${s.name.split(/\s+/)[0]}!`)})};
  const signOut=()=>{void signOutSupabase();clearAuthState();setUser(null);setAuth(getAuthState())};
  const inp={width:"100%",boxSizing:"border-box",minHeight:50,padding:"12px 14px",borderRadius:12,border:"1.5px solid var(--border,#E7DCC8)",background:"var(--surface,#FFFDF8)",color:"var(--text,#1F2937)",fontSize:16,outline:"none"} as React.CSSProperties;
  return(<div ref={backdropRef} className="auth-backdrop show" style={{position:"fixed",inset:0,zIndex:9999,display:"flex",alignItems:"center",justifyContent:"center",padding:16,background:"rgba(11,31,28,.55)",backdropFilter:"blur(3px)"}} onClick={e=>{if(e.target===backdropRef.current)onClose()}} role="button" tabIndex={-1}>
@@ -66,7 +68,9 @@ export function AuthModal({open,onClose}:{open:boolean;onClose:()=>void}){
      {!recovery&&<><div className="chips" role="tablist" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,width:"100%",boxSizing:"border-box"}}>
        <button type="button" className={`chip ${tab==="in"?"active":""}`} onClick={()=>switchTab("in")} style={{width:"100%",minHeight:48,borderRadius:12,fontSize:15,fontWeight:700,textAlign:"center",boxSizing:"border-box"}}>Sign in</button>
        <button type="button" className={`chip saf ${tab==="up"?"active":""}`} onClick={()=>switchTab("up")} style={{width:"100%",minHeight:48,borderRadius:12,fontSize:15,fontWeight:700,textAlign:"center",boxSizing:"border-box"}}>Create account</button></div>
-     {ready&&<div style={{margin:"16px 0 4px",width:"100%",boxSizing:"border-box",display:"flex",flexDirection:"column",alignItems:"stretch",gap:8}}><div ref={gisRef} data-gis-button="true" style={{width:"100%",minHeight:44,display:"flex",justifyContent:"center",alignItems:"center",boxSizing:"border-box"}}></div><button type="button" onClick={()=>startGoogleSignIn()} style={{width:"100%",minHeight:48,borderRadius:999,border:"1.5px solid var(--border,#E7DCC8)",background:"var(--surface,#FFFDF8)",color:"var(--text,#1F2937)",fontSize:15,fontWeight:600,cursor:"pointer",boxSizing:"border-box"}}>Continue with Google (other way)</button></div>}
+     {ready&&(mobile
+       ?<div style={{margin:"16px 0 4px",width:"100%",boxSizing:"border-box",display:"flex",flexDirection:"column",alignItems:"stretch",gap:8}}><button type="button" data-google-redirect="true" onClick={()=>startGoogleSignIn()} style={{width:"100%",minHeight:52,borderRadius:999,border:"1.5px solid var(--border,#E7DCC8)",background:"var(--surface,#FFFDF8)",color:"var(--text,#1F2937)",fontSize:16,fontWeight:700,cursor:"pointer",boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"center",gap:10}}><span aria-hidden style={{fontWeight:900,fontSize:19}}><span style={{color:"#4285F4"}}>G</span></span>Continue with Google</button><p className="hint" style={{textAlign:"center",margin:0,fontSize:12.5,opacity:.75}}>Opens Google sign-in in this tab and brings you back here.</p></div>
+       :<div style={{margin:"16px 0 4px",width:"100%",boxSizing:"border-box",display:"flex",flexDirection:"column",alignItems:"stretch",gap:8}}><div ref={gisRef} data-gis-button="true" style={{width:"100%",minHeight:44,display:"flex",justifyContent:"center",alignItems:"center",boxSizing:"border-box"}}></div><button type="button" onClick={()=>startGoogleSignIn()} style={{width:"100%",minHeight:48,borderRadius:999,border:"1.5px solid var(--border,#E7DCC8)",background:"var(--surface,#FFFDF8)",color:"var(--text,#1F2937)",fontSize:15,fontWeight:600,cursor:"pointer",boxSizing:"border-box"}}>Continue with Google (other way)</button></div>)}
      <div aria-hidden style={{display:"flex",alignItems:"center",gap:12,margin:"14px 0 4px",opacity:.65,fontSize:12.5}}><span style={{flex:1,height:1,background:"var(--border,#E7DCC8)"}}></span><span>or with email</span><span style={{flex:1,height:1,background:"var(--border,#E7DCC8)"}}></span></div>
      <p className="hint" style={{textAlign:"center",margin:"6px 0 14px",fontSize:13.5,opacity:.8}}>{tab==="up"?`Step ${step} of 3 — ${step===1?"name & email":step===2?"enter OTP code":"set password"}`:"Email ID + password"}</p></>}
      {tab==="up"&&step===1&&!recovery&&<div className="field" style={{margin:"0 0 14px"}}><label className="fl" style={{display:"block",margin:"0 0 6px",fontSize:14,fontWeight:700}} htmlFor="authName">Your name</label><input id="authName" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} style={inp}/></div>}

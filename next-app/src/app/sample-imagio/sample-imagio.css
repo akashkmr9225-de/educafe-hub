@@ -2779,3 +2779,30 @@ html[data-theme="charcoal-gold"] .im-page .home-heart-btn.is-saved {
 @media (max-width: 767px) and (orientation: landscape) {
   .im-page { padding-top: 184px; }
 }
+
+/* MERGED-SEARCH-LANG-THEME-BAR-2JAN: search + EN/Hindi + theme = one neat pill row. No floating separate boxes. Theme variables only, all 10 themes. Scroll-vanish untouched. */
+.im-nav{gap:0}
+.im-nav-brand{margin-right:14px}
+.im-nav-search{background:var(--im-surface);border:1px solid var(--im-line);border-right:0;border-radius:999px 0 0 999px;padding:2px 4px 2px 16px;min-width:0}
+.im-nav-right{background:var(--im-surface);border:1px solid var(--im-line);border-left:0;border-radius:0 999px 999px 0;padding:3px 5px 3px 0;gap:2px;align-items:center}
+.im-nav .im-lang-grp{background:transparent;border:0;border-left:1px solid var(--im-line-soft);border-radius:0;padding:2px 4px}
+.im-nav .im-theme-btn{border:0;border-left:1px solid var(--im-line-soft);border-radius:999px;background:transparent}
+.im-nav .im-theme-btn:hover{background:var(--im-teal-tint)}
+.im-nav [data-signin-topright]{margin-left:6px}
+.im-nav:has(.im-nav-search:focus-within) .im-nav-search{border-color:var(--im-teal)}
+.im-nav:has(.im-nav-search:focus-within) .im-nav-right{border-color:var(--im-teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--im-teal) 20%,transparent)}
+@media (max-width:900px){.im-theme-lbl{display:none}.im-nav-brand-name{font-size:19px}}
+@media (max-width:767px){
+.im-nav{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand brand profile" "search lang theme";gap:8px 0;align-items:center}
+.im-nav-brand{margin-right:0}
+.im-nav-right{display:contents}
+.im-nav [data-signin-topright]{grid-area:profile;justify-self:end;margin-left:0}
+.im-nav-search{grid-area:search;width:100%;min-width:0;padding:2px 2px 2px 12px}
+.im-nav .im-lang-grp{grid-area:lang;justify-self:stretch;align-self:stretch;display:inline-flex;align-items:center;background:var(--im-surface);border-top:1px solid var(--im-line);border-bottom:1px solid var(--im-line);border-left:1px solid var(--im-line-soft);padding:2px 3px}
+.im-nav .im-theme-wrap{grid-area:theme;justify-self:stretch;align-self:stretch;display:flex;align-items:center;background:var(--im-surface);border:1px solid var(--im-line);border-left:1px solid var(--im-line-soft);border-radius:0 999px 999px 0;padding-right:4px}
+.im-nav .im-theme-btn{border-left:0;min-width:44px;min-height:44px;padding:6px 8px;justify-content:center}
+.im-nav .im-lang-btn{min-width:37px;min-height:44px;padding:6px 7px;font-size:12.5px}
+.im-page{padding-top:142px}
+}
+@media (max-width:767px) and (orientation:landscape){.im-page{padding-top:142px}}
+@media (max-width:359px){.im-nav .im-lang-btn{min-width:33px;padding:6px 5px;font-size:12px}.im-nav-search{padding-left:10px}.im-nav-brand-name{font-size:17px}}

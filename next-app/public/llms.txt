@@ -35,3 +35,7 @@
 - [Refund Policy](https://educafehub.pages.dev/refund/)
 
 - Student Photo Tracker: https://educafehub.pages.dev/tools/student-photo-tracker/ — Excel list, camera/gallery photo, auto rename Serial_Name.jpg, continue any day, ZIP + tracker.
+
+## Contact
+
+- Official email: educafehub@gmail.com

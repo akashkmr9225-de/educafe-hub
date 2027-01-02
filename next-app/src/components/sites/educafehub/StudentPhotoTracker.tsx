@@ -50,12 +50,27 @@ export function StudentPhotoTrackerTool() {
   const camRef = useRef<HTMLInputElement>(null); const galRef = useRef<HTMLInputElement>(null); const bulkRef = useRef<HTMLInputElement>(null);
   const [bulk, setBulk] = useState<{ url: string; name: string; assign: number }[]>([]); const [drag, setDrag] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null); const previewRef = useRef<HTMLDivElement>(null); const streamRef = useRef<MediaStream | null>(null);
-  useEffect(() => { (async () => { try { let local = await dbAll(); setSessions(local);
-    if (getGoogleSession()?.access_token) { const cloud = await fetchTrackerCloudSessions() as Session[];
+  const syncingRef = useRef(false);
+  // Cross-device sync (Sir, 2 Jan 2027): work done on the system must appear
+  // on the phone after signing in with the same account, and vice versa.
+  // Runs on open, on sign-in, and on focus: pull account lists, merge newest
+  // wins, then push any device list that is newer / not yet in the account
+  // (covers work done before signing in on that device).
+  const syncAll = async () => { if (syncingRef.current) return; syncingRef.current = true;
+    try { let local = await dbAll(); setSessions(local);
+      if (!getGoogleSession()?.access_token) return;
+      const cloud = await fetchTrackerCloudSessions() as Session[];
       for (const cs of cloud) { const ls = local.find(x => x.id === cs.id); if (!ls) await dbPut(normSession(cs)); else if (cs.updated > ls.updated) { const merged = normSession(cs); merged.students = merged.students.map((st, i) => ls.students[i]?.done && ls.students[i]?.photo && !st.photo ? { ...st, done: true, photo: ls.students[i].photo } : st); await dbPut(merged); } }
       local = await dbAll(); setSessions(local);
-      setCloudMsg(cloud.length ? `☁ ${cloud.length} saved list(s) loaded from your account.` : "");
-    } } catch { setMsg("Storage not available in this browser."); } })(); }, []);
+      setCur(prev => prev ? (local.find(x => x.id === prev.id) || prev) : prev);
+      let pushed = 0;
+      for (const ls of local) { const cs = cloud.find(x => x.id === ls.id); if (!cs || ls.updated > cs.updated) { if (await syncTrackerSession(ls as never, dataUrlBlob)) pushed++; } }
+      if (cloud.length || pushed) setCloudMsg(`☁ Account sync done: ${cloud.length} list(s) loaded${pushed ? `, ${pushed} list(s) saved to your account` : ""}. Continue on any phone or computer with the same sign-in.`);
+    } catch { /* device copy stays safe; next focus/sign-in retries */ } finally { syncingRef.current = false; } };
+  useEffect(() => { void syncAll();
+    const again = () => { void syncAll(); };
+    window.addEventListener("educafe-auth", again); window.addEventListener("focus", again);
+    return () => { window.removeEventListener("educafe-auth", again); window.removeEventListener("focus", again); }; }, []);
   const save = async (s: Session) => { s.updated = Date.now(); if (!s.expires) s.expires = Date.now() + TRACKER_KEEP_DAYS * 86400000; await dbPut(s); const all = await dbAll(); setSessions(all); setCur({ ...(all.find(x => x.id === s.id) || s) });
     if (getGoogleSession()?.access_token) { void syncTrackerSession(s as never, dataUrlBlob).then(ok => { const dl = daysLeft(s); const exp = new Date(trackerExpiry(s)).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); setCloudMsg(ok ? `☁ Saved to your account. Auto-delete: ${exp} (${dl} day${dl === 1 ? "" : "s"} left).${dl <= 7 ? " ⚠ Download Renamed Photos ZIP soon — account copy will be deleted." : " Download ZIP anytime."}` : "☁ Account save did not finish — device copy is safe. Check internet and save again."); }).catch(() => setCloudMsg("☁ Account save did not finish — device copy is safe.")); } };
   // Class / Section selectors built from the Excel data itself.

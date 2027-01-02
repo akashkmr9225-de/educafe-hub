@@ -36,13 +36,14 @@ export async function syncTrackerSession(session: AnySession, blobOf: (dataUrl: 
   const expires = trackerExpiry(session);
   if (expires < Date.now()) return false;
   // Upload each done photo to the private bucket under own folder.
-  await Promise.all(session.students.map(async (st, i) => {
-    if (!st.done || !st.photo) return;
+  const uploads = await Promise.all(session.students.map(async (st, i) => {
+    if (!st.done || !st.photo) return true;
     const path = `${auth.id}/${session.id}/${i}.jpg`;
-    await fetch(`${SUPABASE_URL}/storage/v1/object/tracker-photos/${path}`, { method: "POST", headers: { ...H(auth.token), "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobOf(st.photo) });
+    try { const r = await fetch(`${SUPABASE_URL}/storage/v1/object/tracker-photos/${path}`, { method: "POST", headers: { ...H(auth.token), "Content-Type": "image/jpeg", "x-upsert": "true" }, body: blobOf(st.photo) }); return r.ok; } catch { return false; }
   }));
+  if (uploads.some(ok => !ok)) return false;
   const data = { ...session, expires, students: session.students.map((st, i) => ({ ...st, photo: undefined, photoPath: st.done && st.photo ? `${auth.id}/${session.id}/${i}.jpg` : undefined })) };
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/tracker_sessions`, {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/tracker_sessions?on_conflict=id`, {
     method: "POST",
     headers: { ...H(auth.token), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
     body: JSON.stringify({ id: session.id, user_id: auth.id, name: session.name, data, created_at: new Date(session.created).toISOString(), updated_at: new Date(session.updated).toISOString(), expires_at: new Date(expires).toISOString() }),

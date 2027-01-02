@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { isGoogleAuthConfigured, getGoogleSession, startGoogleSignIn, completeGoogleSignInFromHash, clearGoogleSession } from "./runtime/supabase-auth";
 
 type Student = { serial: string; name: string; father: string; cls: string; section: string; done: boolean; uploaded: boolean; photo?: string };
 // Old saved sessions have no father field — restore them with father blank, never crash or lose data.
@@ -40,14 +39,13 @@ export function StudentPhotoTrackerTool() {
   const [cur, setCur] = useState<Session | null>(null);
   const [q, setQ] = useState(""); const [filter, setFilter] = useState<"all" | "missing" | "done">("all");
   const [sel, setSel] = useState<number | null>(null); const [pending, setPending] = useState("");
-  const [msg, setMsg] = useState(""); const [google, setGoogle] = useState<{ name: string; email: string } | null>(null);
+  const [msg, setMsg] = useState("");
   const [webcam, setWebcam] = useState(false);
   const [ratio, setRatio] = useState<"passport" | "square" | "full">("passport");
   const [zoom, setZoom] = useState(1);
   const camRef = useRef<HTMLInputElement>(null); const galRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null); const streamRef = useRef<MediaStream | null>(null);
-  const googleReady = isGoogleAuthConfigured();
-  useEffect(() => { dbAll().then(setSessions).catch(() => setMsg("Storage not available in this browser.")); setGoogle(getGoogleSession()); completeGoogleSignInFromHash().then(s => { if (s) setGoogle(s); }); }, []);
+  useEffect(() => { dbAll().then(setSessions).catch(() => setMsg("Storage not available in this browser.")); }, []);
   const save = async (s: Session) => { s.updated = Date.now(); setCur({ ...s }); await dbPut(s); setSessions(await dbAll()); };
   const done = cur?.students.filter(s => s.done).length || 0; const total = cur?.students.length || 0;
 
@@ -72,11 +70,7 @@ export function StudentPhotoTrackerTool() {
   return (<section className="card" id="student-photo-tracker" style={{ padding: 20 }}>
     <h2 style={{ marginTop: 0 }}>📷 Tool 16 — Student Photo Tracker <span className="hi-only">/ छात्र फ़ोटो ट्रैकर</span></h2>
     <p style={{ fontSize: 16 }}>Excel list → tap student → Camera or Gallery → Approve. Photo auto-saves and renames <b>Serial_Name.jpg</b>. Absent today? Reopen tomorrow and <b>Continue</b> — nothing is lost.</p>
-    <div style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 14, margin: "12px 0", background: "var(--surface2)" }}>
-      {google ? <p style={{ margin: 0 }}>✅ Signed in with Google as <b>{google.name}</b> ({google.email}) <button className="btn ghost small" onClick={() => { clearGoogleSession(); setGoogle(null); }}>Sign out</button><br /><small>Records are saved on this device. Cloud sync will activate with the school account backend.</small></p>
-      : googleReady ? <><button className="btn" style={btn} onClick={() => startGoogleSignIn()}>Continue with Google</button><p style={{ margin: "8px 0 0" }}><small>Official Google sign-in. Tools stay free without login.</small></p></>
-      : <p style={{ margin: 0 }}><b>Official Google / email / phone login:</b> setup pending — school account backend (Supabase) not yet activated, so no fake login is shown. <b>Saved on this phone/laptop</b> until cloud login is activated. Use Export Backup to move to another device.</p>}
-    </div>
+    <p style={{ margin: "8px 0", fontSize: 14 }}><small>Records are saved on this device. Use Export Backup to move to another device.</small></p>
     {msg && <p className="msg" role="status" style={{ fontSize: 16 }}>{msg}</p>}
     {!cur && <>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>

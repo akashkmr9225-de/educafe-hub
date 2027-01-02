@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/hooks/useLang";
 import { getAuthState, clearAuthState, watchAuthState } from "./runtime/auth-helpers";
-import { isGoogleAuthConfigured,getGoogleSession,startGoogleSignIn,completeGoogleSignInFromHash,emailSignIn,sendEmailOtp,verifyEmailOtp,setPasswordForSession,forgotPassword,setNewPassword,uploadAvatar,removeAvatar,hasRecoveryToken,signOutSupabase,GOOGLE_CLIENT_ID,signInWithGoogleIdToken,takeAuthError,refreshGoogleSession,type GoogleSession } from "./runtime/supabase-auth";
+import { isGoogleAuthConfigured,getGoogleSession,startGoogleSignIn,completeGoogleSignInFromHash,emailSignIn,sendEmailOtp,verifyEmailOtp,setPasswordForSession,setCustomPassword,forgotPassword,setNewPassword,uploadAvatar,removeAvatar,hasRecoveryToken,signOutSupabase,GOOGLE_CLIENT_ID,signInWithGoogleIdToken,takeAuthError,refreshGoogleSession,type GoogleSession } from "./runtime/supabase-auth";
 import { T } from "./runtime/state";
 // Sir's exact flow (2 Jan 2027):
 // Sign in click -> two options: Create account / Sign in.
@@ -16,9 +16,9 @@ export function AuthModal({open,onClose}:{open:boolean;onClose:()=>void}){
  const [name,setName]=useState("");const [email,setEmail]=useState("");const [pass,setPass]=useState("");const [code,setCode]=useState("");const [show,setShow]=useState(false);
  const [err,setErr]=useState("");const [msg,setMsg]=useState("");const [busy,setBusy]=useState(false);const [recovery,setRecovery]=useState(false);
  const backdropRef=useRef<HTMLDivElement>(null);const lang=useLang();const ready=isGoogleAuthConfigured();
- const [mobile,setMobile]=useState(false);
+ const [mobile,setMobile]=useState(false);const [newPass,setNewPass]=useState("");const [confirmPass,setConfirmPass]=useState("");const [showNew,setShowNew]=useState(false);
  useEffect(()=>{try{setMobile(window.matchMedia("(pointer:coarse)").matches||window.innerWidth<820||/Android|iPhone|iPad/i.test(navigator.userAgent))}catch{}},[]);
- useEffect(()=>{setUser(getGoogleSession());void completeGoogleSignInFromHash().then(async s=>{if(s){setUser(s);setMsg(`✓ Login successful — Welcome, ${s.name.split(/\s+/)[0]}!`)}else{const e=takeAuthError();if(e)setErr(e);const r=await refreshGoogleSession();if(r)setUser(r)}setRecovery(hasRecoveryToken())});return watchAuthState(setAuth)},[]);
+ useEffect(()=>{setUser(getGoogleSession());const hadHash=/access_token|error/.test(window.location.hash);if(hadHash)setMsg("Processing login… please wait");void completeGoogleSignInFromHash().then(async s=>{if(s){setUser(s);setMsg(`✓ Login successful — Welcome, ${s.name.split(/\s+/)[0]}!`)}else{const e=takeAuthError();if(e)setErr(e);else if(hadHash)setErr("Login did not finish. Tap Sign in and try again.");const r=await refreshGoogleSession().catch(()=>null);if(r)setUser(r)}setRecovery(hasRecoveryToken())}).catch((e:any)=>{setMsg("");setErr(e?.message||"Login did not finish. Tap Sign in and try again.");try{window.history.replaceState(null,"",window.location.pathname+window.location.search)}catch{}});return watchAuthState(setAuth)},[]);
  useEffect(()=>{if(open){setErr("");setMsg("");setRecovery(hasRecoveryToken())}},[open]);
  const gisRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(!open||user||mobile)return;let dead=false;
@@ -60,6 +60,15 @@ export function AuthModal({open,onClose}:{open:boolean;onClose:()=>void}){
       <label className="btn ghost small" style={{cursor:"pointer",minHeight:44,display:"inline-flex",alignItems:"center",padding:"0 16px",borderRadius:12}}>{busy?"Please wait…":user.avatar?"Change picture":"Add profile picture"}
        <input type="file" accept="image/*" hidden disabled={busy} onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void run(async()=>{setUser(await uploadAvatar(f));setMsg("Profile picture saved.")})}}/></label>
       {user.avatar&&<button className="btn ghost small" disabled={busy} onClick={()=>void run(async()=>{setUser(await removeAvatar());setMsg("Profile picture removed.")})}>Remove</button>}
+     </div>
+     <div style={{textAlign:"left",margin:"14px 0",padding:14,borderRadius:14,border:"1.5px solid var(--border,#E7DCC8)",background:"var(--surface2,#FAF6EF)"}}>
+      <p style={{margin:"0 0 4px",fontWeight:800,fontSize:15}}>Set your own password</p>
+      <p className="hint" style={{margin:"0 0 10px",fontSize:13,lineHeight:1.5}}>Custom password for this website only — not your Google password. After setting it, sign in anytime with your email + this password, no Google needed.</p>
+      <label className="fl" style={{display:"block",margin:"0 0 6px",fontSize:14,fontWeight:700}} htmlFor="newPass">New password</label>
+      <div style={{display:"flex",gap:8,marginBottom:10}}><input id="newPass" type={showNew?"text":"password"} autoComplete="new-password" value={newPass} onChange={e=>setNewPass(e.target.value)} style={{...inp,flex:1,minWidth:0,width:"auto"}}/><button type="button" className="btn ghost small" onClick={()=>setShowNew(!showNew)}>{showNew?"Hide":"Show"}</button></div>
+      <label className="fl" style={{display:"block",margin:"0 0 6px",fontSize:14,fontWeight:700}} htmlFor="confirmPass">Type password again</label>
+      <input id="confirmPass" type={showNew?"text":"password"} autoComplete="new-password" value={confirmPass} onChange={e=>setConfirmPass(e.target.value)} style={{...inp,marginBottom:12}}/>
+      <button type="button" className="btn" disabled={busy} style={{minHeight:50,width:"100%",borderRadius:14,border:"none",background:"var(--accent,#0F766E)",color:"#fff",fontSize:15.5,fontWeight:800,cursor:"pointer"}} onClick={()=>{if(newPass.length<8){setErr("Password must be at least 8 characters.");return}if(newPass!==confirmPass){setErr("Both passwords do not match. Type the same password twice.");return}void run(async()=>{setMsg(await setCustomPassword(newPass));setNewPass("");setConfirmPass("")})}}>{busy?"Please wait…":"Set / Change password"}</button>
      </div>
      <button className="btn ghost small" onClick={signOut}>{T("authOut")}</button></div>)
    :auth.profile?(<div className="auth-profile"><p>Signed in as</p><h3 id="authTitle">{auth.profile.name}</h3><p className="auth-meta">{auth.profile.contact}</p><button className="btn ghost small" onClick={signOut}>{T("authOut")}</button></div>)

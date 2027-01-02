@@ -16,8 +16,14 @@ export function clearGoogleSession(){for(const st of [window.localStorage,window
 function save(s:GoogleSession){const fresh=!s.login_at;if(fresh){s.login_at=Date.now();try{window.sessionStorage.removeItem("educafe-login-toast")}catch{}}const raw=JSON.stringify(s);try{window.localStorage.setItem(SESSION_KEY,raw)}catch{try{window.sessionStorage.setItem(SESSION_KEY,raw)}catch{}}try{window.dispatchEvent(new Event("educafe-auth"))}catch{}return s}
 export function takeAuthError():string{try{const e=window.sessionStorage.getItem("educafe_auth_error")||"";window.sessionStorage.removeItem("educafe_auth_error");return e}catch{return""}}
 function stashAuthError(m:string){try{window.sessionStorage.setItem("educafe_auth_error",m)}catch{}}
+// Login must never hang forever: every auth request times out in 12s with a
+// plain message instead of an endless "Please wait" (Sir, 2 Jan 2027).
+export async function fetchWithTimeout(url:string,init:RequestInit={},ms=12000):Promise<Response>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...init,signal:c.signal})}catch(e:any){if(e?.name==="AbortError")throw new Error("Login is taking too long. Check internet and tap Sign in again.");throw new Error("No connection to login server. Check internet and try again.")}finally{clearTimeout(t)}}
+// Fast path: Supabase token responses already carry the user object, so a
+// second /auth/v1/user round-trip only slows login down. Use it directly.
+function sessionFromAuthData(data:any,provider:"google"|"email"):GoogleSession|null{const u=data?.user;if(!u?.email||!data?.access_token)return null;const s:GoogleSession={id:u.id,name:u.user_metadata?.full_name||u.user_metadata?.name||u.email.split("@")[0],email:u.email,avatar:u.user_metadata?.avatar_url||u.user_metadata?.picture||"",provider:u.app_metadata?.provider==="google"?"google":provider,access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_in?Date.now()+data.expires_in*1000:undefined};save(s);void upsertProfile(s);return s}
 async function userFromToken(token:string,refresh?:string,expires?:number,provider:"google"|"email"="email"):Promise<GoogleSession|null>{
- const res=await fetch(`${SUPABASE_URL}/auth/v1/user`,{headers:{Authorization:`Bearer ${token}`,apikey:SUPABASE_ANON_KEY}});
+ const res=await fetchWithTimeout(`${SUPABASE_URL}/auth/v1/user`,{headers:{Authorization:`Bearer ${token}`,apikey:SUPABASE_ANON_KEY}});
  if(!res.ok)return null;const u=await res.json();if(!u.email)return null;
  const s:GoogleSession={id:u.id,name:u.user_metadata?.full_name||u.user_metadata?.name||u.email.split("@")[0],email:u.email,avatar:u.user_metadata?.avatar_url||u.user_metadata?.picture||"",provider:u.app_metadata?.provider==="google"?"google":provider,access_token:token,refresh_token:refresh,expires_at:expires?Date.now()+expires*1000:undefined};
  save(s);void upsertProfile(s);return s}
@@ -41,7 +47,7 @@ export async function refreshGoogleSession():Promise<GoogleSession|null>{const c
   if(!res.ok){if(res.status===400||res.status===401)clearGoogleSession();return getGoogleSession()}
   const s=await userFromToken(data.access_token,data.refresh_token||cur.refresh_token,data.expires_in,cur.provider);
   if(s&&cur.login_at){s.login_at=cur.login_at;save(s)}return s||cur}catch{return cur}}
-async function authPost(path:string,body:object){const res=await fetch(`${SUPABASE_URL}${path}`,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await res.json().catch(()=>({}));return{res,data}}
+async function authPost(path:string,body:object){const res=await fetchWithTimeout(`${SUPABASE_URL}${path}`,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await res.json().catch(()=>({}));return{res,data}}
 function errMsg(d:any,fallback:string,status?:number){const code=(d?.error_code||d?.code||"").toString();const m=(d?.msg||d?.message||d?.error_description||d?.error||"").toString();
  if(code==="over_email_send_rate_limit"||/rate limit/i.test(m))return"Email code limit reached for this hour (free email sender allows only 2 code emails per hour for the whole site). Please sign in with Google or email + password now, or try the code again after 1 hour. This limit will rise once our own email sender is connected.";
  if(code==="email_address_not_authorized"||/not authorized/i.test(m))return"This email cannot receive a code yet — email sending setup is pending. Try Google sign-in, or tell the site owner.";
@@ -56,7 +62,7 @@ function errMsg(d:any,fallback:string,status?:number){const code=(d?.error_code|
  if(/error sending/i.test(m))return"Code email could not be sent. Wait a minute and try again.";
  return m||`${fallback}${status?` (error ${status})`:""} Try again.`}
 export async function emailSignUp(name:string,email:string,password:string){const{res,data}=await authPost(`/auth/v1/signup?redirect_to=${encodeURIComponent(window.location.origin+window.location.pathname)}`,{email,password,data:{full_name:name}});if(!res.ok)throw new Error(errMsg(data,"Could not create account.",res.status));if(data.access_token){const s=await userFromToken(data.access_token,data.refresh_token,data.expires_in,"email");return{session:s,message:"Account created. You are signed in."}}return{session:null,message:"Account created. Check your email, click the confirm link, then sign in here."}}
-export async function emailSignIn(email:string,password:string){email=email.trim().toLowerCase();const{res,data}=await authPost(`/auth/v1/token?grant_type=password`,{email,password});if(!res.ok)throw new Error(errMsg(data,"Could not sign in.",res.status));const s=await userFromToken(data.access_token,data.refresh_token,data.expires_in,"email");if(!s)throw new Error("Signed in, but profile could not load. Try again.");return s}
+export async function emailSignIn(email:string,password:string){email=email.trim().toLowerCase();const{res,data}=await authPost(`/auth/v1/token?grant_type=password`,{email,password});if(!res.ok)throw new Error(errMsg(data,"Could not sign in.",res.status));const s=sessionFromAuthData(data,"email")||await userFromToken(data.access_token,data.refresh_token,data.expires_in,"email");if(!s)throw new Error("Signed in, but profile could not load. Try again.");return s}
 export async function forgotPassword(email:string){email=email.trim().toLowerCase();const{res,data}=await authPost(`/auth/v1/recover?redirect_to=${encodeURIComponent(window.location.origin+window.location.pathname)}`,{email});if(!res.ok)throw new Error(errMsg(data,"Could not send reset email.",res.status));return"Check your email for the password reset link."}
 export async function setNewPassword(password:string){const t=window.sessionStorage.getItem("educafe_recovery_token");if(!t)throw new Error("Reset link expired. Use Forgot password again.");const res=await fetch(`${SUPABASE_URL}/auth/v1/user`,{method:"PUT",headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${t}`,"Content-Type":"application/json"},body:JSON.stringify({password})});if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(errMsg(d,"Could not set new password.",res.status))}window.sessionStorage.removeItem("educafe_recovery_token");window.history.replaceState(null,"",window.location.pathname);return"Password changed. Sign in with your new password."}
 export function hasRecoveryToken(){try{return Boolean(window.sessionStorage.getItem("educafe_recovery_token"))||window.location.hash.includes("type=recovery")}catch{return false}}
@@ -71,14 +77,23 @@ export async function sendEmailOtp(email:string,name?:string){email=email.trim()
 export async function verifyEmailOtp(email:string,code:string){email=email.trim().toLowerCase();
  const{res,data}=await authPost(`/auth/v1/verify`,{type:"email",email,token:code.trim()});
  if(!res.ok)throw new Error(errMsg(data,"Could not verify code.",res.status));
- const s=await userFromToken(data.access_token,data.refresh_token,data.expires_in,"email");
+ const s=sessionFromAuthData(data,"email")||await userFromToken(data.access_token,data.refresh_token,data.expires_in,"email");
  if(!s)throw new Error("Code verified, but profile could not load. Try again.");return s}
 // After OTP verify during account creation, set the user's password on the
 // live session so later sign-in is email + password on any system.
 export async function setPasswordForSession(accessToken:string,password:string){
- const res=await fetch(`${SUPABASE_URL}/auth/v1/user`,{method:"PUT",headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${accessToken}`,"Content-Type":"application/json"},body:JSON.stringify({password})});
+ const res=await fetchWithTimeout(`${SUPABASE_URL}/auth/v1/user`,{method:"PUT",headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${accessToken}`,"Content-Type":"application/json"},body:JSON.stringify({password})});
  if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(errMsg(d,"Could not set password.",res.status))}
  return"Password set."}
+// Sir (2 Jan 2027): Google-signed-in users set their OWN custom password in
+// profile (Supabase updateUser), then sign in repeatedly with email + that
+// custom password — never their Google password. Refresh first if expired.
+export async function setCustomPassword(password:string):Promise<string>{
+ let s=getGoogleSession();if(!s?.access_token)throw new Error("Sign in first, then set your password.");
+ if(s.expires_at&&s.expires_at<Date.now()+60000){const r=await refreshGoogleSession();if(r)s=r}
+ if(!s.access_token)throw new Error("Session expired. Sign in again, then set your password.");
+ await setPasswordForSession(s.access_token,password);
+ return"✓ Password set. Next time sign in with your email + this custom password — no Google needed."}
 
 // Google Identity Services (free, no custom domain): consent runs on
 // educafehub.pages.dev, ID token exchanged with Supabase directly.
@@ -86,7 +101,7 @@ export const GOOGLE_CLIENT_ID="865521173412-1rrqk04aakcrkq51pt9oc4b2ba5fjoqi.app
 export async function signInWithGoogleIdToken(credential:string){
  const{res,data}=await authPost(`/auth/v1/token?grant_type=id_token`,{provider:"google",id_token:credential});
  if(!res.ok)throw new Error(errMsg(data,"Google sign-in failed.",res.status));
- const s=await userFromToken(data.access_token,data.refresh_token,data.expires_in,"google");
+ const s=sessionFromAuthData(data,"google")||await userFromToken(data.access_token,data.refresh_token,data.expires_in,"google");
  if(!s)throw new Error("Google sign-in worked, but profile could not load. Try again.");return s}
 // Profile picture: square-crop in browser, upload to public-read "avatars"
 // bucket under the user's own folder (write restricted by storage policies),

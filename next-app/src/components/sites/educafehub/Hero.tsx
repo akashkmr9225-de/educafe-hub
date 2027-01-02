@@ -42,6 +42,9 @@ export function useAuth() {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [showAuth, setShowAuth] = useState(false);
+  // OAuth return must never look blank: open the card immediately so
+  // "Processing login…" / success / error is visible on screen.
+  useEffect(() => { if (/access_token|error|type=recovery/.test(window.location.hash)) setShowAuth(true); }, []);
   const openAuth = () => setShowAuth(true);
   const closeAuth = () => setShowAuth(false);
   return (

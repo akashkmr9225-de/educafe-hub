@@ -77,7 +77,7 @@ export function StudentPhotoTrackerTool() {
     {msg && <p className="msg" role="status" style={{ fontSize: 16 }}>{msg}</p>}
     {!cur && <>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <button className="btn" style={{ ...btn, background: "#EA580C", color: "#fff" }} onClick={template}>⬇ Download Excel Template</button>
+        <button className="btn" style={{ ...btn, background: "var(--saffron-deep)", color: "var(--saffron-deep-ink)" }} onClick={template}>⬇ Download Excel Template</button>
         <label className="btn" style={{ ...btn, display: "inline-flex", alignItems: "center" }}>⬆ Upload Student Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onChange={e => e.target.files?.[0] && uploadList(e.target.files[0])} /></label>
         <label className="btn ghost" style={{ ...btn, display: "inline-flex", alignItems: "center" }}>Import Backup<input type="file" accept=".json" hidden onChange={async e => { const f = e.target.files?.[0]; if (!f) return; const s = JSON.parse(await f.text()) as Session; s.id = crypto.randomUUID(); await save(s); }} /></label>
       </div>
@@ -90,7 +90,7 @@ export function StudentPhotoTrackerTool() {
     {cur && <>
       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}><h3 style={{ margin: 0 }}>{cur.name}</h3><button className="btn ghost" style={btn} onClick={() => { setCur(null); setSel(null); }}>← All saved lists</button></div>
       <p style={{ fontSize: 20, fontWeight: 800 }}>{done}/{total} done · {total - done} missing</p>
-      <div style={{ height: 14, background: "var(--surface2)", borderRadius: 99, overflow: "hidden" }}><div style={{ height: "100%", width: `${total ? done * 100 / total : 0}%`, background: "#16A34A" }} /></div>
+      <div style={{ height: 14, background: "var(--surface2)", borderRadius: 99, overflow: "hidden" }}><div style={{ height: "100%", width: `${total ? done * 100 / total : 0}%`, background: "var(--good)" }} /></div>
       <label style={{ display: "flex", gap: 10, alignItems: "center", margin: "14px 0", fontSize: 16 }}><input type="checkbox" checked={cur.autoDownload} onChange={e => save({ ...cur, autoDownload: e.target.checked })} /> Auto-download renamed photo to Downloads</label>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
         <button className="btn" style={btn} onClick={async () => download(await makeZip(cur.students.filter(s => s.done && s.photo).map(s => ({ name: fileName(s), blob: dataUrlBlob(s.photo!) }))), "Student-Photos-Renamed.zip")}>⬇ Renamed Photos ZIP</button>
@@ -99,13 +99,13 @@ export function StudentPhotoTrackerTool() {
         <button className="btn ghost" style={btn} onClick={() => download(new Blob([JSON.stringify(cur)], { type: "application/json" }), "Photo-Tracker-Backup.json")}>Export Backup</button>
       </div>
       <input aria-label="Search student" placeholder="Search name, serial, class…" value={q} onChange={e => setQ(e.target.value)} style={{ width: "100%", minHeight: 52, fontSize: 16, padding: "12px 14px", borderRadius: 14, marginBottom: 10 }} />
-      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>{(["all", "missing", "done"] as const).map(f => <button key={f} className={`chip ${filter === f ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 18px", fontSize: 16 }} onClick={() => setFilter(f)}>{f === "all" ? "All" : f === "missing" ? "🔴 Missing" : "✅ Done"}</button>)}</div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>{(["all", "missing", "done"] as const).map(f => <button key={f} className={`chip ${filter === f ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 18px", fontSize: 16 }} onClick={() => setFilter(f)}>{f === "all" ? "All" : f === "missing" ? "🔴 Missing" : "✅ Done"}</button>)}</div>
       {cur.students.map((st, i) => ({ st, i })).filter(({ st }) => (filter === "all" || (filter === "done") === st.done) && `${st.serial} ${st.name} ${st.cls} ${st.section}`.toLowerCase().includes(q.toLowerCase())).map(({ st, i }) =>
-        <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, border: "1px solid var(--line)", borderRadius: 16, padding: 12, marginBottom: 10, background: sel === i ? "var(--surface2)" : undefined }}>
+        <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 16, padding: 12, marginBottom: 10, background: sel === i ? "var(--surface2)" : undefined }}>
           {st.photo ? <img src={st.photo} alt="" width={56} height={56} style={{ objectFit: "cover", borderRadius: 12 }} /> : <span style={{ fontSize: 34 }}>{st.done ? "✅" : "🔴"}</span>}
-          <button onClick={() => { setSel(i); setPending(""); }} style={{ flex: 1, textAlign: "left", background: "none", border: 0, cursor: "pointer", color: "inherit", minHeight: 52 }}>
+          <button onClick={() => { setSel(i); setPending(""); }} style={{ flex: "1 1 140px", minWidth: 0, overflowWrap: "anywhere", textAlign: "left", background: "none", border: 0, cursor: "pointer", color: "inherit", minHeight: 52 }}>
             <b style={{ fontSize: 17 }}>{st.serial}. {st.name}</b><br /><small>{st.cls && `Class ${st.cls}`}{st.section && `-${st.section}`} · {st.done ? `Done · ${fileName(st)}` : "Missing"}</small></button>
-          <label style={{ fontSize: 14 }}><input type="checkbox" checked={st.uploaded} onChange={e => save({ ...cur, students: cur.students.map((x, j) => j === i ? { ...x, uploaded: e.target.checked } : x) })} /> CBSE Uploaded</label>
+          <label style={{ fontSize: 14, flex: "none" }}><input type="checkbox" checked={st.uploaded} onChange={e => save({ ...cur, students: cur.students.map((x, j) => j === i ? { ...x, uploaded: e.target.checked } : x) })} /> CBSE Uploaded</label>
           <button aria-label={`Photo for ${st.name}`} className="btn" style={{ ...btn, minWidth: 62, fontSize: 24 }} onClick={() => { setSel(i); setPending(""); }}>📷</button>
         </div>)}
       {sel !== null && cur.students[sel] && <div style={{ border: "2px solid var(--accent)", borderRadius: 18, padding: 16, marginTop: 16 }}>
@@ -123,7 +123,7 @@ export function StudentPhotoTrackerTool() {
         {(pending || cur.students[sel].photo) && <div style={{ marginTop: 14 }}><div style={{ position: "relative", width: 220, maxWidth: "100%", aspectRatio: ratio === "passport" ? "35/45" : ratio === "square" ? "1/1" : "auto", overflow: "hidden", borderRadius: 16, border: "3px solid var(--accent)" }}><img src={pending || cur.students[sel].photo} alt="Student preview" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", transform: `scale(${zoom})` }} /><div aria-hidden style={{ position: "absolute", inset: "8% 18% 38% 18%", border: "2px dashed #fff", borderRadius: "50%", pointerEvents: "none" }} /><div aria-hidden style={{ position: "absolute", left: "8%", right: "8%", bottom: "12%", borderTop: "2px dashed #fff", pointerEvents: "none" }} /></div>
           <p>{pending ? "Check photo, then Approve." : `Saved as ${fileName(cur.students[sel])}`}</p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            {pending && <button className="btn" style={{ ...btn, background: "#16A34A", color: "#fff" }} onClick={approve}>✅ Approve / Save</button>}
+            {pending && <button className="btn" style={{ ...btn, background: "var(--good)", color: "var(--good-ink)" }} onClick={approve}>✅ Approve / Save</button>}
             {cur.students[sel].done && <button className="btn ghost" style={btn} onClick={async () => { if (confirm("Remove this photo? Student will become Missing.")) await save({ ...cur, students: cur.students.map((x, j) => j === sel ? { ...x, done: false, photo: undefined } : x) }); }}>Remove Photo</button>}
           </div></div>}
       </div>}

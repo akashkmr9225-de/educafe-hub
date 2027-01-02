@@ -52,7 +52,7 @@ export function StudentPhotoTrackerTool() {
     if (getGoogleSession()?.access_token) { const cloud = await fetchTrackerCloudSessions() as Session[];
       for (const cs of cloud) { const ls = local.find(x => x.id === cs.id); if (!ls || cs.updated >= ls.updated) await dbPut(normSession(cs)); }
       local = await dbAll(); setSessions(local);
-      setCloudMsg(cloud.length ? `☁ ${cloud.length} saved list(s) loaded from your account. Account copies auto-delete after ${TRACKER_KEEP_DAYS} days — download the ZIP anytime.` : `☁ Signed in: lists and photos also save to your account for ${TRACKER_KEEP_DAYS} days, then auto-delete.`);
+      setCloudMsg(cloud.length ? `☁ ${cloud.length} saved list(s) loaded from your account.` : "");
     } } catch { setMsg("Storage not available in this browser."); } })(); }, []);
   const save = async (s: Session) => { s.updated = Date.now(); if (!s.expires) s.expires = Date.now() + TRACKER_KEEP_DAYS * 86400000; setCur({ ...s }); await dbPut(s); setSessions(await dbAll());
     if (getGoogleSession()?.access_token) { const ok = await syncTrackerSession(s as never, dataUrlBlob).catch(() => false);
@@ -79,31 +79,30 @@ export function StudentPhotoTrackerTool() {
   async function startWebcam() { try { streamRef.current = await navigator.mediaDevices.getUserMedia({ video: true }); setWebcam(true); setTimeout(() => { if (videoRef.current) videoRef.current.srcObject = streamRef.current; }, 50); } catch { setMsg("Webcam not available — use Camera or Choose from Gallery."); } }
   function snapWebcam() { const v = videoRef.current; if (!v) return; const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d")!.drawImage(v, 0, 0); setPending(c.toDataURL("image/jpeg", 0.88)); streamRef.current?.getTracks().forEach(t => t.stop()); setWebcam(false); }
   const rows = (list: Student[]) => list.map(st => ({ "Serial Number": st.serial, "Student Name": st.name, "Father's Name": st.father || "", Class: st.cls, Section: st.section, "Photo Done": st.done ? "Yes" : "Missing", "CBSE Uploaded": st.uploaded ? "Yes" : "No", "File Name": st.done ? fileName(st, cur?.students) : "" }));
-  const btn: React.CSSProperties = { minHeight: 52, padding: "12px 18px", borderRadius: 14, fontSize: 16, fontWeight: 700, cursor: "pointer" };
+  const btn: React.CSSProperties = { minHeight: 52, padding: "12px 16px", borderRadius: 14, fontSize: 15.5, fontWeight: 700, cursor: "pointer", lineHeight: 1.25 };
 
-  return (<section className="card" id="student-photo-tracker" style={{ padding: "clamp(14px,4vw,20px)" }}>
-    <h2 style={{ marginTop: 0 }}>🎓 Tool 16 — Student Photo Tracker <span className="hi-only">/ छात्र फ़ोटो ट्रैकर</span></h2>
-    <p style={{ fontSize: 16 }}>Excel list → tap student → Camera or Gallery → Approve. Photo auto-saves and renames <b>Serial_Name.jpg</b>. Absent today? Reopen tomorrow and <b>Continue</b> — nothing is lost.</p>
-    <p style={{ margin: "8px 0", fontSize: 14 }}><small>{signedIn ? `Records also save privately to your account for ${TRACKER_KEEP_DAYS} days, then auto-delete. Device copy stays as fallback.` : `Records save on this device. Sign in (top of page) to also save privately to your account for ${TRACKER_KEEP_DAYS} days on any phone/computer.`} Use Export Backup to move to another device.</small></p>
-    {cloudMsg && <p className="msg" role="status" style={{ fontSize: 15 }}>{cloudMsg}</p>}
-    {msg && <p className="msg" role="status" style={{ fontSize: 16 }}>{msg}</p>}
+  return (<section className="card" id="student-photo-tracker" style={{ padding: "clamp(16px,4vw,24px)" }}>
+    <h2 style={{ margin: "0 0 6px", fontSize: "clamp(22px,5vw,28px)", lineHeight: 1.2, letterSpacing: "-0.01em" }}>🎓 Student Photo Tracker <span className="hi-only" style={{ fontSize: "0.72em", fontWeight: 600, opacity: 0.75 }}>/ छात्र फ़ोटो ट्रैकर</span></h2>
+    <p style={{ margin: "0 0 18px", fontSize: 15, lineHeight: 1.55, opacity: 0.82 }}>Excel list → tap student → photo → Approve. Renamed <b>Serial_Name.jpg</b> automatically. Absent today? Continue tomorrow.</p>
+    {cloudMsg && <p className="msg" role="status" style={{ fontSize: 15, lineHeight: 1.5 }}>{cloudMsg}</p>}
+    {msg && <p className="msg" role="status" style={{ fontSize: 15, lineHeight: 1.5 }}>{msg}</p>}
     {!cur && <>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <button className="btn" style={{ ...btn, background: "var(--saffron-deep)", color: "var(--saffron-deep-ink)" }} onClick={template}>⬇ Download Excel Template</button>
         <label className="btn" style={{ ...btn, display: "inline-flex", alignItems: "center" }}>⬆ Upload Student Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onChange={e => e.target.files?.[0] && uploadList(e.target.files[0])} /></label>
         <label className="btn ghost" style={{ ...btn, display: "inline-flex", alignItems: "center" }}>Import Backup<input type="file" accept=".json" hidden onChange={async e => { const f = e.target.files?.[0]; if (!f) return; const s = normSession(JSON.parse(await f.text()) as Session); s.id = crypto.randomUUID(); await save(s); }} /></label>
       </div>
-      <p><small>Template columns only: Serial Number, Student Name, Father's Name, Class, Section (Section optional). Father's Name helps tell same-name students apart.</small></p>
-      {sessions.length > 0 && <><h3>Saved on this device — Continue any day</h3>{sessions.map(s => <div key={s.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 14, padding: 14, marginBottom: 10 }}>
-        <div><b>{s.name}</b><br /><small>{s.students.filter(x => x.done).length}/{s.students.length} done · {s.students.filter(x => !x.done).length} missing · {new Date(s.updated).toLocaleString("en-IN")}{signedIn && s.expires ? ` · ☁ account auto-delete ${new Date(trackerExpiry(s)).toLocaleDateString("en-IN")} (${daysLeft(s)} days left)${daysLeft(s) <= 7 ? " ⚠ download ZIP soon" : ""}` : ""}</small></div>
+      <p style={{ margin: "12px 0 0", fontSize: 13.5, lineHeight: 1.5, opacity: 0.75 }}>Columns: Serial · Student · Father's Name · Class · Section (optional)</p>
+      {sessions.length > 0 && <><h3 style={{ margin: "22px 0 12px", fontSize: 18, lineHeight: 1.3 }}>Saved lists</h3>{sessions.map(s => <div key={s.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 14, padding: 14, marginBottom: 10 }}>
+        <div><b>{s.name}</b><br /><small>{s.students.filter(x => x.done).length}/{s.students.length} done · {s.students.filter(x => !x.done).length} missing · {new Date(s.updated).toLocaleDateString("en-IN")}{signedIn && s.expires ? ` · ☁ auto-delete ${new Date(trackerExpiry(s)).toLocaleDateString("en-IN")} (${daysLeft(s)} days left)${daysLeft(s) <= 7 ? " ⚠ download ZIP soon" : ""}` : ""}</small></div>
         <div style={{ display: "flex", gap: 8 }}><button className="btn" style={btn} onClick={() => setCur(s)}>▶ Continue</button>
         <button className="btn ghost" style={btn} onClick={async () => { if (confirm("Delete this saved list and its photos from this device and your account?")) { await deleteTrackerCloudSession(s as never).catch(() => {}); await dbDel(s.id); setSessions(await dbAll()); } }}>Delete</button></div></div>)}</>}
     </>}
     {cur && <>
-      <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}><h3 style={{ margin: 0 }}>{cur.name}</h3><button className="btn ghost" style={btn} onClick={() => { setCur(null); setSel(null); }}>← All saved lists</button></div>
-      <p style={{ fontSize: 20, fontWeight: 800 }}>{done}/{total} done · {total - done} missing</p>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}><h3 style={{ margin: 0, fontSize: 20, lineHeight: 1.3 }}>{cur.name}</h3><button className="btn ghost" style={btn} onClick={() => { setCur(null); setSel(null); }}>← All saved lists</button></div>
+      <p style={{ margin: "14px 0 8px", fontSize: 22, fontWeight: 800, lineHeight: 1.25 }}>{done}/{total} done <span style={{ fontSize: 15, fontWeight: 600, opacity: 0.7 }}>· {total - done} missing</span></p>
       <div role="progressbar" aria-label="Photos done" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} style={{ height: 14, background: "var(--surface2)", border: "1px solid var(--line)", borderRadius: 99, overflow: "hidden" }}><div style={{ height: "100%", width: `${total ? done * 100 / total : 0}%`, background: "var(--good)", borderRadius: 99, transition: "width .45s ease" }} /></div>
-      <p style={{ margin: "14px 0", fontSize: 15 }}><small>Photos save inside this tracker only — nothing downloads automatically. Use Renamed Photos ZIP / Tracker Excel below when you want files on this computer.</small></p>
+      <p style={{ margin: "10px 0 12px", fontSize: 13.5, lineHeight: 1.5, opacity: 0.75 }}>Files download only when you tap a button below.</p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
         <button className="btn" style={btn} onClick={async () => download(await makeZip(cur.students.filter(s => s.done && s.photo).map(s => ({ name: fileName(s, cur.students), blob: dataUrlBlob(s.photo!) }))), "Student-Photos-Renamed.zip")}>⬇ Renamed Photos ZIP</button>
         <button className="btn ghost" style={btn} onClick={() => sheetDownload(rows(cur.students), "Photo-Tracker.xlsx")}>Tracker Excel</button>
@@ -113,7 +112,7 @@ export function StudentPhotoTrackerTool() {
       <input aria-label="Search student" placeholder="Search name, father name, serial, class…" value={q} onChange={e => setQ(e.target.value)} style={{ width: "100%", boxSizing: "border-box", minHeight: 52, fontSize: 16, padding: "12px 14px", borderRadius: 14, marginBottom: 10, border: "1.5px solid var(--line)", background: "var(--surface)", color: "inherit" }} />
       <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>{(["all", "missing", "done"] as const).map(f => <button key={f} className={`chip ${filter === f ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 18px", fontSize: 16 }} onClick={() => setFilter(f)}>{f === "all" ? "All" : f === "missing" ? "🔴 Missing" : "✅ Done"}</button>)}</div>
       <div onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={e => { e.preventDefault(); setDrag(false); void onBulk(e.dataTransfer.files); }} style={{ border: `2px dashed ${drag ? "var(--accent)" : "var(--line)"}`, borderRadius: 16, padding: 16, marginBottom: 14, textAlign: "center", background: drag ? "var(--surface2)" : undefined }}>
-        <b style={{ fontSize: 17 }}>📁 Bulk upload photos from computer / gallery</b><p style={{ margin: "6px 0 10px" }}><small>Drag &amp; drop many photos here, or choose them together. Each photo gets a student — check, then Approve All. No scrolling student by student.</small></p>
+        <b style={{ fontSize: 16 }}>📁 Bulk upload</b><p style={{ margin: "6px 0 12px", fontSize: 13.5, lineHeight: 1.5, opacity: 0.78 }}>Drop many photos here, assign each student, then Approve All.</p>
         <input ref={bulkRef} type="file" accept="image/*" multiple hidden onChange={e => e.target.files && onBulk(e.target.files)} />
         <button className="btn" style={btn} onClick={() => bulkRef.current?.click()}>🖼 Choose Multiple Photos</button>
         {bulk.length > 0 && <><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 12, marginTop: 14, textAlign: "left" }}>{bulk.map((b, k) => <div key={k} style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 10 }}>
@@ -130,21 +129,21 @@ export function StudentPhotoTrackerTool() {
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", border: "1px solid var(--line)", borderRadius: 16, padding: 12, marginBottom: 10, background: sel === i ? "var(--surface2)" : undefined }}>
           {st.photo ? <img src={st.photo} alt="" width={56} height={56} style={{ objectFit: "cover", objectPosition: "center top", borderRadius: 12, border: "1px solid var(--line)", flexShrink: 0 }} /> : <span aria-hidden style={{ width: 56, height: 56, borderRadius: 12, background: "var(--surface2)", border: "1px solid var(--line)", display: "grid", placeItems: "center", fontSize: 26, flexShrink: 0 }}>{st.done ? "✅" : "🔴"}</span>}
           <button onClick={() => { setSel(i); setPending(""); }} style={{ flex: "1 1 140px", minWidth: 0, overflowWrap: "anywhere", textAlign: "left", background: "none", border: 0, cursor: "pointer", color: "inherit", minHeight: 52 }}>
-            <b style={{ fontSize: 17 }}>{st.serial}. {st.name}</b><br /><small>{st.father ? `Father: ${st.father} · ` : ""}{st.cls && `Class ${st.cls}`}{st.section && `-${st.section}`} · {st.done ? `Done · ${fileName(st, cur.students)}` : "Missing"}</small></button>
-          <label style={{ fontSize: 14, flex: "none" }}><input type="checkbox" checked={st.uploaded} onChange={e => save({ ...cur, students: cur.students.map((x, j) => j === i ? { ...x, uploaded: e.target.checked } : x) })} /> CBSE Uploaded</label>
+            <b style={{ fontSize: 16.5, lineHeight: 1.35 }}>{st.serial}. {st.name}</b><br /><small style={{ fontSize: 13.5, lineHeight: 1.45, opacity: 0.78 }}>{st.father ? `Father: ${st.father} · ` : ""}{st.cls && `Class ${st.cls}`}{st.section && `-${st.section}`} · {st.done ? `Done · ${fileName(st, cur.students)}` : "Missing"}</small></button>
+          <label style={{ fontSize: 13.5, flex: "none", display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, cursor: "pointer" }}><input type="checkbox" checked={st.uploaded} onChange={e => save({ ...cur, students: cur.students.map((x, j) => j === i ? { ...x, uploaded: e.target.checked } : x) })} /> CBSE Uploaded</label>
           <button aria-label={`Photo for ${st.name}`} className="btn" style={{ ...btn, minWidth: 62, fontSize: 24 }} onClick={() => { setSel(i); setPending(""); }}>📷</button>
         </div>)}
       {sel !== null && cur.students[sel] && <div role="dialog" aria-modal="true" aria-label={`Photo for ${cur.students[sel].name}`} onClick={() => { setSel(null); setPending(""); }} style={{ position: "fixed", inset: 0, zIndex: 9000, background: "rgba(0,0,0,.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
       <div onClick={e => e.stopPropagation()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) void onPhoto(f); }} style={{ background: "var(--surface)", color: "inherit", border: "2px solid var(--accent)", borderRadius: 18, padding: 16, width: "min(560px,100%)", maxHeight: "92dvh", overflowY: "auto", boxShadow: "0 18px 50px rgba(0,0,0,.35)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 10 }}>
-        <h3 style={{ marginTop: 0 }}>{cur.students[sel].serial}. {cur.students[sel].name}</h3>
+        <h3 style={{ margin: 0, fontSize: 20, lineHeight: 1.3 }}>{cur.students[sel].serial}. {cur.students[sel].name}</h3>
         <button aria-label="Close" className="btn ghost" style={{ ...btn, minWidth: 52 }} onClick={() => { setSel(null); setPending(""); }}>✕</button></div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
           <button className="btn ghost" style={btn} disabled={sel <= 0} onClick={() => { setSel(sel - 1); setPending(""); }}>⬅ Previous</button>
           <button className="btn ghost" style={btn} disabled={sel >= cur.students.length - 1} onClick={() => { setSel(sel + 1); setPending(""); }}>Next ➡</button>
           <button className="btn ghost" style={btn} onClick={() => { const n = cur.students.findIndex((st, i) => i > sel && !st.done); if (n >= 0) { setSel(n); setPending(""); } else setMsg("No more missing students after this one."); }}>Next Missing</button>
         </div>
-        <p style={{ marginTop: -8 }}><small>{cur.students[sel].father ? `Father's Name: ${cur.students[sel].father}` : "Father's Name: —"}{cur.students[sel].cls ? ` · Class ${cur.students[sel].cls}` : ""}{cur.students[sel].section ? `-${cur.students[sel].section}` : ""}</small></p>
+        <p style={{ margin: "4px 0 14px", fontSize: 14, lineHeight: 1.5, opacity: 0.8 }}>{cur.students[sel].father ? `Father: ${cur.students[sel].father}` : "Father: —"}{cur.students[sel].cls ? ` · Class ${cur.students[sel].cls}` : ""}{cur.students[sel].section ? `-${cur.students[sel].section}` : ""}</p>
         <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={e => onPhoto(e.target.files?.[0])} />
         <input ref={galRef} type="file" accept="image/*" hidden onChange={e => onPhoto(e.target.files?.[0])} />
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -154,15 +153,15 @@ export function StudentPhotoTrackerTool() {
         </div>
         {webcam && <div style={{ marginTop: 12 }}><video ref={videoRef} autoPlay playsInline style={{ width: "100%", maxWidth: 480, borderRadius: 14 }} /><br /><button className="btn" style={btn} onClick={snapWebcam}>Click Photo</button></div>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14, alignItems: "center" }}><b>Photo frame:</b>{(["passport", "square", "full"] as const).map(r => <button key={r} className={`chip ${ratio === r ? "active" : ""}`} style={{ minHeight: 48, padding: "10px 16px", fontSize: 16 }} onClick={() => setRatio(r)}>{r === "passport" ? "Passport 35×45 (above chest)" : r === "square" ? "Square" : "Full"}</button>)}<label>Zoom <input type="range" min={1} max={2} step={0.1} value={zoom} onChange={e => setZoom(Number(e.target.value))} /></label></div>
-        <p><small>Guide: face in top half, shoulders at bottom line — below chest is cropped out automatically on Approve.</small></p>
+        <p style={{ margin: "10px 0 0", fontSize: 13.5, lineHeight: 1.5, opacity: 0.78 }}>Face in top half · shoulders on bottom line. Below chest crops out on Approve.</p>
         {(pending || cur.students[sel].photo) && <div style={{ marginTop: 14 }}><div style={{ position: "relative", width: 220, maxWidth: "100%", aspectRatio: ratio === "passport" ? "35/45" : ratio === "square" ? "1/1" : "auto", overflow: "hidden", borderRadius: 16, border: "3px solid var(--accent)" }}><img src={pending || cur.students[sel].photo} alt="Student preview" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", transform: `scale(${zoom})` }} /><div aria-hidden style={{ position: "absolute", inset: "8% 18% 38% 18%", border: "2px dashed #fff", borderRadius: "50%", pointerEvents: "none" }} /><div aria-hidden style={{ position: "absolute", left: "8%", right: "8%", bottom: "12%", borderTop: "2px dashed #fff", pointerEvents: "none" }} /></div>
-          <p>{pending ? "Check photo, then Approve." : `Saved as ${fileName(cur.students[sel], cur.students)}`}</p>
+          <p style={{ margin: "12px 0", fontSize: 14, lineHeight: 1.5, opacity: 0.85 }}>{pending ? "Check photo, then Approve." : `Saved as ${fileName(cur.students[sel], cur.students)}`}</p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {pending && <button className="btn" style={{ ...btn, background: "var(--good)", color: "var(--good-ink)" }} onClick={approve}>✅ Approve / Save</button>}
             {cur.students[sel].done && <button className="btn ghost" style={btn} onClick={async () => { if (confirm("Remove this photo? Student will become Missing.")) await save({ ...cur, students: cur.students.map((x, j) => j === sel ? { ...x, done: false, photo: undefined } : x) }); }}>Remove Photo</button>}
           </div></div>}
       </div></div>}
     </>}
-    <p><small>🔒 Without sign-in, photos stay only in this browser on this device. Signed in, they save privately to your own account (only you can open them) for 30 days, then auto-delete — download the ZIP before that date. Clearing browser data can delete the device copy, so keep the ZIP / Backup safe.</small></p>
+    <p style={{ margin: "18px 0 0", fontSize: 13, lineHeight: 1.55, opacity: 0.72 }}>🔒 {signedIn ? `Saved privately to your account for ${TRACKER_KEEP_DAYS} days, then auto-delete — download the ZIP before that.` : `Saved on this device only. Sign in (top of page) to also save privately to your account for ${TRACKER_KEEP_DAYS} days.`}</p>
   </section>);
 }
